@@ -61,6 +61,22 @@ export function siteSearch(text: string, sort: string, page: number): string {
 	return `https://vscodethemes.com/?index&${new URLSearchParams({ q: text, sort, page: String(page), _data: "routes/_index" })}`;
 }
 
+/** Where vscodethemes.com answers with an extension's themes, a few at a time, beside the one of `slug`. */
+export function siteThemes(id: string, slug: string, page: number): string {
+	return `https://vscodethemes.com/e/${id}/${slug}?${new URLSearchParams({ page: String(page), _data: "routes/e.$slug.$theme" })}`;
+}
+
+/** Where vscodethemes.com sends from an extension's own page, to one of its themes'. */
+export function sitePlace(id: string, slug: string): Pages {
+	const headers = { "x-remix-redirect": `/e/${id}/${slug}` };
+	return {
+		[`https://vscodethemes.com/e/${id}?_data=routes%2Fe.%24slug._index`]: new Response(null, {
+			status: 204,
+			headers,
+		}),
+	};
+}
+
 /** An extension as vscodethemes.com lists it. */
 export function siteExtension(id: string, names: readonly string[], more: object = {}) {
 	const [publisherName, name] = id.split(".");

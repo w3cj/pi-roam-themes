@@ -4,8 +4,8 @@
 
 import { isRecord, nameFromFile, parseJson } from "../convert/vscode-theme.ts";
 import { type Mode, type ThemeEntry } from "../palette.ts";
-import { type Fetch, type Files, packageReader, repoReader, sourceOf } from "./download.ts";
-import { folderOf, parseLink, pathIn } from "./link.ts";
+import { type About, type Fetch, type Files, listingOf, packageReader, repoReader, textOf } from "./download.ts";
+import { EXTENSION, folderOf, type Link, parseLink, pathIn } from "./link.ts";
 import { loadTheme } from "./load-theme.ts";
 import { type Problem, ProblemError } from "./problem.ts";
 
@@ -15,6 +15,8 @@ export type Installed =
 	| {
 			readonly kind: "themes";
 			readonly themes: FoundTheme[];
+			/** The extension they are all from, where that is known. */
+			readonly about?: About;
 			/** The themes that couldn't be read, by why. */
 			readonly failed: { readonly problem: Problem; readonly names: string[] }[];
 			/** Whether the link has more themes than one install reads. */
@@ -36,29 +38,47 @@ export const MOST_FOUND = 100;
 export async function installFrom(fetch: Fetch, text: string, signal: AbortSignal): Promise<Installed> {
 	const link = parseLink(text);
 	if (link === undefined) return { kind: "problem", problem: "notLink" };
-	if (link.kind !== "extension") {
-		const files = repoReader(fetch, link.repo, signal);
-		const { owner, name } = link.repo;
-		return answered(async () => themesIn(files, await listedAt(files, link), `${owner}/${name}`));
-	}
-	const { id, theme } = link;
+	return answered(() =>
+		link.kind === "extension" ? fromExtension(fetch, link.id, signal) : fromRepo(fetch, link, signal),
+	);
+}
+
+type RepoLink = Exclude<Link, { kind: "extension" }>;
+
+async function fromRepo(fetch: Fetch, link: RepoLink, signal: AbortSignal): Promise<Installed> {
+	const files = repoReader(fetch, link.repo, signal);
+	const from = `${link.repo.owner}/${link.repo.name}`;
+	if (link.kind === "file") return themesIn(files, [{ name: undefined, path: link.path, mode: undefined }], from);
+	const packages = await packagesIn(files, link.path);
+	const [first, ...others] = packages;
+	const about = first === undefined || others.length > 0 ? undefined : aboutOf(first.json);
+	return themesIn(files, await listedIn(files, packages), from, about);
+}
+
+async function fromExtension(fetch: Fetch, id: string, signal: AbortSignal): Promise<Installed> {
+	const { about, source } = await listingOf(fetch, id, signal);
 	const inRepo = await answered(async () => {
-		const source = parseLink((await sourceOf(fetch, id, signal)) ?? "");
-		if (source === undefined || source.kind === "extension") throw new ProblemError("noThemes");
-		const files = repoReader(fetch, source.repo, signal);
-		const listed = only(theme, await listedAt(files, source, id));
+		const link = parseLink(source);
+		if (link?.kind !== "folder") throw new ProblemError("noThemes");
+		const files = repoReader(fetch, link.repo, signal);
+		const listed = await listedIn(files, await packagesIn(files, link.path, id));
 		// A repo whose themes are built when published lacks them all: the first tells, without asking for the rest.
 		if (listed[0]?.path !== undefined) await loadTheme(files.file, listed[0].path);
-		return themesIn(files, listed, id);
+		return themesIn(files, listed, id, about);
 	});
 	if (inRepo.kind === "themes" && inRepo.failed.length === 0) return inRepo;
-	if (inRepo.kind === "problem" && (inRepo.problem === "noExtension" || inRepo.problem === "marketplaceAway"))
-		return inRepo;
 	const published = await answered(async () => {
 		const files = await packageReader(fetch, id, signal);
-		return themesIn(files, only(theme, await listedAt(files, { kind: "folder", path: "" })), id);
+		return themesIn(files, await listedIn(files, await packagesIn(files, "")), id, about);
 	});
-	return published.kind === "problem" && inRepo.kind === "themes" ? inRepo : published;
+	return ofExtension(published.kind === "problem" && inRepo.kind === "themes" ? inRepo : published);
+}
+
+/** A theme's file missing from a whole extension: no other link would have it. */
+function ofExtension(installed: Installed): Installed {
+	const said = (problem: Problem) => (problem === "missingFile" ? "notInExtension" : problem);
+	if (installed.kind === "problem") return { kind: "problem", problem: said(installed.problem) };
+	return { ...installed, failed: installed.failed.map(({ problem, names }) => ({ problem: said(problem), names })) };
 }
 
 /** What `read` answers, or the problem it throws. */
@@ -70,7 +90,7 @@ async function answered(read: () => Promise<Installed>): Promise<Installed> {
 	}
 }
 
-async function themesIn(files: Files, listed: readonly Listed[], from: string): Promise<Installed> {
+async function themesIn(files: Files, listed: readonly Listed[], from: string, about?: About): Promise<Installed> {
 	const themes: FoundTheme[] = [];
 	const failed = new Map<Problem, string[]>();
 	const reads = await Promise.allSettled(
@@ -93,25 +113,10 @@ async function themesIn(files: Files, listed: readonly Listed[], from: string): 
 	return {
 		kind: "themes",
 		themes,
+		...(about === undefined ? {} : { about }),
 		failed: [...failed].map(([problem, names]) => ({ problem, names })),
 		more: listed.length > MOST_FOUND,
 	};
-}
-
-/** The one of `listed` whose name an address writes as `theme`; all of them when that isn't one alone. */
-function only(theme: string | undefined, listed: readonly Listed[]): readonly Listed[] {
-	if (theme === undefined) return listed;
-	const named = listed.filter((entry) => plain(nameOf(entry)) === plain(theme));
-	return named.length === 1 ? named : listed;
-}
-
-/** A name's letters and digits alone: sites differ in where they put the dashes. */
-function plain(name: string): string {
-	return name
-		.normalize("NFKD")
-		.toLowerCase()
-		.replaceAll("&", "and")
-		.replace(/[^a-z0-9]/g, "");
 }
 
 function nameOf({ name, path = "" }: Listed): string {
@@ -124,19 +129,21 @@ function problemOf(error: unknown): Problem {
 	throw error;
 }
 
-/** The themes at `at`; `id`: only the extension of that name's. */
-async function listedAt(
-	files: Files,
-	{ kind, path }: { readonly kind: "folder" | "file"; readonly path: string },
-	id?: string,
-): Promise<readonly Listed[]> {
-	if (kind === "file") return [{ name: undefined, path, mode: undefined }];
-	const packages = await packagesIn(files, path, id);
+async function listedIn(files: Files, packages: readonly Package[]): Promise<readonly Listed[]> {
 	return (await Promise.all(packages.map((found) => themesOf(files, found)))).flat();
 }
 
+/** What a `package.json` says of its extension; `undefined`: it names none. */
+function aboutOf({ publisher, name, displayName }: Package["json"]): About | undefined {
+	const id = `${String(publisher)}.${String(name)}`;
+	if (typeof publisher !== "string" || typeof name !== "string" || !EXTENSION.test(id)) return undefined;
+	const title = textOf(displayName);
+	// `%key%` is a text kept in another file: not worth asking for.
+	return { id, name: title === undefined || title.startsWith("%") ? name : title, publisher };
+}
+
 /** The extension `id`, else those that have themes, in `folder`: its own `package.json`, or the ones further in. */
-async function packagesIn(files: Files, folder: string, id: string | undefined): Promise<readonly Package[]> {
+async function packagesIn(files: Files, folder: string, id?: string): Promise<readonly Package[]> {
 	const wanted = ({ json }: Package) =>
 		id === undefined
 			? contributed(json).length > 0

@@ -142,30 +142,63 @@ describe("an extension's published package", () => {
 	it("that can't be had leaves what the repo has", async () => {
 		const { answer } = await read(ITEM, source, repo("a/sea", { ...both, "day.json": theme("#ffffff") }));
 		assert.equal(themesOf(answer).length, 1);
-		assert.deepEqual(answer.kind === "themes" && answer.failed, [{ problem: "missingFile", names: ["Night"] }]);
+		assert.deepEqual(answer.kind === "themes" && answer.failed, [{ problem: "notInExtension", names: ["Night"] }]);
 	});
 });
 
-describe("a vscodethemes.com link", () => {
-	const names = ["Rosé & Pine (no italics)", "GitHub Dark", "SynthWave '84", "C", "C++", "海"];
-	const pages = published({
-		"package.json": manifest(...names.map((label) => ({ label, path: "sea.json" }))),
-		"sea.json": theme("#000000"),
-	});
-	const found = async (slug: string) => {
-		const { answer } = await read(`https://vscodethemes.com/e/a.sea${slug}`, listed(), pages);
-		return themesOf(answer).map(({ name }) => name);
+describe("the extension the themes are from", () => {
+	const about = async (link: string, ...pages: readonly Pages[]) => {
+		const { answer } = await read(link, ...pages);
+		themesOf(answer);
+		return answer.kind === "themes" ? answer.about : undefined;
 	};
+	const files = (more: object) =>
+		repo("a/sea", {
+			"package.json": { ...manifest({ label: "Sea", path: "sea.json" }), ...more },
+			"sea.json": theme("#000000"),
+		});
 
-	it("gives the one theme it names", async () => {
-		assert.deepEqual(await found("/rose-and-pine-no-italics"), [names[0]]);
-		assert.deepEqual(await found("/git-hub-dark"), ["GitHub Dark"]);
-		assert.deepEqual(await found("/github-dark"), ["GitHub Dark"]);
-		assert.deepEqual(await found("/synthwave-84"), ["SynthWave '84"]);
+	it("is named and spelt as the Marketplace has it, whichever theme the link names", async () => {
+		const listing = {
+			extensionName: "Sea",
+			displayName: " Deep Sea ",
+			publisher: { publisherName: "A", displayName: "Ann" },
+			versions: [],
+		};
+		const pages = [
+			{ [MARKETPLACE]: { results: [{ extensions: [listing] }] } },
+			published({
+				"package.json": manifest({ label: "Day", path: "sea.json" }, { label: "Night", path: "sea.json" }),
+				"sea.json": theme("#000000"),
+			}),
+		];
+		assert.deepEqual(await about(ITEM, ...pages), { id: "A.Sea", name: "Deep Sea", publisher: "Ann" });
+		const { answer } = await read("https://vscodethemes.com/e/a.sea/night", ...pages);
+		assert.deepEqual(
+			themesOf(answer).map(({ name, from }) => [name, from]),
+			[
+				["Day", "a.sea"],
+				["Night", "a.sea"],
+			],
+		);
+		// A listing that says less is no hindrance.
+		assert.deepEqual(await about(ITEM, listed("https://github.com/a/sea"), files({})), {
+			id: "a.sea",
+			name: "sea",
+			publisher: "a",
+		});
 	});
 
-	it("gives them all when it names none, or not one alone", async () => {
-		for (const slug of ["", "/dracula", "/c", "/hai"]) assert.equal((await found(slug)).length, names.length, slug);
+	it("is what a GitHub repo's own package says, where that is one", async () => {
+		assert.deepEqual(await about(REPO, files({ displayName: "Deep Sea" })), {
+			id: "A.Sea",
+			name: "Deep Sea",
+			publisher: "A",
+		});
+		assert.equal((await about(REPO, files({ displayName: "%title%" })))?.name, "Sea");
+		assert.equal(await about(REPO, files({ publisher: undefined })), undefined);
+		assert.equal(await about(REPO, files({ name: "../sea" })), undefined);
+		assert.equal(await about(`${REPO}/blob/HEAD/sea.json`, files({})), undefined);
 	});
 });
 

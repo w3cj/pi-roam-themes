@@ -21,8 +21,15 @@ const MOST_FILES = 300;
 
 const MARKETPLACE = "https://marketplace.visualstudio.com/_apis/public/gallery";
 
-/** The address of the source the Marketplace lists for the extension `id`; `undefined`: it lists none. */
-export async function sourceOf(fetch: Fetch, id: string, signal: AbortSignal): Promise<string | undefined> {
+/** An extension: its full name as it is written where it is from, and what people call it and who made it. */
+export type About = { readonly id: string; readonly name: string; readonly publisher: string };
+
+/** What the Marketplace says of the extension `id`; `source`: the address of its source, empty when it lists none. */
+export async function listingOf(
+	fetch: Fetch,
+	id: string,
+	signal: AbortSignal,
+): Promise<{ readonly about: About; readonly source: string }> {
 	const url = `${MARKETPLACE}/extensionquery?api-version=3.0-preview.1`;
 	const { status, bytes } = await request(fetch, url, "marketplaceAway", MOST_BYTES, signal, {
 		method: "POST",
@@ -35,14 +42,26 @@ export async function sourceOf(fetch: Fetch, id: string, signal: AbortSignal): P
 	const extension = field(field(field(results, 0), "extensions"), 0);
 	if (extension === undefined) throw new ProblemError("noExtension");
 	const properties = field(field(field(extension, "versions"), 0), "properties");
-	for (const key of ["Source", "GitHub"]) {
-		const property = Array.isArray(properties)
-			? properties.find((entry) => field(entry, "key") === `Microsoft.VisualStudio.Services.Links.${key}`)
-			: undefined;
-		const value = field(property, "value");
-		if (typeof value === "string") return value;
-	}
-	return undefined;
+	const links = ["Source", "GitHub"].flatMap((key) =>
+		(Array.isArray(properties) ? properties : [])
+			.filter((entry) => field(entry, "key") === `Microsoft.VisualStudio.Services.Links.${key}`)
+			.map((entry) => textOf(field(entry, "value"), 500)),
+	);
+	const publisher = field(extension, "publisher");
+	const [maker = "", own = ""] = id.split(".");
+	// Its own spelling: people write capitals as they like, and vscodethemes.com tells them apart.
+	const [publisherName, name] = [
+		textOf(field(publisher, "publisherName")) ?? maker,
+		textOf(field(extension, "extensionName")) ?? own,
+	];
+	return {
+		about: {
+			id: `${publisherName}.${name}`,
+			name: textOf(field(extension, "displayName")) ?? name,
+			publisher: textOf(field(publisher, "displayName")) ?? publisherName,
+		},
+		source: links.find((link) => link !== undefined) ?? "",
+	};
 }
 
 /** The files of a repo or a package, by their paths from its root. */
@@ -132,7 +151,8 @@ export async function request(
 			if (size > mostBytes) throw new ProblemError("tooBig");
 			chunks.push(chunk);
 		}
-		const location = response.headers.get("location") ?? "";
+		// The second is how vscodethemes.com sends a page of its own on.
+		const location = response.headers.get("location") ?? response.headers.get("x-remix-redirect") ?? "";
 		return { status: response.status, location, bytes: Buffer.concat(chunks) };
 	} catch (error) {
 		throw error instanceof ProblemError ? error : new ProblemError(away);
@@ -142,4 +162,10 @@ export async function request(
 /** What `value` holds at `key`, whatever it turned out to be. */
 export function field(value: unknown, key: string | number): unknown {
 	return isRecord(value) || Array.isArray(value) ? (value as Record<string | number, unknown>)[key] : undefined;
+}
+
+/** `value` as a short text for people; `undefined`: it is none. */
+export function textOf(value: unknown, most = 100): string | undefined {
+	const text = typeof value === "string" ? value.trim().slice(0, most) : "";
+	return text === "" ? undefined : text;
 }

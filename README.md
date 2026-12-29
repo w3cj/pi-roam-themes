@@ -12,16 +12,18 @@ Add this folder as a plugin source on Pi's Plugins page, run `pnpm install --ign
   Pi Roam's own Theme setting.
 - **Browse themes:** Your settings → **Themes** → **Browse themes** searches
   [vscodethemes.com](https://vscodethemes.com), by name or by a colour such as `#1e1e1e`. A card's circles are its other
-  themes. **Install** adds the one shown, and **Use now** puts it on.
-- **Add a theme by its link:** in the same place, paste a link and press **Add theme**. These work:
+  themes. **Install** adds the theme, or opens a list where an extension has several: point at one to see it, and add
+  one, some or all. **Use now** puts a theme on. A theme vscodethemes.com has no picture of is shown as a small drawing in
+  its own colours.
+- **Add a theme by its link:** in the same place, paste a link and press **Preview**. These work:
    - the theme's page on the VS Code Marketplace, such as
      `https://marketplace.visualstudio.com/items?itemName=azemoh.one-monokai`;
    - its page on vscodethemes.com, such as `https://vscodethemes.com/e/PawelBorkar.jellyfish/jellyfish`;
    - its GitHub repo, a folder in one, or a theme's `.json` file on GitHub.
 
-   One theme is added at once; several are listed for you to choose from. You can also paste a theme's JSON, or choose its
-   `.json` file. Adding the same theme again replaces it;
-   themes of one name from different extensions are both kept.
+   You see what the link leads to, as in the browser, and add from there. A link that names one of an extension's themes
+   starts at that one. You can also paste a theme's JSON, or choose its `.json` file. Adding the same theme again replaces
+   it; themes of one name from different extensions are both kept.
 
 Your themes and picks are yours alone, and follow you to every browser you sign in on.
 
@@ -42,25 +44,27 @@ Your themes and picks are yours alone, and follow you to every browser you sign 
 
 Your Pi's server asks them, never your browser, and only when you do something:
 
-- **Browsing** asks vscodethemes.com for each search and page, and for the pictures on your screen. Your server keeps the
+- **Browsing** asks vscodethemes.com for each search and page, for the pictures on your screen, and, when you open the list
+  of an extension with more than ten themes, for the names of the rest (16 at a time). Your server keeps the
   answers in memory (searches for an hour, pictures for a day). It is a small independent site with no promised way to
   read it, so browsing may stop working one day; links still will.
-- **Installing** from a Marketplace or vscodethemes.com link asks the Marketplace where the extension's GitHub repo is and
-  reads the themes there. If the repo lacks any, it downloads the published extension from the Marketplace and reads them
-  from that. Nothing in an extension is ever run.
+- **A pasted link** to the Marketplace or vscodethemes.com, or an install, asks the Marketplace where the extension's
+  GitHub repo is and reads the themes there. If the repo lacks any, it downloads the published extension from the
+  Marketplace and reads them from that. Nothing in an extension is ever run. vscodethemes.com is asked for its pictures of
+  the extension; where it has none, or is away, the themes are drawn in their own colours.
 
 ## How it works
 
-| Where                                               | What                                                                                                                                                                                        |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/convert/`                                      | Reads a VS Code theme and makes a palette of 25 colours. Each tries VS Code's keys in order, then is worked out from the others. Colours too faint to read are moved toward black or white. |
-| `src/install/`                                      | Reads the themes behind a link, on the server: the page may not reach other sites. It asks only the Marketplace and GitHub, with limits on time and size.                                   |
-| `src/browse/`                                       | Browse themes: the cards, and the server's side that asks vscodethemes.com and keeps its answers.                                                                                           |
-| `src/library/`                                      | The themes a person has and the ones picked, saved as preferences.                                                                                                                          |
-| `src/apply/`                                        | Turns a palette into Pi Roam's colour tokens and puts them on every page, before the first paint.                                                                                           |
-| `src/settings/`                                     | The Themes section and the two pickers in Your settings.                                                                                                                                    |
-| `src/palette.ts`, `src/color.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                    |
-| `src/plugin.ts`, `src/server.ts`, `src/web.tsx`     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                      |
+| Where                                                               | What                                                                                                                                                                                        |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/convert/`                                                      | Reads a VS Code theme and makes a palette of 25 colours. Each tries VS Code's keys in order, then is worked out from the others. Colours too faint to read are moved toward black or white. |
+| `src/install/`                                                      | Reads the themes behind a link, on the server: the page may not reach other sites. It asks only the Marketplace and GitHub, with limits on time and size.                                   |
+| `src/browse/`                                                       | Browse themes: the cards and their lists, and the server's side that asks vscodethemes.com and keeps its answers.                                                                           |
+| `src/library/`                                                      | The themes a person has and the ones picked, saved as preferences.                                                                                                                          |
+| `src/apply/`                                                        | Turns a palette into Pi Roam's colour tokens and puts them on every page, before the first paint.                                                                                           |
+| `src/settings/`                                                     | The Themes section and the two pickers in Your settings.                                                                                                                                    |
+| `src/palette.ts`, `src/color.ts`, `src/names.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                    |
+| `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                      |
 
 Palettes are saved, not CSS, so a better `src/apply/css.ts` improves themes already added. Its tokens
 (`--semantic-color-*`) aren't a promised API: a Pi Roam update may rename some, and `test/apply/css.test.ts` says which.

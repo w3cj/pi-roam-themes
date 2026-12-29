@@ -1,0 +1,6 @@
+/* In use is a state to read, not a button that can't be pressed now: as clear as the text beside it. */
+.inUse.inUse[data-disabled] {
+	color: var(--semantic-color-text-secondary);
+	opacity: 1;
+	cursor: default;
+}

@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { Search } from "../../src/browse/contract.ts";
-import { pictureOf, searchSite } from "../../src/browse/site.ts";
+import { pictureOf, searchSite, variantsOf } from "../../src/browse/site.ts";
 import type { Fetch } from "../../src/install/download.ts";
-import { fakeFetch, siteAnswer, siteExtension, siteSearch } from "../install/fake-fetch.ts";
+import { fakeFetch, siteAnswer, siteExtension, sitePlace, siteSearch, siteThemes } from "../install/fake-fetch.ts";
 
 const SEARCH: Search = { text: "", sort: "installs", tone: "any", page: 1 };
 const { signal } = new AbortController();
@@ -83,6 +83,78 @@ it("counts an answer of another shape as no answer", async () => {
 		await assert.rejects(search(answer), { problem: "siteAway" });
 	await assert.rejects(search(siteAnswer([{ title: "renamed" }])), { problem: "siteAway" });
 	await assert.rejects(search(new Error("offline")), { problem: "siteAway" });
+});
+
+it("reads an extension's themes page by page, with the one whose page it is", async () => {
+	const { themes, ...extension } = siteExtension("a.sea", ["One", "Two", "Three", "Four", "Five"]);
+	const [theme, ...others] = themes;
+	const page = (listed: unknown) => siteAnswer([{ ...extension, theme, themes: listed }]);
+	const { fetch, asked } = fakeFetch({
+		[siteThemes("a.sea", "one", 1)]: page(others.slice(0, 2)),
+		[siteThemes("a.sea", "one", 2)]: page([...others.slice(2), null, { name: "bad/slug" }]),
+	});
+	const found = await variantsOf(fetch, "a.sea", "one", signal);
+	assert.deepEqual(
+		found.map(({ name }) => name),
+		["One", "Two", "Three", "Four", "Five"],
+	);
+	assert.equal(asked.length, 2);
+	// One that never says it is done is not followed for ever.
+	const endless = fakeFetch({});
+	const always = async (url: string, init: RequestInit) => {
+		await endless.fetch(url, init);
+		return Response.json(siteAnswer([{ ...extension, totalThemes: 1e9, theme, themes: others }]));
+	};
+	assert.equal((await variantsOf(always, "a.sea", "one", signal)).length, 5);
+	assert.equal(endless.asked.length, 7);
+});
+
+it("finds an extension's themes without knowing one, whatever its capitals", async () => {
+	const { themes, ...extension } = siteExtension("a.sea", ["Sea"]);
+	const pages = {
+		...sitePlace("a.sea", "sea"),
+		[siteThemes("a.sea", "sea", 1)]: siteAnswer([{ ...extension, theme: themes[0], themes: [] }]),
+	};
+	for (const id of ["a.sea", "A.Sea"])
+		assert.equal((await variantsOf(fakeFetch(pages).fetch, id, undefined, signal))[0]?.name, "Sea");
+	const unknown = fakeFetch({});
+	await assert.rejects(variantsOf(unknown.fetch, "a.reef", undefined, signal), { problem: "siteAway" });
+	assert.equal(unknown.asked.length, 1);
+	// Sent anywhere else, it isn't followed.
+	for (const slug of ["../../x", "sea?x", "%2e%2e", ""])
+		await assert.rejects(
+			variantsOf(fakeFetch({ ...pages, ...sitePlace("a.sea", slug) }).fetch, "a.sea", undefined, signal),
+			{
+				problem: "siteAway",
+			},
+		);
+});
+
+it("takes an extension's themes only from an answer about it", async () => {
+	const sea = siteExtension("a.sea", ["Sea"]);
+	for (const answer of [
+		404,
+		"<html>",
+		{},
+		siteAnswer([]),
+		siteAnswer([null]),
+		siteAnswer([{ ...sea, themes: undefined }]),
+		siteAnswer([siteExtension("a.reef", ["Sea"])]),
+	])
+		await assert.rejects(
+			variantsOf(fakeFetch({ [siteThemes("a.sea", "sea", 1)]: answer }).fetch, "a.sea", "sea", signal),
+			{
+				problem: "siteAway",
+			},
+		);
+	const { fetch, asked } = fakeFetch({});
+	for (const [id, slug] of [
+		["../x", "sea"],
+		["a.sea", "../x"],
+		["a.sea", "sea?x"],
+	] as const)
+		await assert.rejects(variantsOf(fetch, id, slug, signal), { problem: "siteAway" });
+	assert.equal(asked.length, 0);
 });
 
 it("asks for pictures only where they are kept", async () => {

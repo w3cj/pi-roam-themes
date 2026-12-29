@@ -1,0 +1,13 @@
+/* The size of the site's pictures, so nothing moves when one comes. */
+.picture {
+	display: block;
+	aspect-ratio: 460 / 331;
+	overflow: hidden;
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.picture > * {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+}

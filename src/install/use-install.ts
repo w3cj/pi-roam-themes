@@ -2,7 +2,7 @@
 
 import { useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { Library, sameTheme, withTheme } from "../library/library.ts";
+import { Library, withTheme } from "../library/library.ts";
 import { messages } from "../messages.ts";
 import { MOST_THEMES, type ThemeEntry } from "../palette.ts";
 import { LONGEST_LINK, ThemeInstall } from "./contract.ts";
@@ -15,6 +15,8 @@ export type Failed = { readonly kind: "failed"; readonly why: string };
 
 /** The installer holds no state: its call is all there is to it. */
 const NO_READ = [] as const;
+
+export type Installer = ReturnType<typeof useInstall>;
 
 export function useInstall() {
 	const { t } = useMessages(messages);
@@ -44,15 +46,11 @@ export function useInstall() {
 		return failed(saved.kind === "failed" ? saved.error : t("notReady"));
 	};
 
-	/** Adds `themes`, all or none; answers them as the library has them. */
-	const add = async (
-		themes: readonly FoundTheme[],
-	): Promise<Failed | { readonly kind: "added"; readonly themes: readonly ThemeEntry[] }> => {
+	/** Adds `themes`, all or none. */
+	const add = async (themes: readonly FoundTheme[]): Promise<Failed | { readonly kind: "done" }> => {
 		const next = themes.reduce<ThemeEntry[]>(withTheme, library);
 		if (next.length > MOST_THEMES) return failed(t(themes.length === 1 ? "tooMany" : "tooManyAtOnce", MOST_THEMES));
-		const saved = await replace(next);
-		if (saved.kind === "failed") return saved;
-		return { kind: "added", themes: next.filter((entry) => themes.some((theme) => sameTheme(entry, theme))) };
+		return replace(next);
 	};
 
 	return { library, reading: reading.pending, busy: reading.pending || saving.pending, read, add, replace };

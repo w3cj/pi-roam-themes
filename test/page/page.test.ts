@@ -1,4 +1,4 @@
-// The whole page in a real browser: a theme picked, added, kept over a reload, and taken away with a remove.
+// The whole page in a real browser: themes added, picked, kept over a reload and removed; found by links and browsing.
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,25 +6,55 @@ import { join } from "node:path";
 import { after, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
-import { type Browser, DESKTOP, openPage, owner } from "@earendil-works/pi-roam/v1/testing";
-import { fakeFetch, listed, repo, siteAnswer, siteExtension, siteSearch, theme } from "../install/fake-fetch.ts";
+import { type Browser, DESKTOP, openPage, owner, PHONE } from "@earendil-works/pi-roam/v1/testing";
+import {
+	fakeFetch,
+	listed,
+	repo,
+	siteAnswer,
+	siteExtension,
+	sitePlace,
+	siteSearch,
+	siteThemes,
+	theme,
+	tree,
+} from "../install/fake-fetch.ts";
 
 const PICTURE = `<svg viewBox="0 0 460 331" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="331" fill="#112233"/></svg>`;
+
+/** The site lists the first two of the three themes it has, and the extension has a fourth it lacks. */
+const { themes: TIDES, ...TIDE } = siteExtension("a.tide", ["High Tide", "Low Tide", "Mid Tide"]);
+const LISTED = { ...TIDE, themes: TIDES.slice(0, 2) };
 
 /** The sites links lead to, for the server: it runs in this process. Its other requests go where they went. */
 const SITES = fakeFetch({
 	...listed("https://github.com/a/tide"),
-	[siteSearch("", "installs", 1)]: siteAnswer(
-		[siteExtension("a.tide", ["High Tide", "Low Tide"]), siteExtension("a.reef", ["Reef"])],
-		40,
-	),
+	[siteSearch("", "installs", 1)]: siteAnswer([LISTED, siteExtension("a.reef", ["Reef"])], 40),
 	[siteSearch("", "installs", 2)]: siteAnswer([siteExtension("a.foam", ["Foam"])], 40),
-	[siteSearch("tide", "installs", 1)]: siteAnswer([siteExtension("a.tide", ["High Tide", "Low Tide"])]),
+	[siteSearch("tide", "installs", 1)]: siteAnswer([LISTED]),
+	[siteSearch("reef", "installs", 1)]: siteAnswer([siteExtension("a.reef", ["Reef"])]),
+	[siteThemes("a.tide", "high-tide", 1)]: siteAnswer([{ ...TIDE, theme: TIDES[0], themes: TIDES.slice(1) }]),
+	...sitePlace("a.tide", "high-tide"),
 	[siteSearch("storm", "installs", 1)]: 500,
 	"https://images.vscodethemes.com/a.tide/high-tide.svg": PICTURE,
 	"https://images.vscodethemes.com/a.tide/low-tide.svg": PICTURE,
+	"https://images.vscodethemes.com/a.tide/mid-tide.svg": PICTURE,
 	"https://images.vscodethemes.com/a.reef/reef.svg": PICTURE,
+	...repo("a/seas", {
+		"package.json": {
+			contributes: { themes: Array.from({ length: 47 }, (_, at) => ({ label: `sea-${at + 1}`, path: "sea.json" })) },
+		},
+		"sea.json": theme("#203040"),
+	}),
+	// The two extensions share a repo.
+	...tree("a/tide", ["package.json", "reef/package.json"]),
 	...repo("a/tide", {
+		"reef/package.json": {
+			publisher: "a",
+			name: "reef",
+			contributes: { themes: [{ label: "Reef", uiTheme: "vs-dark", path: "reef.json" }] },
+		},
+		"reef/reef.json": theme("#334455"),
 		"package.json": {
 			publisher: "a",
 			name: "tide",
@@ -32,18 +62,23 @@ const SITES = fakeFetch({
 				themes: [
 					{ label: "High Tide", uiTheme: "vs-dark", path: "high.json" },
 					{ label: "Low Tide", uiTheme: "vs", path: "low.json" },
+					{ label: "MID-TIDE", uiTheme: "vs-dark", path: "mid.json" },
+					{ label: "Secret Tide", uiTheme: "vs-dark", path: "mid.json" },
 					{ label: "No Tide", uiTheme: "vs", path: "none.json" },
 				],
 			},
 		},
 		"high.json": theme("#112233"),
 		"low.json": theme("#ddeeff"),
+		"mid.json": theme("#223344"),
 	}),
 });
 const realFetch = globalThis.fetch;
 globalThis.fetch = (input, init) =>
 	typeof input === "string" &&
-	/^https:\/\/(marketplace\.visualstudio|raw\.githubusercontent|(images\.)?vscodethemes)\.com\//.test(input)
+	/^https:\/\/(marketplace\.visualstudio|raw\.githubusercontent|api\.github|(images\.)?vscodethemes)\.com\//.test(
+		input,
+	)
 		? SITES.fetch(input, init ?? {})
 		: realFetch(input, init);
 
@@ -84,11 +119,49 @@ async function press(browser: Browser, text: string) {
 	await browser.evaluate(`${button}.click()`);
 }
 
-/** Pastes `text`, a link or a theme, and adds it. */
+/** Presses `name` on the keyboard, where the focus is. */
+async function key(browser: Browser, name: "Escape" | "ArrowUp" | "ArrowDown") {
+	const code = { Escape: 27, ArrowUp: 38, ArrowDown: 40 }[name];
+	await browser.call("Input.dispatchKeyEvent", {
+		type: "keyDown",
+		key: name,
+		code: name,
+		windowsVirtualKeyCode: code,
+	});
+	await browser.call("Input.dispatchKeyEvent", { type: "keyUp", key: name, code: name, windowsVirtualKeyCode: code });
+}
+
+/** Searches for `text` in place of what was searched for. */
+async function searchFor(browser: Browser, text: string) {
+	await browser.click('input[placeholder^="Search names"]');
+	await browser.evaluate("document.activeElement.select()");
+	await browser.call("Input.insertText", { text });
+}
+
+/** The focus is on the button named `label` once it is there, and stays: a popup takes a lost focus a frame later. */
+async function focused(browser: Browser, label: string) {
+	await browser.wait(`document.querySelector('button[aria-label="${label}"]') !== null`);
+	const after = await browser.evaluate(
+		`new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(document.activeElement?.ariaLabel))))`,
+	);
+	assert.equal(after, label);
+}
+
+/** Pastes `text`, a link or a theme, in place of what was there, and asks to see it. */
 async function paste(browser: Browser, text: string) {
 	await browser.wait(`document.querySelector('textarea[aria-label="Link or theme JSON"]') !== null`);
-	await browser.type('textarea[aria-label="Link or theme JSON"]', text);
-	await press(browser, "Add theme");
+	await browser.click('textarea[aria-label="Link or theme JSON"]');
+	await browser.evaluate("document.activeElement.select()");
+	await browser.call("Input.insertText", { text });
+	await press(browser, "Preview");
+}
+
+/** Adds the theme `name` from the sheet that shows it, and closes that. */
+async function addShown(browser: Browser, name: string) {
+	await browser.click(`button[aria-label="Add ${name}"]`);
+	await browser.wait(`document.querySelector('[data-sheet-frame] button[aria-label$=": ${name}"]') !== null`);
+	await browser.click("[data-sheet-close]");
+	await browser.wait(`document.querySelector("[data-sheet-frame]") === null`);
 }
 
 it("picks, adds, keeps and removes themes", async () => {
@@ -102,6 +175,7 @@ it("picks, adds, keeps and removes themes", async () => {
 		await page.open("/?modal=pi.chrome.me/themes");
 		await browser.wait(`document.body.textContent.includes("None yet.")`);
 		await paste(browser, `{ "name": "Night", "colors": { "editor.background": "#000000" } }`);
+		await browser.click(`button[aria-label="Add Night"]`);
 		await press(browser, "Use now");
 		await browser.wait(`${CANVAS} === "rgb(0, 0, 0)"`);
 		await page.open("/?modal=pi.chrome.me/preferences");
@@ -126,43 +200,28 @@ it("picks, adds, keeps and removes themes", async () => {
 		);
 		await page.open("/?modal=pi.chrome.me/themes");
 		await paste(browser, `{ "name": "Deep Sea", "colors": { "editor.background": "#102030" } }`);
-		await browser.wait(
-			`[...document.querySelectorAll("output")].some((e) => e.textContent.includes("Added “Deep Sea”"))`,
-		);
+		await addShown(browser, "Deep Sea");
 		await pick(browser, "Deep Sea");
 		await browser.wait(`${CANVAS} === "rgb(16, 32, 48)"`);
 		await shot(browser, "themes");
 
-		// A link: its themes are listed, and added one at a time or together.
-		await paste(browser, "https://marketplace.visualstudio.com/items?itemName=a.tide");
-		await browser.wait(`document.querySelector('button[aria-label="Add Low Tide"]:enabled') !== null`);
-		assert.equal(await browser.evaluate(`document.body.textContent.includes("Left out: No Tide.")`), true);
-		await shot(browser, "link");
-		await browser.click(`button[aria-label="Add Low Tide"]`);
-		await browser.wait(`document.querySelector('button[aria-label="Remove Low Tide"]:enabled') !== null`);
-		await press(browser, "Add all");
-		await browser.wait(`document.querySelector('button[aria-label="Remove High Tide"]:enabled') !== null`);
-		await browser.wait(`document.querySelector('button[aria-label="Add Low Tide"]') === null`);
-		for (const name of ["High Tide", "Low Tide"]) {
-			await browser.click(`button[aria-label="Remove ${name}"]`);
-			await browser.wait(`document.querySelector('button[aria-label="Remove ${name}"]') === null`);
-			await browser.wait(`document.querySelector('button[aria-label="Remove Deep Sea"]:enabled') !== null`);
-		}
-
 		// A file names its theme where the theme doesn't, and a whole library is kept.
 		await browser.evaluate(`window.schemes = 0; new MutationObserver(() => { window.schemes += 1; })
 			.observe(document.documentElement, { attributeFilter: ["data-color-scheme"] })`);
-		for (let number = 2; number <= 49; number += 1) {
-			await browser.evaluate(`(() => {
-				const input = document.querySelector('input[type="file"]');
-				const files = new DataTransfer();
-				files.items.add(new File(['{ "colors": { "editor.background": "#203040" } }'], "sea-${number}-color-theme.json"));
-				input.files = files.files;
-				input.dispatchEvent(new Event("change", { bubbles: true }));
-			})()`);
-			await browser.wait(`document.querySelector('button[aria-label="Remove sea-${number}"]:enabled') !== null`);
-		}
-		await pick(browser, "sea-49");
+		await browser.evaluate(`(() => {
+			const input = document.querySelector('input[type="file"]');
+			const files = new DataTransfer();
+			files.items.add(new File(['{ "colors": { "editor.background": "#203040" } }'], "sea-0-color-theme.json"));
+			input.files = files.files;
+			input.dispatchEvent(new Event("change", { bubbles: true }));
+		})()`);
+		await addShown(browser, "sea-0");
+		await paste(browser, "https://github.com/a/seas");
+		await press(browser, "Add all");
+		await browser.wait(`document.querySelector('button[aria-label="Use now: sea-47"]') !== null`);
+		await browser.click("[data-sheet-close]");
+		await browser.wait(`document.querySelectorAll('button[aria-label^="Remove "]').length === 50`);
+		await pick(browser, "sea-47");
 		await browser.wait(`${CANVAS} === "rgb(32, 48, 64)"`);
 		assert.ok(Number(await browser.evaluate("window.schemes")) > 0, "terminals are told to read the colours again");
 		await pick(browser, "Deep Sea");
@@ -193,22 +252,59 @@ it("browses vscodethemes.com, installs from it and uses what it installed", asyn
 		// The next page comes after the first, and a search replaces both.
 		await press(browser, "Show more");
 		await browser.wait(`${card("a.foam")} !== null && ${card("a.tide")} !== null`);
-		await browser.type('input[placeholder^="Search names"]', "tide");
+		await searchFor(browser, "tide");
 		await browser.wait(`${card("a.foam")} === null && ${card("a.tide")} !== null`);
 		assert.equal(asked("vscodethemes.com/?index"), 3);
 
-		// Another of its themes, installed and put to use: a light one, while the page is dark.
+		// One theme: added at once, and the button it was pressed with is the one that uses it.
+		await searchFor(browser, "reef");
+		await browser.click(`button[aria-label="Install Reef"]`);
+		await focused(browser, "Use now: Reef");
+		await searchFor(browser, "tide");
+		await browser.wait(`${card("a.tide")} !== null`);
+
+		// Several themes: the list opens beside the card, at the one shown, and points the card at each.
+		const shown = (picture: string) =>
+			browser.wait(
+				`${card("a.tide")}.querySelector("[data-theme-picture]")?.dataset.themePicture === "a.tide/${picture}.svg"`,
+			);
+		const row = (name: string) =>
+			`[...document.querySelectorAll("[data-theme-show]")].find((e) => e.textContent.startsWith("${name}"))`;
 		await browser.click(`button[aria-label="Low Tide"]`);
-		await browser.click(`button[aria-label="Install Low Tide"]`);
-		await press(browser, "Use when light");
-		await browser.wait(`${card("a.tide")}.textContent.includes("In use when light")`);
-		await browser.click(`button[aria-label="High Tide"]`);
-		await browser.click(`button[aria-label="Install High Tide"]`);
-		await press(browser, "Use now");
+		await shown("low-tide");
+		assert.equal(asked("vscodethemes.com/e/"), 0);
+		await browser.click(`button[aria-label="Install a.tide"]`);
+		await browser.wait(`document.activeElement === ${row("Low Tide")}`);
+		assert.equal(await browser.evaluate(`document.body.textContent.includes("Left out: No Tide.")`), true);
+		await browser.settled("[data-theme-show]");
+		await shot(browser, "list");
+		// The keyboard: the variant the search didn't give, by a name written another way, then one the site lacks.
+		await key(browser, "ArrowDown");
+		await shown("mid-tide");
+		assert.equal(await browser.evaluate(`${card("a.tide")}.querySelector("a").textContent`), "MID-TIDE");
+		await key(browser, "ArrowDown");
+		await browser.wait(`${card("a.tide")}.querySelector("[data-theme-sample]") !== null`);
+		await key(browser, "ArrowUp");
+		await shown("mid-tide");
+		assert.equal(asked("vscodethemes.com/e/"), 1);
+
+		// Added and used, one after another, without leaving: a light one, while the page is dark.
+		await browser.click(`button[aria-label="Add Low Tide"]`);
+		await focused(browser, "Use when light: Low Tide");
+		await shown("low-tide");
+		await browser.click(`button[aria-label="Use when light: Low Tide"]`);
+		await focused(browser, "In use when light: Low Tide");
+		await browser.click(`button[aria-label="Add High Tide"]`);
+		await browser.click(`button[aria-label="Use now: High Tide"]`);
 		await browser.wait(`${CANVAS} === "rgb(17, 34, 51)"`);
+		await press(browser, "Add all");
+		await browser.wait(`document.querySelectorAll('button[aria-label^="Add "]').length === 0`);
+		await key(browser, "Escape");
+		await browser.wait(`document.activeElement?.ariaLabel === "Install a.tide"`);
+		assert.equal(await browser.evaluate(`${card("a.tide")} !== null`), true);
 
 		// The site away: said, with the way that still works.
-		await browser.type('input[placeholder^="Search names"]', "storm");
+		await searchFor(browser, "storm");
 		await browser.wait(
 			`document.querySelector("[data-error-line]")?.textContent.includes("by its link still works") === true`,
 		);
@@ -220,6 +316,112 @@ it("browses vscodethemes.com, installs from it and uses what it installed", asyn
 		await browser.click(`[data-themes-browse] button, button[data-themes-browse]`);
 		await browser.wait(`${card("a.tide")}?.querySelector("img")?.naturalWidth > 0`);
 		assert.equal(asked("vscodethemes.com"), before);
+		assert.deepEqual(browser.errors, []);
+		assert.deepEqual(page.server.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
+
+it("shows what a link leads to before anything is added", async () => {
+	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
+	const { browser } = page;
+	const large = `document.querySelector("[data-theme-preview]")`;
+	const pictured = (slug: string) =>
+		browser.wait(`${large}?.querySelector("[data-theme-picture]")?.dataset.themePicture === "a.tide/${slug}.svg"`);
+	const row = (name: string) =>
+		`[...document.querySelectorAll("[data-theme-show]")].find((e) => e.textContent.startsWith("${name}"))`;
+	const added = `document.querySelectorAll('button[aria-label^="Remove "]').length`;
+	const close = async () => {
+		await key(browser, "Escape");
+		await browser.wait(`document.querySelector("[data-sheet-frame]") === null`);
+	};
+	try {
+		await page.open("/?modal=pi.chrome.me/themes");
+		// A link that leads nowhere is said beside the box, which keeps it.
+		await paste(browser, "https://example.com/a.tide");
+		await browser.wait(`document.querySelector("[data-error-line]")?.textContent.includes("isn't a link") === true`);
+		assert.equal(await browser.evaluate(`document.querySelector("textarea").value`), "https://example.com/a.tide");
+
+		// Several themes: the first shown, its picture following the rows.
+		await paste(browser, "https://marketplace.visualstudio.com/items?itemName=a.tide");
+		await pictured("high-tide");
+		await browser.wait(`document.activeElement === ${row("High Tide")}`);
+		assert.equal(await browser.evaluate(`document.body.textContent.includes("Left out: No Tide.")`), true);
+		await browser.settled("[data-theme-show]");
+		await shot(browser, "link");
+		await key(browser, "ArrowDown");
+		await pictured("low-tide");
+		assert.equal(await browser.evaluate(added), 0);
+		await close();
+		await browser.wait(`document.activeElement?.textContent === "Preview"`);
+
+		// A link that names a theme starts at it.
+		await paste(browser, "https://vscodethemes.com/e/a.tide/mid-tide");
+		await pictured("mid-tide");
+		await browser.wait(`document.activeElement === ${row("MID-TIDE")}`);
+		await browser.click(`button[aria-label="Add MID-TIDE"]`);
+		await focused(browser, "Use now: MID-TIDE");
+		await browser.click(`button[aria-label="Use now: MID-TIDE"]`);
+		await focused(browser, "In use: MID-TIDE");
+		await browser.wait(`${CANVAS} === "rgb(34, 51, 68)"`);
+		await close();
+		assert.equal(await browser.evaluate(added), 1);
+		// What was added from is done with.
+		await browser.wait(`document.querySelector("textarea").value === ""`);
+
+		// One theme, of an extension the site doesn't know: a drawn sample, and one button.
+		await paste(browser, "https://github.com/a/tide/tree/HEAD/reef");
+		await focused(browser, "Add Reef");
+		assert.equal(await browser.evaluate(`${large}.querySelector("[data-theme-sample]") !== null`), true);
+		assert.equal(await browser.evaluate(`${large}.textContent.includes("reef by a")`), true);
+		await browser.click(`button[aria-label="Add Reef"]`);
+		await focused(browser, "Use now: Reef");
+		await close();
+		assert.equal(await browser.evaluate(added), 2);
+		assert.deepEqual(browser.errors, []);
+		assert.deepEqual(page.server.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
+
+it("lists an extension's themes in a sheet on a phone, the one tapped shown above them", async () => {
+	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: PHONE, colorScheme: "dark" }, context);
+	const { browser } = page;
+	try {
+		await page.open("/?modal=pi.chrome.me/themes/browse");
+		// A new Pi asks for a model provider first, over everything.
+		await browser.settled("[data-act-sheet]");
+		await browser.escape();
+		await browser.wait(`document.querySelector("[data-act-sheet]") === null`);
+		await browser.click(`button[aria-label="Install a.tide"]`);
+		await browser.settled("[data-sheet-frame]");
+		const row = `[...document.querySelectorAll("[data-theme-show]")].find((e) => e.textContent.startsWith("MID-TIDE"))`;
+		// The sheet opens before its themes are read.
+		await browser.wait(`${row} !== undefined`);
+		await browser.evaluate(`${row}.click()`);
+		await browser.wait(
+			`document.querySelector("[data-sheet-frame] [data-theme-picture]").dataset.themePicture === "a.tide/mid-tide.svg"`,
+		);
+		await browser.click(`button[aria-label="Add MID-TIDE"]`);
+		await focused(browser, "Use now: MID-TIDE");
+		// The second time its themes are there at once.
+		for (const again of [true, false]) {
+			await browser.click("[data-sheet-close]");
+			await browser.wait(`document.querySelector("[data-sheet-frame]") === null`);
+			await focused(browser, "Install a.tide");
+			if (!again) break;
+			await browser.click(`button[aria-label="Install a.tide"]`);
+			await browser.settled("[data-sheet-frame]");
+			await browser.wait(`document.activeElement === ${row}`);
+		}
+		assert.equal(
+			await browser.evaluate(
+				`document.querySelector('[data-theme-card="a.tide"]').textContent.includes("MID-TIDE")`,
+			),
+			true,
+		);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
 	} finally {

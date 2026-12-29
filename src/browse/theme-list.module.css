@@ -1,0 +1,128 @@
+/* It stays while the rows go by under it. */
+.preview {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-small) var(--semantic-dimension-space-gap-medium);
+	padding-block-end: var(--semantic-dimension-space-padding-small);
+	background: var(--semantic-color-background-canvas);
+}
+
+.large {
+	inline-size: min(100%, 24rem);
+	margin-inline: auto;
+	/* A black theme on a black page has an edge too. */
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.about {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+}
+
+.title {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-heading-app-small, var(--semantic-typography-ui-primary));
+	overflow-wrap: anywhere;
+}
+
+.from {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* A row the keyboard goes to stops below the picture, not under it. */
+.preview ~ .rows .show {
+	scroll-margin-block-start: 24rem;
+}
+
+@media (width >= 48rem) {
+	.preview {
+		grid-template-columns: 18rem minmax(0, 1fr);
+	}
+
+	.preview ~ .rows .show {
+		scroll-margin-block-start: 15rem;
+	}
+}
+
+.head {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block-end: var(--semantic-dimension-space-padding-small);
+}
+
+.acts {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.rows {
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-x-small);
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.row[data-shown] {
+	background: var(--semantic-color-background-activity);
+}
+
+.show {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.show:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: 2px;
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.thumb {
+	flex: none;
+	inline-size: 4.5rem;
+}
+
+.words {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.name {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+	overflow-wrap: anywhere;
+}
+
+.mode {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}

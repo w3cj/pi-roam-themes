@@ -3,7 +3,7 @@
 
 import { opaque } from "../color.ts";
 import { isRecord, parseJson } from "../convert/vscode-theme.ts";
-import { type Fetch, field, request } from "../install/download.ts";
+import { type Fetch, field, request, textOf } from "../install/download.ts";
 import { EXTENSION } from "../install/link.ts";
 import { ProblemError } from "../install/problem.ts";
 import type { Search, SiteExtension, SiteTheme } from "./contract.ts";
@@ -13,6 +13,12 @@ const MOST_PICTURE_BYTES = 100_000;
 /** More than the site sends of either. */
 const MOST_EXTENSIONS = 50;
 const MOST_THEMES = 20;
+/** Of an extension's themes, 16 at a time: as many as one install reads (`MOST_FOUND`). */
+const MOST_PAGES = 7;
+
+const SITE = "https://vscodethemes.com";
+/** A theme's name in the site's addresses. */
+const SLUG = /^[\w-]{1,200}$/;
 
 const PICTURES = "https://images.vscodethemes.com/";
 /** A picture's place there: its extension, then a file. */
@@ -29,27 +35,79 @@ export async function searchSite(
 	signal: AbortSignal,
 ): Promise<Found> {
 	const query = new URLSearchParams({ q: text, sort, page: String(page), _data: "routes/_index" });
-	const { status, bytes } = await request(
-		fetch,
-		`https://vscodethemes.com/?index&${query}`,
-		"siteAway",
-		MOST_BYTES,
-		signal,
-		{
-			headers: {
-				"user-agent": AGENT,
-				// How a browser tells it which themes to show.
-				...(tone === "any" ? {} : { "sec-ch-prefers-color-scheme": tone }),
-			},
-		},
-	);
-	const results = status === 200 ? field(parseJson(bytes.toString()), "results") : undefined;
+	// How a browser tells it which themes to show.
+	const headers: Readonly<Record<string, string>> = tone === "any" ? {} : { "sec-ch-prefers-color-scheme": tone };
+	const results = await resultsOf(fetch, `${SITE}/?index&${query}`, signal, headers);
 	const listed = field(results, "extensions");
 	const total = field(results, "total");
 	if (!Array.isArray(listed) || !Number.isSafeInteger(total)) throw new ProblemError("siteAway");
 	const extensions = listed.slice(0, MOST_EXTENSIONS).flatMap(extensionOf);
 	if (listed.length > 0 && extensions.length === 0) throw new ProblemError("siteAway");
 	return { total: Math.max(0, total as number), extensions };
+}
+
+/** All the themes of extension `id`; `slug`: one of them if known, whose page lists the others a few at a time. */
+export async function variantsOf(
+	fetch: Fetch,
+	id: string,
+	slug: string | undefined,
+	signal: AbortSignal,
+): Promise<SiteTheme[]> {
+	if (!EXTENSION.test(id)) throw new ProblemError("siteAway");
+	if (slug === undefined) {
+		const place = await placeOf(fetch, id, signal);
+		return variantsOf(fetch, place.id, place.slug, signal);
+	}
+	if (!SLUG.test(slug)) throw new ProblemError("siteAway");
+	const themes = new Map<string, SiteTheme>();
+	let seen = 0;
+	// One page after another: the site is asked no faster than it answers.
+	for (let page = 1; page <= MOST_PAGES; page += 1) {
+		const query = new URLSearchParams({ page: String(page), _data: "routes/e.$slug.$theme" });
+		const results = await resultsOf(fetch, `${SITE}/e/${id}/${slug}?${query}`, signal);
+		const extension = field(field(results, "extensions"), 0);
+		const listed = field(extension, "themes");
+		const name = `${String(field(extension, "publisherName"))}.${String(field(extension, "name"))}`;
+		if (!Array.isArray(listed) || name.toLowerCase() !== id.toLowerCase()) throw new ProblemError("siteAway");
+		// The page's own theme stands apart from the others.
+		for (const theme of [field(extension, "theme"), ...listed.slice(0, MOST_THEMES)].flatMap(themeOf))
+			themes.set(theme.slug, theme);
+		seen += listed.length;
+		const total = field(extension, "totalThemes");
+		if (listed.length === 0 || typeof total !== "number" || seen + 1 >= total) break;
+	}
+	return [...themes.values()];
+}
+
+/** Where the site shows extension `id`: its own page sends on to one of its themes'. */
+async function placeOf(
+	fetch: Fetch,
+	id: string,
+	signal: AbortSignal,
+): Promise<{ readonly id: string; readonly slug: string }> {
+	const query = new URLSearchParams({ _data: "routes/e.$slug._index" });
+	// The site tells capitals apart, and a `package.json` may have others than the Marketplace.
+	for (const written of new Set([id, id.toLowerCase()])) {
+		const { location } = await request(fetch, `${SITE}/e/${written}?${query}`, "siteAway", MOST_BYTES, signal, {
+			headers: { "user-agent": AGENT },
+		});
+		const slug = /^\/e\/[^/]+\/([^/?#]+)$/.exec(location)?.[1];
+		if (slug !== undefined && SLUG.test(slug)) return { id: written, slug };
+	}
+	throw new ProblemError("siteAway");
+}
+
+/** The `results` of an answer; `undefined` when it is of another shape. */
+async function resultsOf(
+	fetch: Fetch,
+	url: string,
+	signal: AbortSignal,
+	headers: Readonly<Record<string, string>> = {},
+): Promise<unknown> {
+	const { status, bytes } = await request(fetch, url, "siteAway", MOST_BYTES, signal, {
+		headers: { "user-agent": AGENT, ...headers },
+	});
+	return status === 200 ? field(parseJson(bytes.toString()), "results") : undefined;
 }
 
 /** The picture at `picture` as SVG text; empty: there is none. */
@@ -87,13 +145,8 @@ function themeOf(entry: unknown): SiteTheme[] {
 	const name = textOf(entry.displayName);
 	const background = opaque(entry.editorBackground);
 	const picture = typeof url === "string" && url.startsWith(PICTURES) ? url.slice(PICTURES.length) : "";
-	if (typeof slug !== "string" || !/^[\w-]{1,200}$/.test(slug)) return [];
+	if (typeof slug !== "string" || !SLUG.test(slug)) return [];
 	return name === undefined || background === undefined || !PICTURE.test(picture)
 		? []
 		: [{ slug, name, background, picture }];
-}
-
-function textOf(value: unknown): string | undefined {
-	const text = typeof value === "string" ? value.trim().slice(0, 100) : "";
-	return text === "" ? undefined : text;
 }

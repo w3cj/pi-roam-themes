@@ -32,7 +32,7 @@ export function pickedPalette(library: readonly ThemeEntry[], mode: Mode, id: st
 }
 
 /** Whether `a` and `b` are one theme: many extensions have a "Nord", so the name alone doesn't say. */
-export function sameTheme(a: Omit<ThemeEntry, "id">, b: Omit<ThemeEntry, "id">): boolean {
+export function sameTheme(a: Pick<ThemeEntry, "name" | "from">, b: Pick<ThemeEntry, "name" | "from">): boolean {
 	return a.name.toLowerCase() === b.name.toLowerCase() && a.from?.toLowerCase() === b.from?.toLowerCase();
 }
 

@@ -5,8 +5,7 @@
 }
 
 .head,
-.filters,
-.act {
+.filters {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -34,77 +33,4 @@
 	margin: 0;
 	padding: 0;
 	list-style: none;
-}
-
-.card {
-	display: flex;
-	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-small);
-	min-inline-size: 0;
-	padding: var(--semantic-dimension-space-padding-small);
-	border: 1px solid var(--semantic-color-border-secondary);
-	border-radius: var(--semantic-dimension-radius-medium);
-	background: var(--semantic-color-background-surface);
-}
-
-/* The size of the site's pictures, so nothing moves when one comes. */
-.picture {
-	aspect-ratio: 460 / 331;
-	overflow: hidden;
-	border-radius: var(--semantic-dimension-radius-small);
-}
-
-.picture img {
-	display: block;
-	inline-size: 100%;
-	block-size: 100%;
-}
-
-.about {
-	display: flex;
-	flex-direction: column;
-	min-inline-size: 0;
-}
-
-.name,
-.by {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.name {
-	color: var(--semantic-color-text-primary);
-	font: var(--semantic-typography-ui-primary);
-}
-
-.by {
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-}
-
-.swatches {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--semantic-dimension-space-gap-x-small);
-}
-
-.swatch {
-	inline-size: 1.5rem;
-	block-size: 1.5rem;
-	padding: 0;
-	border: 1px solid var(--semantic-color-border-primary);
-	border-radius: var(--semantic-dimension-radius-full);
-	cursor: pointer;
-}
-
-.swatch[aria-pressed="true"],
-.swatch:focus-visible {
-	outline: 2px solid var(--semantic-color-focus-ring);
-	outline-offset: 1px;
-}
-
-.act {
-	margin-block-start: auto;
 }
