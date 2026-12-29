@@ -1,0 +1,7 @@
+# Pi Roam brings React and Elanor as dependencies of its own. Its plugins import them without listing them, so they have
+# to be at the top of node_modules, as npm puts them.
+nodeLinker: hoisted
+# No dependency runs a build script.
+ignoreScripts: true
+minimumReleaseAgeExclude:
+   - "@aws-sdk/credential-provider-login@3.973.3"

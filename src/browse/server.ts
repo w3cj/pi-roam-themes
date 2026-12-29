@@ -1,0 +1,47 @@
+// Serves `ThemeSite` to people. The site is a small one, run by volunteers: what it answered is kept, for everyone here.
+
+import { allow, constant, deny, type FacetHost, type PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
+import type { Fetch } from "../install/download.ts";
+import { ProblemError } from "../install/problem.ts";
+import { ThemeSite } from "./contract.ts";
+import { keptAnswers } from "./kept.ts";
+import { type Found, pictureOf, searchSite } from "./site.ts";
+
+const HOUR = 60 * 60 * 1000;
+/** Each search takes some 10 KB, each picture some 12. */
+const MOST_SEARCHES = 200;
+const MOST_PICTURES = 500;
+
+const NOT_PERSON = deny("themes: only a person looks for themes");
+
+export function serveSite(host: FacetHost<PiRoamPrincipal>): void {
+	const searches = keptAnswers<Found>(MOST_SEARCHES, HOUR);
+	// A new picture has a new address, so an old one never changes.
+	const pictures = keptAnswers<string>(MOST_PICTURES, 24 * HOUR);
+	const ask: Fetch = (url, init) => fetch(url, init);
+	// An answer is shared, so one person leaving doesn't end it; its own time does.
+	const { signal } = new AbortController();
+	host.serve(
+		ThemeSite,
+		() => ({
+			search: async (search) => {
+				const found = await orAway(searches(JSON.stringify(search), () => searchSite(ask, search, signal)));
+				return found === undefined ? { kind: "away" } : { kind: "found", ...found };
+			},
+			picture: async ({ picture }) => (await orAway(pictures(picture, () => pictureOf(ask, picture, signal)))) ?? "",
+		}),
+		{
+			admit: (_params, principal) =>
+				constant(principal.kind === "person" ? allow({ person: principal.person }) : NOT_PERSON),
+		},
+	);
+}
+
+async function orAway<T>(answer: Promise<T>): Promise<T | undefined> {
+	try {
+		return await answer;
+	} catch (error) {
+		if (error instanceof ProblemError) return undefined;
+		throw error;
+	}
+}

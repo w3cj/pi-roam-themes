@@ -1,0 +1,36 @@
+// The plugin on the page: the theme on every page, its picks in Preferences and its section in Your settings.
+
+import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import { DrawIcon, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { preferenceSection, preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
+import { ThemeHold } from "./apply/theme-hold.tsx";
+import { Picked } from "./library/library.ts";
+import { messages } from "./messages.ts";
+import { DarkThemePicker, LightThemePicker } from "./settings/theme-pickers.tsx";
+import { ThemesSection } from "./settings/themes-section.tsx";
+
+export default defineFacet((_host, self) => {
+	pageHold(self, ThemeHold);
+	const group = messages.message("appearance");
+	preferenceView(self, {
+		preference: Picked.dark,
+		title: messages.message("dark"),
+		description: messages.message("darkHint"),
+		group,
+		component: DarkThemePicker,
+	});
+	preferenceView(self, {
+		preference: Picked.light,
+		title: messages.message("light"),
+		description: messages.message("lightHint"),
+		group,
+		component: LightThemePicker,
+	});
+	preferenceSection(self, {
+		name: "themes",
+		title: messages.message("title"),
+		icon: DrawIcon,
+		component: ThemesSection,
+	});
+	self.contribute(Translations, messages.translations);
+});
