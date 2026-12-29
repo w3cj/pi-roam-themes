@@ -3,7 +3,7 @@
 // moved toward black or white, only as far as it needs.
 
 import { contrast, type Hex, leastContrast, legible, mix, opaque, over, readableOn } from "../color.ts";
-import type { Mode, Palette } from "../palette.ts";
+import { actionOf, type Mode, type Palette } from "../palette.ts";
 import { colorOf, colorRules } from "./scopes.ts";
 
 /** Why a file can't be used: a key of the plugin's messages. */
@@ -93,24 +93,6 @@ function paletteOf(
 				leastContrast(color, grounds) >= 4.5 &&
 				contrast(color, background) <= 0.8 * contrast(foreground, background),
 		) ?? legible(mix(foreground, background, 0.35), grounds, 4.5);
-	const accent = legible(
-		shown("textLink.foreground", "textLink.activeForeground", "focusBorder", "button.background")[0] ?? foreground,
-		grounds,
-		4.5,
-	);
-	const button = shown("button.background").find((color) => contrast(color, background) >= 1.3) ?? accent;
-	const buttonText =
-		[over(colors["button.foreground"], button)].find((color) => color && contrast(color, button) >= 4.5) ??
-		readableOn(button);
-	const border =
-		shown("panel.border", "sideBar.border", "editorGroup.border", "widget.border", "input.border").find(
-			(color) => contrast(color, background) >= 1.15,
-		) ?? mix(background, foreground, 0.16);
-	const focus =
-		shown("focusBorder").find((color) => leastContrast(color, grounds) >= 3) ??
-		// Some themes hide it (black on black): a gray, as faint as still shows where the keyboard is.
-		legible(mix(background, foreground, 0.16), grounds, 3);
-
 	const dark = extreme === "#ffffff";
 	const status = (fallback: Hex, ...keys: readonly string[]) => legible(strong(...keys) ?? fallback, grounds, 4.5);
 
@@ -128,6 +110,27 @@ function paletteOf(
 			grounds,
 			3,
 		);
+
+	const information = status(dark ? "#75beff" : "#1a66b8", "editorInfo.foreground", "terminal.ansiBlue");
+	const codeKeyword = code("keyword.control.ts", "storage.type.ts");
+	// Many themes name no color for links. Pi Roam's own links are the color of its text buttons.
+	const link = shown("textLink.foreground", "textLink.activeForeground")[0];
+	const accent =
+		link === undefined
+			? actionOf({ background, surface, raised, codeKeyword, information })
+			: legible(link, grounds, 4.5);
+	const button = shown("button.background").find((color) => contrast(color, background) >= 1.3) ?? accent;
+	const buttonText =
+		[over(colors["button.foreground"], button)].find((color) => color && contrast(color, button) >= 4.5) ??
+		readableOn(button);
+	const border =
+		shown("panel.border", "sideBar.border", "editorGroup.border", "widget.border", "input.border").find(
+			(color) => contrast(color, background) >= 1.15,
+		) ?? mix(background, foreground, 0.16);
+	const focus =
+		shown("focusBorder").find((color) => leastContrast(color, grounds) >= 3) ??
+		// Some themes hide it (black on black): a gray, as faint as still shows where the keyboard is.
+		legible(mix(background, foreground, 0.16), grounds, 3);
 
 	return {
 		background,
@@ -154,13 +157,13 @@ function paletteOf(
 			"gitDecoration.untrackedResourceForeground",
 			"gitDecoration.addedResourceForeground",
 		),
-		information: status(dark ? "#75beff" : "#1a66b8", "editorInfo.foreground", "terminal.ansiBlue"),
+		information,
 		magenta: status(dark ? "#d670d6" : "#a626a4", "terminal.ansiMagenta"),
 		cyan: status(dark ? "#29b8db" : "#0b7a8f", "terminal.ansiCyan"),
 		codeText,
 		codeComment: code("comment.line.double-slash.ts"),
 		codeFunction: code("meta.function-call.ts entity.name.function.ts", "support.function.ts"),
-		codeKeyword: code("keyword.control.ts", "storage.type.ts"),
+		codeKeyword,
 		codeNumber: code("constant.numeric.decimal.ts", "constant.language.ts"),
 		codePunctuation: code("punctuation.separator.comma.ts", "keyword.operator.ts"),
 		codeString: code("string.quoted.double.ts"),

@@ -44,6 +44,15 @@ export function colorfulness(color: Hex): number {
 	return Math.max(...channels(color)) - Math.min(...channels(color));
 }
 
+/** Whether `color` is plainly blue: neither a gray, nor nearer to teal or purple. */
+export function isBlue(color: Hex): boolean {
+	const [r, g, b] = channels(color);
+	const spread = colorfulness(color);
+	if (spread < 30 || b < r || b < g) return false;
+	const hue = 240 + (60 * (r - g)) / spread;
+	return hue >= 195 && hue <= 255;
+}
+
 /** The least contrast `color` has with any of `grounds`. */
 export function leastContrast(color: Hex, grounds: readonly Hex[]): number {
 	return Math.min(...grounds.map((ground) => contrast(color, ground)));

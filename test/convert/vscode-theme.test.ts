@@ -84,6 +84,13 @@ describe("a theme file", () => {
 		assert.equal(problem({ colors: { "editor.background": "#000" }, tokenColors: "./a.tmTheme" }), "needsTokenFile");
 	});
 
+	it("without a link color has the text buttons' instead", () => {
+		const colors = { "editor.background": "#000000", "editorInfo.foreground": "#50b0ff", focusBorder: "#666666" };
+		assert.equal(converted({ colors }).palette.accent, "#50b0ff");
+		const link = { ...colors, "textLink.foreground": "#80cbc4" };
+		assert.equal(converted({ colors: link }).palette.accent, "#80cbc4");
+	});
+
 	it("survives values that are no colors", () => {
 		const theme = converted({
 			colors: { "editor.background": "#000", foreground: null, "button.background": "red;}body{", focusBorder: 4 },

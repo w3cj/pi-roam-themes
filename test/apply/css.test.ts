@@ -40,6 +40,14 @@ it("marks the selected tab as it marks the focus: gray where the theme's own mar
 	assert.equal(tokens["background-switch-selected"], palette.accent);
 });
 
+it("draws text buttons in the keywords' color where it is blue, else in the information color", () => {
+	const text = (codeKeyword: Hex) => tokensOf({ ...palette, codeKeyword })["text-information"];
+	assert.equal(text("#0088ff"), "#0088ff");
+	assert.equal(tokensOf(palette)["text-link"], palette.accent);
+	// Red, as errors are; purple; gray.
+	for (const other of ["#ff7b72", "#c678dd", "#808890"] as const) assert.equal(text(other), palette.information);
+});
+
 it("keeps text readable on its fills, with every theme Shiki bundles", async () => {
 	for (const [name, load] of Object.entries(bundledThemes)) {
 		const theme = readTheme(JSON.stringify((await load()).default));
@@ -56,6 +64,7 @@ it("keeps text readable on its fills, with every theme Shiki bundles", async () 
 			reads("text-on-primary-fill", `background-fill-primary-${status}`);
 			reads(`text-on-secondary-fill-${status}`, `background-fill-secondary-${status}`);
 			reads(`text-${status}`, "background-canvas");
+			reads(`text-${status}`, "background-surface");
 		}
 	}
 });

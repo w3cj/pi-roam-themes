@@ -3,7 +3,7 @@
 // `test/apply/css.test.ts` checks them against the installed version.
 
 import { colorfulness, faded, type Hex, legible, mix, readableOn } from "../color.ts";
-import type { Mode, Palette } from "../palette.ts";
+import { actionOf, type Mode, type Palette } from "../palette.ts";
 
 /** The style sheet for the themes picked: `undefined` leaves that mode as Pi Roam draws it. */
 export function sheetFor(picked: Readonly<Record<Mode, Palette | undefined>>): string {
@@ -108,6 +108,13 @@ export function tokensOf(p: Palette): Readonly<Record<string, string>> {
 		ghost(`ghost-${status}`, color);
 		if (status !== "information") tokens[`focus-ring-${status}`] = color;
 	}
+	// Pi Roam draws text buttons in its information color. The quiet fills, which notices and mentions have, keep the
+	// theme's own.
+	const action = actionOf(p);
+	tokens["text-information"] = action;
+	tokens["border-information"] = action;
+	fill("primary-information", legible(action, [p.buttonText], 4.5), away);
+	ghost("ghost-information", action);
 	tokens["focus-halo-negative"] = faded(p.negative, 0.5);
 	return tokens;
 }

@@ -30,6 +30,8 @@ are yours alone, and follow you to every browser you sign in on.
 - Only colors change, and Pi Roam has nine for code: a theme's finer rules, bold and italics are left out.
 - Terminals take the theme's background and text. Pi Roam works out their other colors.
 - Colors too faint to read are made stronger.
+- Buttons that are only text take the theme's keyword color if it is blue, otherwise its color for information. Links do
+  too, in themes without a link color.
 - A theme without a screenshot on vscodethemes.com is shown as a small drawing in its own colors.
 
 ## Limits

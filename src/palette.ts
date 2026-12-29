@@ -1,7 +1,7 @@
 // A theme as the plugin keeps it: the few colors Pi Roam's look is made from (`src/apply/css.ts` makes the rest from them).
 
 import { arr, obj, oneOf, opt, str } from "@earendil-works/pi-roam/v1";
-import type { Hex } from "./color.ts";
+import { type Hex, isBlue, legible } from "./color.ts";
 
 const color = () => str({ pattern: "^#[0-9a-f]{6}$" });
 
@@ -41,6 +41,14 @@ export const PaletteSchema = obj(COLORS);
 
 /** The same, each color typed as one (its schema checks it). */
 export type Palette = { readonly [K in keyof typeof COLORS]: Hex };
+
+/**
+ * The color of buttons that are only text, such as Sign out: the theme's keywords where those are blue, else its
+ * information. Keywords alone won't do: many themes have them as red as their errors.
+ */
+export function actionOf(p: Pick<Palette, "background" | "surface" | "raised" | "codeKeyword" | "information">): Hex {
+	return isBlue(p.codeKeyword) ? legible(p.codeKeyword, [p.background, p.surface, p.raised], 4.5) : p.information;
+}
 
 /** When a theme is offered: while Pi Roam is dark, or while it is light. */
 export type Mode = "dark" | "light";
