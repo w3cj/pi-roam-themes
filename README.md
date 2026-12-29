@@ -2,7 +2,7 @@
 
 Use VS Code color themes in [Pi Roam](https://pi.dev).
 
-![Pi Roam with the Just Black theme](docs/images/just-black.png)
+![Pi Roam changing between 50 popular VS Code themes](docs/images/themes.gif)
 
 ## Install
 
