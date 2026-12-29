@@ -16,7 +16,7 @@ Or from a terminal: `pi-roam plugin install git:github.com/w3cj/pi-roam-themes`
 
 ## Use
 
-Open **Your settings → Themes**, then:
+Open **Settings → Preferences → Themes**, then:
 
 - **Browse themes** to search [vscodethemes.com](https://vscodethemes.com), or
 - **paste a link** to a theme on the VS Code Marketplace, vscodethemes.com or GitHub.

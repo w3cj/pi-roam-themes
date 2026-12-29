@@ -4,7 +4,7 @@ The ways to add a VS Code theme, and what carries over to Pi Roam.
 
 ## Browse
 
-**Your settings → Themes → Browse themes** searches vscodethemes.com by name, or by a color such as `#1e1e1e`. The
+**Settings → Preferences → Themes → Browse themes** searches vscodethemes.com by name, or by a color such as `#1e1e1e`. The
 circles on a card are the extension's other themes. Where an extension has several, **Install** opens a list: point at a
 theme to see it, and add one, some or all.
 
