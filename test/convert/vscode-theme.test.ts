@@ -18,7 +18,7 @@ function converted(file: unknown) {
 	return theme;
 }
 
-it("converts a theme: a hidden focus mark to a grey, faded colours to how they look", () => {
+it("converts a theme: a hidden focus mark to a gray, faded colors to how they look", () => {
 	const theme = converted(ABYSS);
 	assert.equal(theme.name, "Abyss Walk");
 	assert.equal(theme.mode, "dark");
@@ -84,7 +84,7 @@ describe("a theme file", () => {
 		assert.equal(problem({ colors: { "editor.background": "#000" }, tokenColors: "./a.tmTheme" }), "needsTokenFile");
 	});
 
-	it("survives values that are no colours", () => {
+	it("survives values that are no colors", () => {
 		const theme = converted({
 			colors: { "editor.background": "#000", foreground: null, "button.background": "red;}body{", focusBorder: 4 },
 			tokenColors: [null, 3, {}, { scope: 4 }, { scope: ["a", 1], settings: null }],
@@ -129,7 +129,7 @@ describe("each theme Shiki bundles", async () => {
 			}
 			least("buttonText", "button", 4.5);
 		});
-		it(`${name}: colours code as VS Code's own matcher does`, () => {
+		it(`${name}: colors code as VS Code's own matcher does`, () => {
 			const tokenColors = file.tokenColors ?? file.settings ?? [];
 			const rules = colorRules(tokenColors);
 			const colors: string[] = [];

@@ -31,7 +31,7 @@ export function ThemeHold() {
 		if (live !== undefined) keepSheet(live);
 	}, [live]);
 	useLayoutEffect(() => showSheet(css), [css]);
-	// The plugin off: its colours go with it.
+	// The plugin off: its colors go with it.
 	useLayoutEffect(() => () => showSheet(""), []);
 	return null;
 }

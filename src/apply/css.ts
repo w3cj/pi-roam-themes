@@ -1,4 +1,4 @@
-// A palette as Pi Roam's CSS: the values of its colour tokens (`--semantic-color-*`), for its dark or its light mode.
+// A palette as Pi Roam's CSS: the values of its color tokens (`--semantic-color-*`), for its dark or its light mode.
 // The tokens are Pi Roam's own, not a promised API: every name the plugin relies on is in this file, and
 // `test/apply/css.test.ts` checks them against the installed version.
 
@@ -24,8 +24,8 @@ export function sheetFor(picked: Readonly<Record<Mode, Palette | undefined>>): s
 }
 
 /**
- * The colour of Pi Roam's lines. It draws nearly all of them with one token (rows, dialogs, tabs), where VS Code gives
- * each part its own: a border a theme colours for one or two edges would be on every line, so it gives way to a plain one.
+ * The color of Pi Roam's lines. It draws nearly all of them with one token (rows, dialogs, tabs), where VS Code gives
+ * each part its own: a border a theme colors for one or two edges would be on every line, so it gives way to a plain one.
  */
 export function lineOf(p: Palette): Hex {
 	const plain = mix(p.background, p.foreground, 0.16);
@@ -88,7 +88,7 @@ export function tokensOf(p: Palette): Readonly<Record<string, string>> {
 	fill("secondary", p.raised, p.foreground);
 	// The line over the selected tab: it says where you are, as the focus outline does.
 	fill("selected", p.focus, p.foreground);
-	// What is switched on, which Pi Roam gives the same colour as that line.
+	// What is switched on, which Pi Roam gives the same color as that line.
 	for (const control of ["checkbox-selected", "switch-selected", "radio-selected", "slider-progress"])
 		tokens[`background-${control}`] = p.accent;
 	for (const control of ["radio-selected", "slider-progress"]) {

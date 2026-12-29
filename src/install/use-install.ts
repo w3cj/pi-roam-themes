@@ -35,7 +35,7 @@ export function useInstall() {
 		const answer = await reading.run((ctx) => installer.plain.read({ link }, ctx));
 		if (answer.kind !== "done") return failed(answer.kind === "failed" ? answer.error : t("notReady"));
 		if (answer.value.kind === "problem") return failed(t(answer.value.problem));
-		// The schema checked each colour's form, which its own type can't say.
+		// The schema checked each color's form, which its own type can't say.
 		return { ...answer.value, themes: answer.value.themes as FoundTheme[] };
 	};
 

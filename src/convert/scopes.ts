@@ -1,11 +1,11 @@
-// Which colour a TextMate theme gives a piece of code, by its scopes (`tokenColors`). The rules are vscode-textmate's:
-// a longer scope wins, then the more exact parents, then the later rule; a scope with no colour takes its parent's.
+// Which color a TextMate theme gives a piece of code, by its scopes (`tokenColors`). The rules are vscode-textmate's:
+// a longer scope wins, then the more exact parents, then the later rule; a scope with no color takes its parent's.
 
 import { type Hex, opaque } from "../color.ts";
 
 type Rule = { readonly scope: string; readonly parents: readonly string[]; readonly color: Hex };
 
-/** The theme's rules that set a text colour, in its order. Entries that aren't rules are left out. */
+/** The theme's rules that set a text color, in its order. Entries that aren't rules are left out. */
 export function colorRules(tokenColors: readonly unknown[]): readonly Rule[] {
 	return tokenColors.flatMap((entry) => {
 		if (typeof entry !== "object" || entry === null) return [];
@@ -25,7 +25,7 @@ export function colorRules(tokenColors: readonly unknown[]): readonly Rule[] {
 	});
 }
 
-/** The colour of code whose scopes are `stack`, the outermost first; `undefined`: the theme names none. */
+/** The color of code whose scopes are `stack`, the outermost first; `undefined`: the theme names none. */
 export function colorOf(rules: readonly Rule[], stack: readonly string[]): Hex | undefined {
 	for (let depth = stack.length - 1; depth >= 0; depth -= 1) {
 		const scope = stack[depth] ?? "";

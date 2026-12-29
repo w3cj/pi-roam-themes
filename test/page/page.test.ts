@@ -223,7 +223,7 @@ it("picks, adds, keeps and removes themes", async () => {
 		await browser.wait(`document.querySelectorAll('button[aria-label^="Remove "]').length === 50`);
 		await pick(browser, "sea-47");
 		await browser.wait(`${CANVAS} === "rgb(32, 48, 64)"`);
-		assert.ok(Number(await browser.evaluate("window.schemes")) > 0, "terminals are told to read the colours again");
+		assert.ok(Number(await browser.evaluate("window.schemes")) > 0, "terminals are told to read the colors again");
 		await pick(browser, "Deep Sea");
 		await browser.wait(`${CANVAS} === "rgb(16, 32, 48)"`);
 

@@ -1,4 +1,4 @@
-// How a theme looks: the site's screenshot of it, or where the site has none a sample drawn from its own colours.
+// How a theme looks: the site's screenshot of it, or where the site has none a sample drawn from its own colors.
 
 import { useEffect, useRef, useState } from "react";
 import type { FoundTheme } from "../install/install.ts";
@@ -62,7 +62,7 @@ function Screenshot({ variant, theme }: { readonly variant: SiteTheme; readonly 
 	);
 }
 
-/** A few lines of code as the site's pictures have them: where each word starts, how long it is, and its colour. */
+/** A few lines of code as the site's pictures have them: where each word starts, how long it is, and its color. */
 const LINES: readonly (readonly (readonly [at: number, length: number, color: keyof Palette])[])[] = [
 	[
 		[60, 60, "codeKeyword"],

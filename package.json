@@ -1,7 +1,7 @@
 {
 	"name": "cj-themes",
 	"version": "0.1.0",
-	"description": "Colour themes for Pi Roam, converted from VS Code themes.",
+	"description": "Color themes for Pi Roam, converted from VS Code themes.",
 	"keywords": [
 		"pi-roam-plugin"
 	],

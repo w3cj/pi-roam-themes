@@ -27,13 +27,13 @@ it("covers the modes with a theme and leaves the other alone", () => {
 	assert.doesNotMatch(css, /light/);
 });
 
-it("draws plain lines where a theme's border is strongly coloured, and keeps the others", () => {
+it("draws plain lines where a theme's border is strongly colored, and keeps the others", () => {
 	assert.equal(palette.border, "#1c5040");
 	assert.equal(lineOf(palette), "#292929");
 	assert.equal(lineOf({ ...palette, border: "#30363d" }), "#30363d");
 });
 
-it("marks the selected tab as it marks the focus: grey where the theme's own mark is hidden", () => {
+it("marks the selected tab as it marks the focus: gray where the theme's own mark is hidden", () => {
 	const tokens = tokensOf(palette);
 	assert.equal(tokens["background-fill-selected"], "#696969");
 	assert.equal(tokens["focus-ring"], "#696969");

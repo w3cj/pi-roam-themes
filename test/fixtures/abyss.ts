@@ -1,5 +1,5 @@
 // A made-up theme with what real ones do that is hard to show: a strong border meant for a few edges, a focus mark hidden
-// in the background, and faded colours.
+// in the background, and faded colors.
 export const ABYSS = {
 	name: "Abyss Walk",
 	colors: {

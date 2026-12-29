@@ -1,4 +1,4 @@
-// A theme as the plugin keeps it: the few colours Pi Roam's look is made from (`src/apply/css.ts` makes the rest from them).
+// A theme as the plugin keeps it: the few colors Pi Roam's look is made from (`src/apply/css.ts` makes the rest from them).
 
 import { arr, obj, oneOf, opt, str } from "@earendil-works/pi-roam/v1";
 import type { Hex } from "./color.ts";
@@ -39,7 +39,7 @@ const COLORS = {
 
 export const PaletteSchema = obj(COLORS);
 
-/** The same, each colour typed as one (its schema checks it). */
+/** The same, each color typed as one (its schema checks it). */
 export type Palette = { readonly [K in keyof typeof COLORS]: Hex };
 
 /** When a theme is offered: while Pi Roam is dark, or while it is light. */

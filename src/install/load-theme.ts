@@ -1,5 +1,5 @@
 // A theme read with the files it builds on, merged as VS Code does: the included file first, then the theme's own
-// colours over its colours and the theme's own code rules after its rules.
+// colors over its colors and the theme's own code rules after its rules.
 
 import { convertTheme, isRecord, parseJson } from "../convert/vscode-theme.ts";
 import type { Mode, Palette } from "../palette.ts";

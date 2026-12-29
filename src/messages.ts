@@ -7,9 +7,9 @@ export const messages = themesPlugin.messages({
 		// The chrome's own heading over its Theme row: the same words put the plugin's rows beside it.
 		appearance: "Appearance",
 		dark: "Dark theme",
-		darkHint: "The colours while Pi Roam is dark",
+		darkHint: "The colors while Pi Roam is dark",
 		light: "Light theme",
-		lightHint: "The colours while Pi Roam is light",
+		lightHint: "The colors while Pi Roam is light",
 		noTheme: "Default",
 		title: "Themes",
 		add: "Add a VS Code theme",
@@ -31,7 +31,7 @@ export const messages = themesPlugin.messages({
 		browseHint: "Look through VS Code's themes and add the ones you like",
 		back: "Back",
 		from: "Themes from",
-		search: "Search names, or a colour such as #1e1e1e",
+		search: "Search names, or a color such as #1e1e1e",
 		tone: "Dark or light",
 		toneAny: "All",
 		toneDark: "Dark",
@@ -65,11 +65,11 @@ export const messages = themesPlugin.messages({
 		remove: "Remove",
 		removeNamed: (name: string) => `Remove ${name}`,
 		notJson: "That isn't valid JSON. Choose the theme's .json file, not the extension's .vsix.",
-		notTheme: "That isn't a VS Code colour theme: it has no editor background.",
+		notTheme: "That isn't a VS Code color theme: it has no editor background.",
 		needsInclude:
 			"This theme builds on a second file (“include”). Paste its VS Code Marketplace or GitHub link instead, so both can be read.",
 		needsTokenFile:
-			"This theme keeps its code colours in a second file (.tmTheme). Paste its VS Code Marketplace or GitHub link instead, so both can be read.",
+			"This theme keeps its code colors in a second file (.tmTheme). Paste its VS Code Marketplace or GitHub link instead, so both can be read.",
 		tooMany: (most: number) => `You have ${most} themes, the most there can be. Remove one first.`,
 		tooManyAtOnce: (most: number) =>
 			`That would make more than ${most} themes, the most there can be. Add only the ones you want, or remove some first.`,
@@ -79,11 +79,11 @@ export const messages = themesPlugin.messages({
 		noExtension: "The VS Code Marketplace has no extension at that link.",
 		noRepo: "GitHub has nothing public at that link: the repo, branch or folder may be private, renamed or gone.",
 		noThemes:
-			"There are no VS Code colour themes at that link. Some are built only when they are published, so their GitHub repo lacks them: paste the theme's VS Code Marketplace link instead.",
+			"There are no VS Code color themes at that link. Some are built only when they are published, so their GitHub repo lacks them: paste the theme's VS Code Marketplace link instead.",
 		missingFile:
 			"The theme's file isn't there. Some are built only when they are published, so their GitHub repo lacks them: paste the theme's VS Code Marketplace link instead.",
 		notInExtension: "The extension comes without the theme's file.",
-		badFile: "The file isn't a VS Code colour theme that can be read.",
+		badFile: "The file isn't a VS Code color theme that can be read.",
 		badPackage: "The extension's published package can't be read.",
 		tooBig: "It is too large to read.",
 		githubAway: "GitHub couldn't be reached. Try again in a moment.",

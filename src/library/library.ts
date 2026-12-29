@@ -7,7 +7,7 @@ import { themesPlugin } from "../plugin.ts";
 /** The themes the person added. */
 export const Library = themesPlugin.preference<ThemeEntry[]>("library", {
 	version: 1,
-	// The schema checks each colour's form, which its own type can't say.
+	// The schema checks each color's form, which its own type can't say.
 	schema: LibrarySchema as unknown as Preference<ThemeEntry[]>["schema"],
 	default: [],
 });

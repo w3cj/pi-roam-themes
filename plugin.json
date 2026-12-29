@@ -3,6 +3,6 @@
 	"name": "cj.themes",
 	"version": "0.1.0",
 	"title": "Themes",
-	"description": "Colour themes for Pi Roam, converted from VS Code themes.",
+	"description": "Color themes for Pi Roam, converted from VS Code themes.",
 	"requires": ["pi.chrome", "pi.preferences"]
 }

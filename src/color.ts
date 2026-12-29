@@ -1,17 +1,17 @@
-// Colours as VS Code themes write them (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), and the few sums on them.
+// Colors as VS Code themes write them (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), and the few sums on them.
 
-/** An opaque colour, `#rrggbb` in lower case. */
+/** An opaque color, `#rrggbb` in lower case. */
 export type Hex = `#${string}`;
 
 type Channels = readonly [number, number, number];
 
-/** A theme's colour laid over `ground` (its alpha counts), or `undefined` when it is no hex colour. */
+/** A theme's color laid over `ground` (its alpha counts), or `undefined` when it is no hex color. */
 export function over(color: unknown, ground: Hex): Hex | undefined {
 	const read = parse(color);
 	return read === undefined ? undefined : mix(ground, read.hex, read.alpha);
 }
 
-/** A theme's colour without its alpha, or `undefined` when it is no hex colour. */
+/** A theme's color without its alpha, or `undefined` when it is no hex color. */
 export function opaque(color: unknown): Hex | undefined {
 	return parse(color)?.hex;
 }
@@ -39,7 +39,7 @@ export function readableOn(ground: Hex): Hex {
 	return contrast("#ffffff", ground) >= contrast("#000000", ground) ? "#ffffff" : "#000000";
 }
 
-/** How far `color` is from grey: 0 to 255. */
+/** How far `color` is from gray: 0 to 255. */
 export function colorfulness(color: Hex): number {
 	return Math.max(...channels(color)) - Math.min(...channels(color));
 }

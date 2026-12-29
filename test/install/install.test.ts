@@ -270,7 +270,7 @@ describe("a theme's file", () => {
 				tokenColors: [{ scope: "string", settings: { foreground: "#00ff00" } }],
 			},
 			"base/dark.json": `{
-				// The colours it builds on.
+				// The colors it builds on.
 				"name": "Base", "type": "dark", "include": "../root.json",
 				"colors": { "editor.background": "#202020", "editor.foreground": "#eeeeee" },
 				"tokenColors": [
@@ -290,7 +290,7 @@ describe("a theme's file", () => {
 		assert.equal(found.palette.information, "#8888ff");
 	});
 
-	it("may keep its code colours in another, JSON or TextMate's", async () => {
+	it("may keep its code colors in another, JSON or TextMate's", async () => {
 		const main = (tokenColors: string) => theme("#000000", { tokenColors });
 		const rule = { scope: "string", settings: { foreground: "#00ff00" } };
 		const plist = `<?xml version="1.0"?><!-- <dict> --><plist version="1.0"><dict>

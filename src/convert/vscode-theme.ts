@@ -1,5 +1,5 @@
-// A VS Code colour theme (its JSON file) read and turned into a palette. Each colour of the palette tries VS Code's
-// keys in order, then is worked out from the others: most themes set only some keys. A colour too faint to read is
+// A VS Code color theme (its JSON file) read and turned into a palette. Each color of the palette tries VS Code's
+// keys in order, then is worked out from the others: most themes set only some keys. A color too faint to read is
 // moved toward black or white, only as far as it needs.
 
 import { contrast, type Hex, leastContrast, legible, mix, opaque, over, readableOn } from "../color.ts";
@@ -27,7 +27,7 @@ export function readTheme(text: string): ReadTheme {
 export function convertTheme(file: Readonly<Record<string, unknown>>): ReadTheme {
 	const colors = isRecord(file.colors) ? file.colors : {};
 	const tokenColors = Array.isArray(file.tokenColors) ? file.tokenColors : [];
-	// Without its background a theme's other colours have nothing to be read against.
+	// Without its background a theme's other colors have nothing to be read against.
 	const global = globalSettings(tokenColors);
 	const declared = modeOf(file.type);
 	const background =
@@ -54,7 +54,7 @@ function paletteOf(
 	tokenColors: readonly unknown[],
 	globalForeground: unknown,
 ): Palette {
-	/** The theme's colours of `keys` that it sets, as they look on the page. */
+	/** The theme's colors of `keys` that it sets, as they look on the page. */
 	const shown = (...keys: readonly string[]) =>
 		keys.flatMap((key) => {
 			const color = over(colors[key], background);
@@ -108,7 +108,7 @@ function paletteOf(
 		) ?? mix(background, foreground, 0.16);
 	const focus =
 		shown("focusBorder").find((color) => leastContrast(color, grounds) >= 3) ??
-		// Some themes hide it (black on black): a grey, as faint as still shows where the keyboard is.
+		// Some themes hide it (black on black): a gray, as faint as still shows where the keyboard is.
 		legible(mix(background, foreground, 0.16), grounds, 3);
 
 	const dark = extreme === "#ffffff";
@@ -120,7 +120,7 @@ function paletteOf(
 		grounds,
 		4.5,
 	);
-	/** The colour of the first of `scopes` the theme colours, in a TypeScript file. */
+	/** The color of the first of `scopes` the theme colors, in a TypeScript file. */
 	const code = (...scopes: readonly string[]) =>
 		legible(
 			scopes.map((scope) => colorOf(rules, ["source.ts", ...scope.split(" ")])).find((c) => c !== undefined) ??
