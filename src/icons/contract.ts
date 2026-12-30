@@ -29,6 +29,9 @@ export const MOST_SETS = 20;
 /** The most names one question asks about. */
 export const MOST_NAMES = 200;
 
+/** How many icons a search answers at a time. */
+export const MOST_LISTED = 60;
+
 export const LONGEST_NAME = 300;
 
 /** The set picked, by its `set`; empty: Pi Roam's own icons, as is a set that is gone. */
@@ -101,6 +104,14 @@ export const IconSets = themesPlugin.remote("icon-sets", {
 				have: arr(int(), { max: 10_000 }),
 			}),
 			obj({ found: arr(FoundSchema), icons: arr(IconSchema) }),
+		),
+		/**
+		 * The icons of the set `rev` with `text` in their names, the best first, or all of them: `MOST_LISTED` from
+		 * number `from` on.
+		 */
+		search: method(
+			obj({ rev: str({ max: 100 }), text: str({ max: 100 }), from: int({ min: 0, max: 100_000 }) }),
+			obj({ icons: arr(obj({ title: str(), icon: IconSchema })), more: bool() }),
 		),
 		font: method(
 			obj({ rev: str({ max: 100 }), font: int({ min: 0, max: 100 }) }),

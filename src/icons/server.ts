@@ -6,7 +6,8 @@ import { keptAnswers } from "../browse/kept.ts";
 import type { Fetch } from "../install/download.ts";
 import { ProblemError } from "../install/problem.ts";
 import { themesPlugin } from "../plugin.ts";
-import { type Found, IconSets, MOST_SETS, type Popular, type SentIcon } from "./contract.ts";
+import { type Found, IconSets, MOST_LISTED, MOST_SETS, type Popular, type SentIcon } from "./contract.ts";
+import { iconsNamed } from "./listing.ts";
 import { type Lookup, lookupIn, NO_ICON } from "./lookup.ts";
 import type { Icon, Pack } from "./pack.ts";
 import { iconSetsFrom } from "./package.ts";
@@ -74,6 +75,14 @@ export function serveIcons(host: FacetHost<PiRoamPrincipal>): void {
 				look: async ({ rev, light, names, have }, ctx) => {
 					const set = await openPack(rev, ctx);
 					return set === undefined ? { found: [], icons: [] } : looked(set, light, names, new Set(have));
+				},
+				search: async ({ rev, text, from }, ctx) => {
+					const set = await openPack(rev, ctx);
+					const named = set === undefined ? [] : iconsNamed(set.pack.icons, text);
+					const icons = named
+						.slice(from, from + MOST_LISTED)
+						.map(({ id, title }) => ({ title, icon: sentIcon(id, set!.pack.icons[id]!) }));
+					return { icons, more: named.length > from + MOST_LISTED };
 				},
 				font: async ({ rev, font }, ctx) => (await openPack(rev, ctx))?.pack.fonts[font] ?? null,
 			};

@@ -21,6 +21,7 @@ import type { ThemeEntry } from "../palette.ts";
 import { AddTheme } from "./add-theme.tsx";
 import { ColorOverrides } from "./color-overrides.tsx";
 import { FileIcons } from "./file-icons.tsx";
+import { SessionIcons } from "./session-icons.tsx";
 import { DarkThemePicker, LightThemePicker } from "./theme-pickers.tsx";
 import styles from "./themes-section.module.css";
 
@@ -114,6 +115,7 @@ function Start({ onBrowse }: { readonly onBrowse: () => void }) {
 				)}
 			</section>
 			<FileIcons />
+			<SessionIcons />
 			<ColorOverrides />
 		</div>
 	);

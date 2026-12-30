@@ -2,6 +2,7 @@
 
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { DrawIcon, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { CodingRailActions } from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceSection, preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { ThemeHold } from "./apply/theme-hold.tsx";
 import { IconHold } from "./icons/icon-hold.tsx";
@@ -9,12 +10,16 @@ import { Picked } from "./library/library.ts";
 import { messages } from "./messages.ts";
 import { OverrideChecker } from "./overrides/contract.ts";
 import { remarksOn } from "./overrides/remarks.ts";
+import { changeIcon } from "./row-icons/action.ts";
+import { RowIconHold } from "./row-icons/row-icon-hold.tsx";
 import { DarkThemePicker, LightThemePicker } from "./settings/theme-pickers.tsx";
 import { ThemesSection } from "./settings/themes-section.tsx";
 
 export default defineFacet((host, self) => {
 	pageHold(self, ThemeHold);
 	pageHold(self, IconHold);
+	pageHold(self, RowIconHold);
+	self.contribute(CodingRailActions, [changeIcon]);
 	const group = messages.message("appearance");
 	preferenceView(self, {
 		preference: Picked.dark,

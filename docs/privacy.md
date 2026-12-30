@@ -12,6 +12,8 @@ Themes settings, browse or add something.
 
 - Nothing in an extension is ever run. Icons are only drawn as pictures.
 - Your Pi's server keeps the icons of the sets you have, and removes them with the set.
+- The icons you give sessions and projects are kept on your Pi's server, for you alone. Suggested ones are worked out in
+  your browser from a list of words.
 - The server keeps vscodethemes.com's answers in memory: searches for an hour, screenshots for a day. It keeps
   the Marketplace's list of popular sets for a day.
 - vscodethemes.com is a small independent site without a public API, so browsing may stop working one day. Links will

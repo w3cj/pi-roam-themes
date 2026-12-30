@@ -1,0 +1,108 @@
+.picker,
+.set {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+}
+
+.picker {
+	align-items: stretch;
+}
+
+.colors {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-block-size: 2.25rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.color {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: 50%;
+	background: none;
+	cursor: pointer;
+}
+
+.color::before {
+	content: "";
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.color[aria-pressed="true"] {
+	border-color: var(--semantic-color-border-primary);
+}
+
+.remove {
+	margin-inline-start: auto;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+	gap: 2px;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	block-size: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.icon > :is(svg, img) {
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	object-fit: contain;
+}
+
+.icon[aria-pressed="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+@media (hover: hover) {
+	.icon:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.color:focus-visible,
+.icon:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+
+/* A finger's size. */
+@media (width < 48rem) {
+	.color {
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+	}
+
+	.grid {
+		grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+	}
+
+	.icon {
+		block-size: 3rem;
+	}
+}

@@ -27,6 +27,7 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | `src/terminal/`                                                     | Puts the theme's terminal colors in Pi Roam's terminals (below).                                                                                                                                                                           |
 | `src/overrides/`                                                    | The person's own colors over a theme's ([Your own colors](overrides.md)), laid over it each time the page's colors are made.                                                                                                               |
 | `src/icons/`                                                        | File icons: reads and stores sets on the server, and draws them on the page (below).                                                                                                                                                       |
+| `src/row-icons/`                                                    | Icons of sessions and projects in the coding app's sidebar: the picker, the suggestions, and the drawing (below).                                                                                                                          |
 | `src/json/`                                                         | Reads JSON with comments, keeping where each value is.                                                                                                                                                                                     |
 | `src/settings/`                                                     | The Themes section, with its File icons, and the two pickers in Your settings.                                                                                                                                                             |
 | `src/palette.ts`, `src/color.ts`, `src/names.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                                                                   |
@@ -110,6 +111,21 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 The selectors are of Pi Roam's markup, which isn't a promised API. If it changes, files have Pi Roam's icons again.
 With 2,000 different names on the screen, far more than usual, styling them all took about 100 ms instead of 35 ms in
 Chrome.
+
+## Session and project icons
+
+- **Saved** in tables of their own (`store.ts`), by person and session or project, at most 1,000 for each person: the
+  oldest goes, as Pi Roam tells plugins nothing of a deleted session. An icon from a set is saved as a picture, once for
+  each content, so it stays when the set is removed.
+- **Built-in icons** (`line-icons.ts`) are drawings of Google's Material Symbols, the family Pi Roam's own are from. A
+  picked one is saved by its `id`: don't change or remove one.
+- **Suggestions** (`suggest.ts`) are a list of words. The first line with a word of the name wins, so a new line's place
+  matters. They are worked out on the page each time and never saved.
+- **Drawing** (`drawer.ts`, `css.ts`): one rule for each row, by its workspace's id. A session's icon stands in the empty
+  column left of its name, a project's on its folder. A color is a mask's background, from Pi Roam's colors for people's
+  names, which every theme sets.
+- **The picker** opens from the page's own hold (`row-icon-hold.tsx`), once the row's menu is gone: a menu that closes
+  takes the sheets above it along.
 
 ## Terminals
 

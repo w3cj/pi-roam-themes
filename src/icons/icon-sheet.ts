@@ -1,5 +1,5 @@
 // The page's style sheet of icons: a constructed one, as the page's CSP refuses `<style>`. It has one rule for each icon
-// and what shows it.
+// and what shows it, or one for each thing that shows an icon.
 
 import { iconRule, type Slot } from "./css.ts";
 
@@ -29,6 +29,18 @@ export class IconSheet {
 			return;
 		}
 		const at = this.#sheet.insertRule(selectors.join(",") + iconRule(slot, url), this.#sheet.cssRules.length);
+		this.#rules.set(key, this.#sheet.cssRules[at] as CSSStyleRule);
+	}
+
+	/** Gives the rule called `key` the text `rule`, and leaves the others as they are; `undefined` takes it away. */
+	put(key: string, rule: string | undefined): void {
+		const known = this.#rules.get(key);
+		if (known !== undefined) {
+			this.#sheet.deleteRule([...this.#sheet.cssRules].indexOf(known));
+			this.#rules.delete(key);
+		}
+		if (rule === undefined) return;
+		const at = this.#sheet.insertRule(rule, this.#sheet.cssRules.length);
 		this.#rules.set(key, this.#sheet.cssRules[at] as CSSStyleRule);
 	}
 

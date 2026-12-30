@@ -4,6 +4,8 @@
 
 - File icons from VS Code icon themes, such as vscode-icons, Material Icon Theme and Seti: beside files and folders in
   Files, on tabs, in changes and on files mentioned in messages.
+- Icons for sessions and projects in the coding app's sidebar: pick one, with a color, from 94 built-in icons or your file
+  icon set. Sessions without one get an icon from their name, which can be turned off.
 - Your own colors over a theme's, for all themes or one, as JSON in the form of VS Code's settings. See
   [Your own colors](docs/overrides.md).
 - Terminals take the theme's colors. Add a theme you already have again for that.

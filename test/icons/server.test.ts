@@ -1,4 +1,5 @@
-// The plugin's server side on a real store: installing from the Marketplace, asking for icons, and who has what.
+// The plugin's server side on a real store: installing from the Marketplace, asking for icons, and who has what; and the
+// icons people give their sessions.
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context, type PiRoamPrincipal, until } from "@earendil-works/pi-roam/v1";
 import { owner, person, type TestServer, testServer } from "@earendil-works/pi-roam/v1/testing";
 import { IconSets } from "../../src/icons/contract.ts";
+import { RowIcons } from "../../src/row-icons/contract.ts";
 import { fakeFetch, MARKETPLACE, packageOf } from "../install/fake-fetch.ts";
 import { fakeZip } from "../install/fake-zip.ts";
 
@@ -140,4 +142,44 @@ it("lists what people install most, asked for once", async () => {
 	assert.deepEqual(await sets.popular({}, context), expected);
 	assert.equal(SITES.asked.filter((url) => url === MARKETPLACE).length, 1);
 	assert.deepEqual(server.errors, []);
+});
+
+it("keeps a person's own icons of rows, each picture once, and drops it with the last row that shows it", async () => {
+	const clients = [
+		await server.client(await owner(server, context), context),
+		await server.client(await person(server, { name: "Di" }, context), context),
+	];
+	const [one, two] = await Promise.all(clients.map((client) => client.get(RowIcons, {}, context)));
+	assert.ok(one !== undefined && two !== undefined);
+	const line = { kind: "line", id: "bug-report", color: "red" } as const;
+	const image = { kind: "image", type: "image/png", data: "AAAA" } as const;
+	await one.set({ workspace: "a", icon: line }, context);
+	await one.set({ workspace: "b", icon: image }, context);
+	await one.set({ workspace: "c", icon: { kind: "none" } }, context);
+	await two.set({ workspace: "b", icon: image }, context);
+	await until(one.icons, (icons) => icons.length === 3, context);
+	const icons = new Map(one.icons.value.map(({ workspace, icon }) => [workspace, icon]));
+	assert.deepEqual([icons.get("a"), icons.get("c")], [line, { kind: "none" }]);
+	const picked = icons.get("b");
+	assert.ok(picked?.kind === "picture");
+	const ids = [picked.picture];
+	const pictures = [{ id: picked.picture, type: "image/png", data: "AAAA" }];
+	assert.deepEqual(await one.pictures({ ids: [...ids, "gone"] }, context), pictures);
+
+	await one.set({ workspace: "b", icon: line }, context);
+	assert.deepEqual(await one.pictures({ ids }, context), pictures);
+	await two.set({ workspace: "b", icon: { kind: "own" } }, context);
+	await until(two.icons, (left) => left.length === 0, context);
+	assert.deepEqual(await one.pictures({ ids }, context), []);
+	await assert.rejects(one.set({ workspace: "b", icon: { ...image, data: `");}` } }, context));
+});
+
+it("searches a set's icons by name", async () => {
+	const sets = await held(await owner(server, context));
+	await sets.add({ extension: "a.shapes" }, context);
+	await until(sets.sets, (all) => all.length === 1, context);
+	const { rev } = sets.sets.value[0]!;
+	const { icons, more } = await sets.search({ rev, text: "ts", from: 0 }, context);
+	assert.deepEqual([icons.map(({ title }) => title), more], [["ts"], false]);
+	assert.deepEqual(await sets.search({ rev: "gone", text: "", from: 0 }, context), { icons: [], more: false });
 });

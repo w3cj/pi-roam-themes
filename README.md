@@ -30,6 +30,11 @@ Press **Add**, then **Use now**. You can have one theme for dark mode and anothe
 In **File icons**, further down, press **Install** beside a set such as vscode-icons, then **Use now**. For any other
 set, paste its VS Code Marketplace link in the box above.
 
+### Session and project icons
+
+In the coding app's sidebar, choose **Change icon…** in a session's or project's **⋯** menu. Sessions without an icon get
+one from their name: "Fix the login bug" gets a bug. You can turn that off under **Session icons**.
+
 ## More
 
 - [Adding themes](docs/adding-themes.md): the links that work, and the limits
