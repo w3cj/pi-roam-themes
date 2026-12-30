@@ -538,3 +538,54 @@ it("draws terminals in the theme's colors, and in Pi Roam's own without one", as
 		await page.close(context);
 	}
 });
+
+it("lays the person's own colors over the theme, says what is wrong, and takes them away", async () => {
+	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
+	const { browser } = page;
+	const part = "[data-color-overrides]";
+	const type = async (text: string) => {
+		await browser.click(`${part} textarea`);
+		await browser.evaluate("document.activeElement.select()");
+		await browser.call("Input.insertText", { text });
+	};
+	const says = (text: string) =>
+		browser.wait(`document.querySelector("${part}").textContent.includes(${JSON.stringify(text)})`);
+	try {
+		await page.open("/?modal=pi.chrome.me/themes");
+		const reef = {
+			name: "Reef",
+			type: "dark",
+			colors: { "editor.background": "#282a36", "editor.foreground": "#eee" },
+		};
+		await paste(browser, JSON.stringify(reef));
+		await addShown(browser, "Reef");
+		await pick(browser, "Reef");
+		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
+		await type('{\n\t"workbench.colorCustomizations": {\n\t\t"editor.background" "#102030"\n\t}\n}');
+		await press(browser, "Save");
+		await says("Line 3: Add a colon after the name.");
+		await type(
+			'{\n\t"workbench.colorCustomizations": {\n\t\t"editor.background": "#fff",\n\t\t// Mine\n\t\t"[REEF]": { "editor.background": "#102030" },\n\t\t"focusBorder": "red",\n\t},\n}',
+		);
+		await says("Line 6: “focusBorder” must be a color");
+		await press(browser, "Save");
+		await browser.wait(`${CANVAS} === "rgb(16, 32, 48)"`);
+		await shot(browser, "overrides");
+		await browser.reload();
+		assert.equal(await browser.evaluate(CANVAS), "rgb(16, 32, 48)");
+		await browser.wait(`document.querySelector("${part} textarea")?.value.includes("// Mine")`);
+		await press(browser, "Reset");
+		await browser.wait(
+			`document.querySelectorAll("button").length > 0 && document.body.textContent.includes("Remove your color overrides?")`,
+		);
+		await browser.evaluate(
+			`[...document.querySelectorAll("button")].filter((e) => e.textContent === "Reset").at(-1).click()`,
+		);
+		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
+		await browser.wait(`document.querySelector("${part} textarea").value === ""`);
+		assert.deepEqual(browser.errors, []);
+		assert.deepEqual(page.server.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});

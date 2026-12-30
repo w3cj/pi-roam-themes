@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { checkValue } from "@earendil-works/pi-roam/v1";
 import { readTheme } from "../../src/convert/vscode-theme.ts";
-import { labelOf, offered, pickedColors, withTheme } from "../../src/library/library.ts";
+import { labelOf, offered, pickedTheme, withTheme } from "../../src/library/library.ts";
 import { LibrarySchema } from "../../src/palette.ts";
 import { ABYSS } from "../fixtures/abyss.ts";
 
@@ -39,11 +39,11 @@ it("keeps themes of one name from two extensions, and tells them apart", () => {
 
 it("shows Pi Roam's own look for a theme that is gone or of the other mode", () => {
 	const library = withTheme([], theme("One"));
-	assert.ok(pickedColors(library, "dark", "theme-1"));
-	assert.equal(pickedColors(library, "light", "theme-1"), undefined);
-	assert.equal(pickedColors([], "dark", "theme-1"), undefined);
+	assert.ok(pickedTheme(library, "dark", "theme-1"));
+	assert.equal(pickedTheme(library, "light", "theme-1"), undefined);
+	assert.equal(pickedTheme([], "dark", "theme-1"), undefined);
 	// A theme the plugin once came with, still picked.
-	assert.equal(pickedColors(library, "dark", "builtin:just-black"), undefined);
+	assert.equal(pickedTheme(library, "dark", "builtin:just-black"), undefined);
 	assert.deepEqual(offered([], "dark"), []);
 });
 

@@ -3,17 +3,19 @@
 // `test/apply/css.test.ts` checks them against the installed version.
 
 import { faded, type Hex, legible, mix, readableOn } from "../color.ts";
-import { actionOf, lineOf, type Mode, type Palette, type ThemeColors } from "../palette.ts";
+import { actionOf, type DrawnColors, type GivenColors, lineOf, type Mode, type Palette } from "../palette.ts";
 import { terminalPalette, terminalRules } from "../terminal/terminal-css.ts";
 import { pageColors } from "./page-colors.ts";
 
 /** The style sheet for the themes picked: `undefined` leaves that mode as Pi Roam draws it. */
-export function sheetFor(picked: Readonly<Record<Mode, ThemeColors | undefined>>): string {
+export function sheetFor(picked: Readonly<Record<Mode, DrawnColors | undefined>>): string {
 	const modes = (["dark", "light"] as const).flatMap((mode) => {
 		const theme = picked[mode];
 		if (theme === undefined) return [];
 		const body = [
-			...Object.entries(tokensOf(theme.palette)).map(([name, value]) => `--semantic-color-${name}:${value}`),
+			...Object.entries(tokensOf(theme.palette, theme.given)).map(
+				([name, value]) => `--semantic-color-${name}:${value}`,
+			),
 			...Object.entries(pageColors(theme)).map(([name, value]) => `${name}:${value}`),
 		].join(";");
 		// Pi Roam's own two selectors, each with a second `:root` to win over them.
@@ -27,8 +29,8 @@ export function sheetFor(picked: Readonly<Record<Mode, ThemeColors | undefined>>
 }
 
 /** Every token the plugin sets, by its name after `--semantic-color-`. */
-export function tokensOf(p: Palette): Readonly<Record<string, string>> {
-	const line = lineOf(p);
+export function tokensOf(p: Palette, given: GivenColors = {}): Readonly<Record<string, string>> {
+	const line = given.line ?? lineOf(p);
 	const tokens: Record<string, string> = {
 		"background-canvas": p.background,
 		"background-surface": p.surface,
@@ -104,11 +106,13 @@ export function tokensOf(p: Palette): Readonly<Record<string, string>> {
 	}
 	// Pi Roam draws text buttons in its information color. The quiet fills, which notices and mentions have, keep the
 	// theme's own.
-	const action = actionOf(p);
+	const action = given.action ?? actionOf(p);
 	tokens["text-information"] = action;
 	tokens["border-information"] = action;
 	fill("primary-information", legible(action, [p.buttonText], 4.5), away);
 	ghost("ghost-information", action);
 	tokens["focus-halo-negative"] = faded(p.negative, 0.5);
+	if (given.rowSelected !== undefined) tokens["background-fill-ghost-neutral-active"] = given.rowSelected;
+	if (given.rowHover !== undefined) tokens["background-fill-ghost-neutral-hover"] = given.rowHover;
 	return tokens;
 }

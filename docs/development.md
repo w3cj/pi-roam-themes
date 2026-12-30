@@ -25,6 +25,8 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | `src/library/`                                                      | The themes a person has and the ones picked, saved as preferences.                                                                                                                                                                         |
 | `src/apply/`                                                        | Turns a palette into Pi Roam's color tokens and puts them on every page, before the first paint.                                                                                                                                           |
 | `src/terminal/`                                                     | Puts the theme's terminal colors in Pi Roam's terminals (below).                                                                                                                                                                           |
+| `src/overrides/`                                                    | The person's own colors over a theme's ([Your own colors](overrides.md)), laid over it each time the page's colors are made.                                                                                                               |
+| `src/json/`                                                         | Reads JSON with comments, keeping where each value is.                                                                                                                                                                                     |
 | `src/settings/`                                                     | The Themes section and the two pickers in Your settings.                                                                                                                                                                                   |
 | `src/palette.ts`, `src/color.ts`, `src/names.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                                                                   |
 | `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                                                                     |
@@ -72,6 +74,21 @@ or for a theme added before the plugin had them.
 
 All are opaque. The four texts have a contrast of 4.5 or more on the page and on the fills above, but for inline code's, which
 is for its own text, and the one named.
+
+## Color overrides, for other plugins
+
+A person's [own colors](overrides.md) can be read and changed by other plugins too. This is a promise as well.
+
+- They are the preference `cj.themes.color-overrides`, version 1: a text of at most 100,000 characters, empty at first.
+  Read and write it through `MyPreferences` of `@earendil-works/pi-roam/v1/preferences`. Its `current.version` is 0 while
+  Themes is off or older than this.
+- The text is a JSON object, in which comments and trailing commas are allowed, with the names
+  `workbench.colorCustomizations` and `editor.tokenColorCustomizations`. Change only the value of the one you mean, and
+  leave the rest of the text as it is: the comments are the person's.
+- On the page, the registry `cj.themes.override-checker`, version 1, has `check(text)`. It answers what in a text isn't used:
+  its `line`, and a `text` as message data. It has no value while Themes is off.
+
+`src/overrides/contract.ts` has both.
 
 ## Terminals
 

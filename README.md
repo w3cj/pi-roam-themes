@@ -28,6 +28,7 @@ Press **Add**, then **Use now**. You can have one theme for dark mode and anothe
 ## More
 
 - [Adding themes](docs/adding-themes.md): the links that work, and the limits
+- [Your own colors](docs/overrides.md): changing single colors of a theme
 - [Privacy](docs/privacy.md): which sites it asks, and when
 - [Development](docs/development.md): how it works, and how to run the tests
 

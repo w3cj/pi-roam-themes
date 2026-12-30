@@ -1,32 +1,37 @@
 // The theme's other colors as custom properties, for plugins that draw Pi Roam more like an editor. The names are a
 // contract (docs/development.md): one is never renamed nor its meaning changed.
 
-import type { ThemeColors } from "../palette.ts";
+import type { DrawnColors, EditorColors } from "../palette.ts";
+
+const EDITOR: Readonly<Record<keyof EditorColors, `--cj-themes-${string}`>> = {
+	text: "--cj-themes-text",
+	textSidebar: "--cj-themes-text-sidebar",
+	textQuiet: "--cj-themes-text-quiet",
+	textStrong: "--cj-themes-text-strong",
+	rowSelected: "--cj-themes-row-selected",
+	rowHover: "--cj-themes-row-hover",
+	menuSelected: "--cj-themes-menu-selected",
+	input: "--cj-themes-input",
+	inputBorder: "--cj-themes-input-border",
+	bubble: "--cj-themes-bubble",
+	code: "--cj-themes-code",
+	codeBackground: "--cj-themes-code-background",
+	headingSidebar: "--cj-themes-heading-sidebar",
+	headingSection: "--cj-themes-heading-section",
+	tabBand: "--cj-themes-tab-band",
+	sidebar: "--cj-themes-sidebar",
+	line: "--cj-themes-line",
+};
 
 /** By the property's name; none for a theme saved before the plugin read them. */
-export function pageColors({ editor, terminal }: ThemeColors): Readonly<Record<`--cj-themes-${string}`, string>> {
+export function pageColors({ editor = {}, terminal }: DrawnColors): Readonly<Record<`--cj-themes-${string}`, string>> {
 	return {
-		...(editor === undefined
-			? {}
-			: {
-					"--cj-themes-text": editor.text,
-					"--cj-themes-text-sidebar": editor.textSidebar,
-					"--cj-themes-text-quiet": editor.textQuiet,
-					"--cj-themes-text-strong": editor.textStrong,
-					"--cj-themes-row-selected": editor.rowSelected,
-					"--cj-themes-row-hover": editor.rowHover,
-					"--cj-themes-menu-selected": editor.menuSelected,
-					"--cj-themes-input": editor.input,
-					"--cj-themes-input-border": editor.inputBorder,
-					"--cj-themes-bubble": editor.bubble,
-					"--cj-themes-code": editor.code,
-					"--cj-themes-code-background": editor.codeBackground,
-					"--cj-themes-heading-sidebar": editor.headingSidebar,
-					"--cj-themes-heading-section": editor.headingSection,
-					"--cj-themes-tab-band": editor.tabBand,
-					"--cj-themes-sidebar": editor.sidebar,
-					"--cj-themes-line": editor.line,
-				}),
+		...Object.fromEntries(
+			Object.entries(EDITOR).flatMap(([name, property]) => {
+				const color = editor[name as keyof EditorColors];
+				return color === undefined ? [] : [[property, color]];
+			}),
+		),
 		...(terminal === undefined
 			? {}
 			: {

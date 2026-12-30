@@ -2,6 +2,8 @@
 
 ### Added
 
+- Your own colors over a theme's, for all themes or one, as JSON in the form of VS Code's settings. See
+  [Your own colors](docs/overrides.md).
 - Terminals take the theme's colors. Add a theme you already have again for that.
 - More of a theme's colors for other plugins to use, as documented in [Development](docs/development.md#colors-for-other-plugins).
 

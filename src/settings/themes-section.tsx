@@ -18,6 +18,7 @@ import { useInstall } from "../install/use-install.ts";
 import { messages } from "../messages.ts";
 import type { ThemeEntry } from "../palette.ts";
 import { AddTheme } from "./add-theme.tsx";
+import { ColorOverrides } from "./color-overrides.tsx";
 import { DarkThemePicker, LightThemePicker } from "./theme-pickers.tsx";
 import styles from "./themes-section.module.css";
 
@@ -110,6 +111,7 @@ function Start({ onBrowse }: { readonly onBrowse: () => void }) {
 					</RowList>
 				)}
 			</section>
+			<ColorOverrides />
 		</div>
 	);
 }

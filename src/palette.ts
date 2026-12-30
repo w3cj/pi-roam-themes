@@ -128,6 +128,25 @@ export type ThemeColors = {
 	readonly terminal?: TerminalColors;
 };
 
+/** What a person set that is drawn as it is, where it would be worked out from other colors. */
+export type GivenColors = {
+	readonly line?: Hex;
+	/** Buttons that are only text. */
+	readonly action?: Hex;
+	readonly rowSelected?: Hex;
+	readonly rowHover?: Hex;
+	/** Which of the terminal's 16. */
+	readonly ansi?: ReadonlySet<number>;
+};
+
+/** A theme's colors as they are drawn: with the person's own over them (`src/overrides/`). */
+export type DrawnColors = {
+	readonly palette: Palette;
+	readonly editor?: Partial<EditorColors>;
+	readonly terminal?: TerminalColors;
+	readonly given?: GivenColors;
+};
+
 export type ThemeEntry = ThemeColors & {
 	readonly id: string;
 	readonly name: string;

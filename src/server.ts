@@ -8,9 +8,10 @@ import { HEAD_SCRIPT } from "./apply/sheet.ts";
 import { serveSite } from "./browse/server.ts";
 import { serveInstall } from "./install/server.ts";
 import { Library, Picked } from "./library/library.ts";
+import { Overrides } from "./overrides/contract.ts";
 
 export default defineFacet((host, self) => {
-	self.contribute(Preferences, [Library, Picked.dark, Picked.light]);
+	self.contribute(Preferences, [Library, Picked.dark, Picked.light, Overrides]);
 	self.contribute(PageHeadScripts, { source: HEAD_SCRIPT, when: "always" });
 	serveInstall(host);
 	serveSite(host);

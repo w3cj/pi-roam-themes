@@ -5,7 +5,11 @@ import type { JsonValue } from "@earendil-works/pi-roam/v1";
 import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import { useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { Library, Picked, pickedColors } from "../library/library.ts";
+import { labelOf, Library, Picked, pickedTheme } from "../library/library.ts";
+import { withOverrides } from "../overrides/apply.ts";
+import { Overrides } from "../overrides/contract.ts";
+import { readOverrides } from "../overrides/read.ts";
+import type { DrawnColors, Mode, ThemeEntry } from "../palette.ts";
 import { sheetFor } from "./css.ts";
 import { keepSheet, keptSheet, showSheet } from "./sheet.ts";
 
@@ -13,17 +17,18 @@ export function ThemeHold() {
 	const library = useSaved(Library);
 	const dark = useSaved(Picked.dark);
 	const light = useSaved(Picked.light);
+	const overrides = useSaved(Overrides);
 	const live = useMemo(
 		() =>
-			library === undefined || dark === undefined || light === undefined
+			library === undefined || dark === undefined || light === undefined || overrides === undefined
 				? undefined
 				: sheetFor({
-						dark: pickedColors(library, "dark", dark),
-						light: pickedColors(library, "light", light),
+						dark: drawn(library, "dark", dark, overrides),
+						light: drawn(library, "light", light, overrides),
 					}),
-		[library, dark, light],
+		[library, dark, light, overrides],
 	);
-	// Until all three answer, and while they are away, the sheet known last: at first this browser's kept one.
+	// Until all of them answer, and while they are away, the sheet known last: at first this browser's kept one.
 	const [known, setKnown] = useState(keptSheet);
 	if (live !== undefined && live !== known) setKnown(live);
 	const css = live ?? known;
@@ -34,6 +39,13 @@ export function ThemeHold() {
 	// The plugin off: its colors go with it.
 	useLayoutEffect(() => () => showSheet(""), []);
 	return null;
+}
+
+/** The theme picked, with the person's own colors over it. */
+function drawn(library: readonly ThemeEntry[], mode: Mode, id: string, overrides: string): DrawnColors | undefined {
+	const theme = pickedTheme(library, mode, id);
+	if (theme === undefined) return undefined;
+	return withOverrides(theme, [theme.name, labelOf(library, theme)], readOverrides(overrides).overrides);
 }
 
 const CURRENT = ["current"] as const;

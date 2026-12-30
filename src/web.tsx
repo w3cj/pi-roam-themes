@@ -6,10 +6,12 @@ import { preferenceSection, preferenceView } from "@earendil-works/pi-roam/v1/we
 import { ThemeHold } from "./apply/theme-hold.tsx";
 import { Picked } from "./library/library.ts";
 import { messages } from "./messages.ts";
+import { OverrideChecker } from "./overrides/contract.ts";
+import { remarksOn } from "./overrides/remarks.ts";
 import { DarkThemePicker, LightThemePicker } from "./settings/theme-pickers.tsx";
 import { ThemesSection } from "./settings/themes-section.tsx";
 
-export default defineFacet((_host, self) => {
+export default defineFacet((host, self) => {
 	pageHold(self, ThemeHold);
 	const group = messages.message("appearance");
 	preferenceView(self, {
@@ -32,5 +34,7 @@ export default defineFacet((_host, self) => {
 		icon: DrawIcon,
 		component: ThemesSection,
 	});
+	host.serve(OverrideChecker, { compose: (table) => table[0]?.value });
+	self.contribute(OverrideChecker, { check: remarksOn });
 	self.contribute(Translations, messages.translations);
 });

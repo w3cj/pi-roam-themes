@@ -4,7 +4,7 @@
 // update that changes the 16 or how they are written nothing is found, and terminals have Pi Roam's own.
 
 import { contrast, type Hex, legible } from "../color.ts";
-import type { ThemeColors } from "../palette.ts";
+import type { DrawnColors } from "../palette.ts";
 import { piPalette } from "./pi-palette.ts";
 
 /** Where Pi Roam writes the default colors, inline: hence `!important`. */
@@ -14,11 +14,13 @@ const SCREEN = "[data-terminal]>:has(>[data-terminal-screen])";
 const CURSOR = "[data-terminal-screen]>[data-style]";
 
 /** The rules for the default colors, each after `root`, the mode's selector; none: the theme has no terminal colors. */
-export function terminalPalette({ terminal }: ThemeColors, root: string): readonly string[] {
+export function terminalPalette({ terminal, given }: DrawnColors, root: string): readonly string[] {
 	if (terminal === undefined) return [];
 	const { background, foreground, selection, cursor, ansi } = terminal;
 	const drawn = ansi.flatMap((color, index) => [
-		...(isFaint(color, background) ? [`;${readable(index)}:${legible(color, [background], 4.5)}`] : []),
+		...(isFaint(color, background) && !given?.ansi?.has(index)
+			? [`;${readable(index)}:${legible(color, [background], 4.5)}`]
+			: []),
 		...(isFaint(foreground, color) ? [`;${textOn(index)}:${legible(foreground, [color], 4.5)}`] : []),
 	]);
 	return [
@@ -39,7 +41,7 @@ const textOn = (index: number) => `--cj-themes-text-on-${index}`;
  * The rules for the 16 of each theme. They aren't kept to their theme's mode, which would double them: the colors they
  * look for are only there in that mode, and the properties they draw with are the mode's own.
  */
-export function terminalRules(themes: readonly (ThemeColors | undefined)[]): string {
+export function terminalRules(themes: readonly (DrawnColors | undefined)[]): string {
 	// On a mid-gray page Pi Roam draws several of the 16 alike. They can't be told apart, and stay as it draws them.
 	const found = new Map<Hex, number>();
 	const mixed = new Set<Hex>();
@@ -52,7 +54,7 @@ export function terminalRules(themes: readonly (ThemeColors | undefined)[]): str
 			if ((found.get(theirs) ?? index) !== index) mixed.add(theirs);
 			else found.set(theirs, index);
 			const ours = ansi[index] ?? theirs;
-			if (isFaint(ours, background)) faint.add(index);
+			if (isFaint(ours, background) && !theme.given?.ansi?.has(index)) faint.add(index);
 			if (isFaint(foreground, ours)) pale.add(index);
 		}
 	}
