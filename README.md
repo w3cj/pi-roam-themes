@@ -2,7 +2,7 @@
 
 Use VS Code color themes in [Pi Roam](https://pi.dev).
 
-![Pi Roam changing between 50 popular VS Code themes](docs/images/themes.gif)
+![Installing a VS Code theme in Pi Roam, then changing between 30 of them](docs/images/themes.gif)
 
 ## Install
 
