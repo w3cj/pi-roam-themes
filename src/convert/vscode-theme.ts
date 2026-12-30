@@ -2,15 +2,17 @@
 // keys in order, then is worked out from the others: most themes set only some keys. A color too faint to read is
 // moved toward black or white, only as far as it needs.
 
-import { contrast, type Hex, leastContrast, legible, mix, opaque, over, readableOn } from "../color.ts";
-import { actionOf, type Mode, type Palette } from "../palette.ts";
+import { contrast, type Hex, leastContrast, legible, mix, opaque, over, readableOn, shownOver } from "../color.ts";
+import { actionOf, type Mode, type Palette, type ThemeColors } from "../palette.ts";
+import { borderIn, editorColors } from "./editor-colors.ts";
 import { colorOf, colorRules } from "./scopes.ts";
+import { terminalColors } from "./terminal-colors.ts";
 
 /** Why a file can't be used: a key of the plugin's messages. */
 export type ThemeProblem = "notJson" | "notTheme" | "needsInclude" | "needsTokenFile";
 
 export type ReadTheme =
-	| { readonly kind: "theme"; readonly name: string | undefined; readonly mode: Mode; readonly palette: Palette }
+	| ({ readonly kind: "theme"; readonly name: string | undefined; readonly mode: Mode } & Required<ThemeColors>)
 	| { readonly kind: "problem"; readonly problem: ThemeProblem };
 
 /** Reads one theme file's text on its own: a theme that needs a second file is refused. */
@@ -40,11 +42,14 @@ export function convertTheme(file: Readonly<Record<string, unknown>>): ReadTheme
 				: "#ffffff");
 	if (background === undefined) return { kind: "problem", problem: "notTheme" };
 	const name = typeof file.name === "string" ? file.name.trim().slice(0, 100) : "";
+	const palette = paletteOf(background, colors, tokenColors, global.foreground);
 	return {
 		kind: "theme",
 		name: name === "" ? undefined : name,
 		mode: declared ?? (readableOn(background) === "#ffffff" ? "dark" : "light"),
-		palette: paletteOf(background, colors, tokenColors, global.foreground),
+		palette,
+		editor: editorColors(colors, palette),
+		terminal: terminalColors(colors, palette),
 	};
 }
 
@@ -55,11 +60,7 @@ function paletteOf(
 	globalForeground: unknown,
 ): Palette {
 	/** The theme's colors of `keys` that it sets, as they look on the page. */
-	const shown = (...keys: readonly string[]) =>
-		keys.flatMap((key) => {
-			const color = over(colors[key], background);
-			return color === undefined ? [] : [color];
-		});
+	const shown = shownOver(colors, background);
 	/** The first of `keys` the theme sets, at full strength (VS Code fades many of its marks). */
 	const strong = (...keys: readonly string[]) => keys.map((key) => opaque(colors[key])).find((c) => c !== undefined);
 
@@ -123,10 +124,7 @@ function paletteOf(
 	const buttonText =
 		[over(colors["button.foreground"], button)].find((color) => color && contrast(color, button) >= 4.5) ??
 		readableOn(button);
-	const border =
-		shown("panel.border", "sideBar.border", "editorGroup.border", "widget.border", "input.border").find(
-			(color) => contrast(color, background) >= 1.15,
-		) ?? mix(background, foreground, 0.16);
+	const border = borderIn(colors, background) ?? mix(background, foreground, 0.16);
 	const focus =
 		shown("focusBorder").find((color) => leastContrast(color, grounds) >= 3) ??
 		// Some themes hide it (black on black): a gray, as faint as still shows where the keyboard is.

@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import { bundledThemes } from "shiki/themes";
-import { lineOf, sheetFor, tokensOf } from "../../src/apply/css.ts";
+import { sheetFor, tokensOf } from "../../src/apply/css.ts";
 import { contrast, type Hex } from "../../src/color.ts";
 import { readTheme } from "../../src/convert/vscode-theme.ts";
+import { lineOf } from "../../src/palette.ts";
 import { ABYSS } from "../fixtures/abyss.ts";
 
 const abyss = readTheme(JSON.stringify(ABYSS));
@@ -22,7 +23,7 @@ it("sets only tokens Pi Roam has", () => {
 
 it("covers the modes with a theme and leaves the other alone", () => {
 	assert.equal(sheetFor({ dark: undefined, light: undefined }), "");
-	const css = sheetFor({ dark: palette, light: undefined });
+	const css = sheetFor({ dark: { palette }, light: undefined });
 	assert.match(css, /data-color-scheme="dark"/);
 	assert.doesNotMatch(css, /light/);
 });

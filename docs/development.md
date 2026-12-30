@@ -17,19 +17,73 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 
 ## How it works
 
-| Where                                                               | What                                                                                                                                                                                      |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/convert/`                                                      | Reads a VS Code theme and makes a palette of 25 colors. Each tries VS Code's keys in order, then is worked out from the others. Colors too faint to read are moved toward black or white. |
-| `src/install/`                                                      | Reads the themes behind a link, on the server: the page may not reach other sites. It asks only the Marketplace and GitHub, with limits on time and size.                                 |
-| `src/browse/`                                                       | Browse themes: the cards and their lists, and the server's side that asks vscodethemes.com and keeps its answers.                                                                         |
-| `src/library/`                                                      | The themes a person has and the ones picked, saved as preferences.                                                                                                                        |
-| `src/apply/`                                                        | Turns a palette into Pi Roam's color tokens and puts them on every page, before the first paint.                                                                                          |
-| `src/settings/`                                                     | The Themes section and the two pickers in Your settings.                                                                                                                                  |
-| `src/palette.ts`, `src/color.ts`, `src/names.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                  |
-| `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                    |
+| Where                                                               | What                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/convert/`                                                      | Reads a VS Code theme and makes a palette of 25 colors, and the colors for terminals and for other plugins. Each tries VS Code's keys in order, then is worked out from the others. Text too faint to read is moved toward black or white. |
+| `src/install/`                                                      | Reads the themes behind a link, on the server: the page may not reach other sites. It asks only the Marketplace and GitHub, with limits on time and size.                                                                                  |
+| `src/browse/`                                                       | Browse themes: the cards and their lists, and the server's side that asks vscodethemes.com and keeps its answers.                                                                                                                          |
+| `src/library/`                                                      | The themes a person has and the ones picked, saved as preferences.                                                                                                                                                                         |
+| `src/apply/`                                                        | Turns a palette into Pi Roam's color tokens and puts them on every page, before the first paint.                                                                                                                                           |
+| `src/terminal/`                                                     | Puts the theme's terminal colors in Pi Roam's terminals (below).                                                                                                                                                                           |
+| `src/settings/`                                                     | The Themes section and the two pickers in Your settings.                                                                                                                                                                                   |
+| `src/palette.ts`, `src/color.ts`, `src/names.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                                                                   |
+| `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                                                                     |
 
-Themes are saved as JSON in the preferences of each person's account. A theme is saved as its 25 colors, not as CSS, so a
-better `src/apply/css.ts` improves themes already added.
+Themes are saved as JSON in the preferences of each person's account. A theme is saved as its colors, not as CSS, so a
+better `src/apply/css.ts` improves themes already added. The colors for terminals and for other plugins came later: themes
+saved before have none of them until they are added again, and work as they did.
 
 Pi Roam's color tokens (`--semantic-color-*`) aren't a promised API. An update may rename some:
 `test/apply/css.test.ts` says which.
+
+## Colors for other plugins
+
+Pi Roam has fewer color tokens than a VS Code theme has colors. The others are on the page as custom properties, on the
+root element, in the same mode as the theme. Themes itself draws nothing with them, so they change nothing on their own.
+
+They are a promise to other plugins: a name is not taken away, and its meaning stays. Read each with a fallback, as in
+`var(--cj-themes-text, var(--semantic-color-text-primary))`: there is none with the plugin off, in a mode without a theme,
+or for a theme added before the plugin had them.
+
+| Property                                              | What it colors                                                              |
+| ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| `--cj-themes-text`                                    | The interface's text, often quieter than code                               |
+| `--cj-themes-text-sidebar`                            | Text in a sidebar                                                           |
+| `--cj-themes-text-quiet`                              | Descriptions, times. Not for a menu's selected row                          |
+| `--cj-themes-text-strong`                             | Titles, and the selected row or tab                                         |
+| `--cj-themes-heading-sidebar`                         | A sidebar's title                                                           |
+| `--cj-themes-heading-section`                         | The headings of a sidebar's sections                                        |
+| `--cj-themes-row-selected`                            | The fill of a list's selected row                                           |
+| `--cj-themes-row-hover`                               | The fill of the row under the pointer                                       |
+| `--cj-themes-menu-selected`                           | The fill of a menu's selected row, on `--semantic-color-background-surface` |
+| `--cj-themes-input`                                   | The fill of a text field                                                    |
+| `--cj-themes-input-border`                            | Its border                                                                  |
+| `--cj-themes-bubble`                                  | The fill of a person's message                                              |
+| `--cj-themes-code`                                    | Inline code                                                                 |
+| `--cj-themes-code-background`                         | Its fill                                                                    |
+| `--cj-themes-tab-band`                                | Behind the tabs                                                             |
+| `--cj-themes-sidebar`                                 | Behind a sidebar's list                                                     |
+| `--cj-themes-line`                                    | Borders and dividers, fainter than Pi Roam's                                |
+| `--cj-themes-terminal-background`                     | A terminal's background                                                     |
+| `--cj-themes-terminal-foreground`                     | Its text                                                                    |
+| `--cj-themes-terminal-cursor`                         | Its cursor                                                                  |
+| `--cj-themes-terminal-selection`                      | Behind its selected text                                                    |
+| `--cj-themes-terminal-0` to `--cj-themes-terminal-15` | Its 16 ANSI colors, as the theme has them                                   |
+
+All are opaque. The four texts have a contrast of 4.5 or more on the page and on the fills above, but for inline code's, which
+is for its own text, and the one named.
+
+## Terminals
+
+Pi Roam works out a terminal's 16 colors from the page's text and background, and has no setting for others. It draws each
+piece of text as an element with its color as an inline style. So `src/terminal/pi-palette.ts` works out the same 16, and
+`src/terminal/terminal-css.ts` has a CSS rule for each that finds the elements with that color and gives them the theme's.
+
+- `pi-palette.ts` is a copy of Pi Roam's code, which its plugin API doesn't have. `test/terminal/pi-palette.test.ts`
+  compares it with the installed version. Should Pi Roam change its colors or how it draws them, terminals have its own
+  colors again until the copy is renewed.
+- Text too faint on the terminal's background is drawn stronger, and so is plain text on one of the 16. Text and background
+  both set by a program are the theme's as they are.
+- A program's exact colors stay, unless one is the same as one of Pi Roam's 16. A cursor color a program sets doesn't.
+- The rules look at the inline style of each element. With 6,000 colored pieces on the screen, far more than usual, a
+  redraw took 42 ms instead of 28 ms in Chrome. With 1,200, a frame took about 1 ms more. Measure again when changing them.

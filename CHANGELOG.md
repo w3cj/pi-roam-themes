@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Added
+
+- Terminals take the theme's colors. Add a theme you already have again for that.
+- More of a theme's colors for other plugins to use, as documented in [Development](docs/development.md#colors-for-other-plugins).
+
 ## [0.1.0]
 
 ### Added

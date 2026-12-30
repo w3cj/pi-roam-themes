@@ -55,6 +55,8 @@ describe("a link", () => {
 		assert.equal(found?.name, "Deep Sea");
 		assert.equal(found?.mode, "dark");
 		assert.equal(found?.palette.background, "#102030");
+		assert.equal(found?.editor?.tabBand, "#102030");
+		assert.equal(found?.terminal?.background, "#102030");
 		assert.equal(asked.length, 3);
 	});
 

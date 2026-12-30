@@ -37,8 +37,8 @@ export function AddTheme({ installer }: { readonly installer: Installer }) {
 		const theme = readTheme(text);
 		if (theme.kind === "problem") return setProblem(t(theme.problem));
 		setProblem(undefined);
-		const { name = fallbackName, mode, palette } = theme;
-		show({ kind: "themes", themes: [{ name, mode, palette }], failed: [], more: false });
+		const { name = fallbackName, mode, palette, editor, terminal } = theme;
+		show({ kind: "themes", themes: [{ name, mode, palette, editor, terminal }], failed: [], more: false });
 	};
 	const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
 		const input = event.currentTarget;

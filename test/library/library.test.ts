@@ -1,13 +1,15 @@
 // The person's themes: one per name, a pick that stays with a replaced theme, and none for a theme that is gone.
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { checkValue } from "@earendil-works/pi-roam/v1";
 import { readTheme } from "../../src/convert/vscode-theme.ts";
-import { labelOf, offered, pickedPalette, withTheme } from "../../src/library/library.ts";
+import { labelOf, offered, pickedColors, withTheme } from "../../src/library/library.ts";
+import { LibrarySchema } from "../../src/palette.ts";
 import { ABYSS } from "../fixtures/abyss.ts";
 
 const read = readTheme(JSON.stringify(ABYSS));
 assert.ok(read.kind === "theme");
-const { palette } = read;
+const { palette, editor, terminal } = read;
 const theme = (name: string, background = palette.background) =>
 	({ name, mode: "dark", palette: { ...palette, background } }) as const;
 
@@ -37,10 +39,18 @@ it("keeps themes of one name from two extensions, and tells them apart", () => {
 
 it("shows Pi Roam's own look for a theme that is gone or of the other mode", () => {
 	const library = withTheme([], theme("One"));
-	assert.ok(pickedPalette(library, "dark", "theme-1"));
-	assert.equal(pickedPalette(library, "light", "theme-1"), undefined);
-	assert.equal(pickedPalette([], "dark", "theme-1"), undefined);
+	assert.ok(pickedColors(library, "dark", "theme-1"));
+	assert.equal(pickedColors(library, "light", "theme-1"), undefined);
+	assert.equal(pickedColors([], "dark", "theme-1"), undefined);
 	// A theme the plugin once came with, still picked.
-	assert.equal(pickedPalette(library, "dark", "builtin:just-black"), undefined);
+	assert.equal(pickedColors(library, "dark", "builtin:just-black"), undefined);
 	assert.deepEqual(offered([], "dark"), []);
+});
+
+it("keeps themes saved before the editor's and the terminal's colors, which adding them again brings", () => {
+	const old = withTheme([], { ...theme("One"), from: "a.one" });
+	assert.equal(checkValue(LibrarySchema, old), undefined);
+	const again = withTheme(old, { ...theme("One"), from: "a.one", editor, terminal });
+	assert.equal(checkValue(LibrarySchema, again), undefined);
+	assert.deepEqual(again, [{ ...old[0], editor, terminal }]);
 });

@@ -5,7 +5,7 @@ import type { JsonValue } from "@earendil-works/pi-roam/v1";
 import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import { useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { Library, Picked, pickedPalette } from "../library/library.ts";
+import { Library, Picked, pickedColors } from "../library/library.ts";
 import { sheetFor } from "./css.ts";
 import { keepSheet, keptSheet, showSheet } from "./sheet.ts";
 
@@ -18,8 +18,8 @@ export function ThemeHold() {
 			library === undefined || dark === undefined || light === undefined
 				? undefined
 				: sheetFor({
-						dark: pickedPalette(library, "dark", dark),
-						light: pickedPalette(library, "light", light),
+						dark: pickedColors(library, "dark", dark),
+						light: pickedColors(library, "light", light),
 					}),
 		[library, dark, light],
 	);

@@ -1,7 +1,7 @@
 // The person's themes and which one each mode shows. Preferences: private to the person, on every browser they use.
 
 import { type Preference, str } from "@earendil-works/pi-roam/v1";
-import { LibrarySchema, type Mode, type Palette, type ThemeEntry } from "../palette.ts";
+import { LibrarySchema, type Mode, type ThemeColors, type ThemeEntry } from "../palette.ts";
 import { themesPlugin } from "../plugin.ts";
 
 /** The themes the person added. */
@@ -26,9 +26,9 @@ export function offered(library: readonly ThemeEntry[], mode: Mode): readonly Th
 	return library.filter((theme) => theme.mode === mode);
 }
 
-/** The palette of the theme `id` in `mode`; `undefined`: Pi Roam's own look. */
-export function pickedPalette(library: readonly ThemeEntry[], mode: Mode, id: string): Palette | undefined {
-	return offered(library, mode).find((theme) => theme.id === id)?.palette;
+/** The colors of the theme `id` in `mode`; `undefined`: Pi Roam's own look. */
+export function pickedColors(library: readonly ThemeEntry[], mode: Mode, id: string): ThemeColors | undefined {
+	return offered(library, mode).find((theme) => theme.id === id);
 }
 
 /** Whether `a` and `b` are one theme: many extensions have a "Nord", so the name alone doesn't say. */

@@ -96,8 +96,8 @@ async function themesIn(files: Files, listed: readonly Listed[], from: string, a
 	const reads = await Promise.allSettled(
 		listed.slice(0, MOST_FOUND).map(async ({ name, path, mode }) => {
 			if (path === undefined) throw new ProblemError("badFile");
-			const theme = await loadTheme(files.file, path, mode);
-			return { name: name ?? theme.name ?? fileName(path), mode: theme.mode, from, palette: theme.palette };
+			const { palette, editor, terminal, ...theme } = await loadTheme(files.file, path, mode);
+			return { name: name ?? theme.name ?? fileName(path), mode: theme.mode, from, palette, editor, terminal };
 		}),
 	);
 	for (const [index, read] of reads.entries()) {

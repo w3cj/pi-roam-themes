@@ -11,6 +11,15 @@ export function over(color: unknown, ground: Hex): Hex | undefined {
 	return read === undefined ? undefined : mix(ground, read.hex, read.alpha);
 }
 
+/** For `colors`, a theme's by their keys: those of `keys` that it sets, laid over `ground`. */
+export function shownOver(colors: Readonly<Record<string, unknown>>, ground: Hex) {
+	return (...keys: readonly string[]): readonly Hex[] =>
+		keys.flatMap((key) => {
+			const color = over(colors[key], ground);
+			return color === undefined ? [] : [color];
+		});
+}
+
 /** A theme's color without its alpha, or `undefined` when it is no hex color. */
 export function opaque(color: unknown): Hex | undefined {
 	return parse(color)?.hex;
@@ -46,11 +55,18 @@ export function colorfulness(color: Hex): number {
 
 /** Whether `color` is plainly blue: neither a gray, nor nearer to teal or purple. */
 export function isBlue(color: Hex): boolean {
+	const hue = hueOf(color);
+	return hue !== undefined && hue >= 195 && hue <= 255;
+}
+
+/** The hue of `color` in degrees, red at 0; `undefined`: it is about gray. */
+export function hueOf(color: Hex): number | undefined {
 	const [r, g, b] = channels(color);
 	const spread = colorfulness(color);
-	if (spread < 30 || b < r || b < g) return false;
-	const hue = 240 + (60 * (r - g)) / spread;
-	return hue >= 195 && hue <= 255;
+	if (spread < 30) return undefined;
+	const most = Math.max(r, g, b);
+	if (most === b) return 240 + (60 * (r - g)) / spread;
+	return most === g ? 120 + (60 * (b - r)) / spread : (360 + (60 * (g - b)) / spread) % 360;
 }
 
 /** The least contrast `color` has with any of `grounds`. */

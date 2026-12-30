@@ -6,7 +6,10 @@ import { join } from "node:path";
 import { after, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
-import { type Browser, DESKTOP, openPage, owner, PHONE } from "@earendil-works/pi-roam/v1/testing";
+import { Project } from "@earendil-works/pi-roam/v1/coding";
+import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
+import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import { type Browser, DESKTOP, ids, openPage, owner, PHONE } from "@earendil-works/pi-roam/v1/testing";
 import {
 	fakeFetch,
 	listed,
@@ -422,6 +425,113 @@ it("lists an extension's themes in a sheet on a phone, the one tapped shown abov
 			),
 			true,
 		);
+		assert.deepEqual(browser.errors, []);
+		assert.deepEqual(page.server.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
+
+it("draws terminals in the theme's colors, and in Pi Roam's own without one", async () => {
+	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
+	const { browser } = page;
+	/** The color and background of the piece of the terminal's output that says `text`. */
+	const drawn = async (text: string) => {
+		const piece = `[...document.querySelectorAll("[data-terminal-screen] span")].find((e) => e.textContent.trim() === ${JSON.stringify(text)})`;
+		await browser.wait(`${piece} !== undefined`);
+		return String(
+			await browser.evaluate(
+				`(({ color, backgroundColor }) => color + " on " + backgroundColor)(getComputedStyle(${piece}))`,
+			),
+		);
+	};
+	const NONE = "rgba(0, 0, 0, 0)";
+	try {
+		const by = { kind: "person", person: page.as.person } as const;
+		const session = await page.server.host.root(async (ctx) => {
+			const things = await ctx.get(Things, {});
+			const pi = await things.pi({}, ctx);
+			const folder = ids.folder(ROOT);
+			const project = await makeWorkspace(
+				things,
+				Project,
+				{ workspace: pi, name: "Tide", input: { folder }, by },
+				ctx,
+			);
+			const made = { workspace: project.workspace, name: "Colors", input: {}, by };
+			return (await makeWorkspace(things, SessionWorkspace, made, ctx)).workspace;
+		}, context);
+		await page.open("/?modal=pi.chrome.me/themes");
+		const colors = {
+			"editor.background": "#101820",
+			"terminal.background": "#101010",
+			"terminal.foreground": "#e0e0d0",
+			"terminal.ansiBlack": "#000000",
+			"terminal.ansiRed": "#ff5060",
+			"terminal.ansiBlue": "#7090ff",
+			"terminal.ansiBrightGreen": "#a0ff70",
+			"terminalCursor.foreground": "#ffcc00",
+		};
+		await paste(browser, JSON.stringify({ name: "Harbor", colors }));
+		await addShown(browser, "Harbor");
+		await page.open("/?modal=pi.chrome.me/preferences");
+		await pick(browser, "Harbor");
+		await browser.wait(`${CANVAS} === "rgb(16, 24, 32)"`);
+
+		await page.open(`/at/w/${session}?app=pi.coding.app`);
+		await browser.click("[data-coding-add]");
+		await browser.wait(`document.querySelector('[role="menuitem"]') !== null`);
+		await browser.evaluate(
+			`[...document.querySelectorAll('[role="menuitem"]')].find((e) => e.textContent === "Terminals").click()`,
+		);
+		await press(browser, "New terminal");
+		await browser.wait(`(document.querySelector("[data-terminal-screen]")?.innerText ?? "").trim() !== ""`);
+		await browser.evaluate(`document.querySelector("[data-terminal-input]").focus()`);
+		// Made of octal codes and a changing number, so the line typed is never taken for what it prints.
+		const say = (code: string, text: string) => `\\033[${code}m${text}\\033[0m `;
+		const text = [
+			say("31", "red%d"),
+			say("92", "green%d"),
+			say("30", "black%d"),
+			say("30;44", "both%d"),
+			say("7;31", "turned%d"),
+			say("44", "plain%d"),
+			say("38;2;1;2;3", "exact%d"),
+			say("31", "█"),
+			say("34", "░"),
+		].join("");
+		await browser.call("Input.insertText", { text: `clear; printf '${text}\\n' 1 2 3 4 5 6 7` });
+		await browser.enter();
+		assert.equal(await drawn("red1"), `rgb(255, 80, 96) on ${NONE}`);
+		assert.equal(await drawn("green2"), `rgb(160, 255, 112) on ${NONE}`);
+		// Black on black can't be read: only behind other text is it black.
+		assert.notEqual(await drawn("black3"), `rgb(0, 0, 0) on ${NONE}`);
+		assert.equal(await drawn("both4"), "rgb(0, 0, 0) on rgb(112, 144, 255)");
+		assert.equal(await drawn("turned5"), "rgb(16, 16, 16) on rgb(255, 80, 96)");
+		assert.match(await drawn("plain6"), / on rgb\(112, 144, 255\)$/);
+		assert.equal(await drawn("exact7"), `rgb(1, 2, 3) on ${NONE}`);
+		const blocks = `[...document.querySelectorAll('[data-terminal-screen] span[style*="gradient"]')].map((e) => getComputedStyle(e).backgroundImage).join(" ")`;
+		const images = String(await browser.evaluate(blocks));
+		assert.ok(images.includes("rgb(255, 80, 96)"), images);
+		assert.match(images, /color\(srgb 0\.439\d* 0\.564\d* 1 \/ 0\.25\)/);
+		const screen = `getComputedStyle(document.querySelector("[data-terminal-screen]").parentElement)`;
+		assert.equal(await browser.evaluate(`${screen}.color`), "rgb(224, 224, 208)");
+		assert.equal(await browser.evaluate(`${screen}.backgroundColor`), "rgb(16, 16, 16)");
+		assert.equal(
+			await browser.evaluate(
+				`getComputedStyle(document.querySelector("[data-terminal-screen] > [data-style]")).getPropertyValue("--cursor")`,
+			),
+			"#ffcc00",
+		);
+		await shot(browser, "terminal");
+
+		// Light mode has no theme: each piece has the color Pi Roam wrote on it.
+		await browser.colorScheme("light");
+		await browser.wait(`${screen}.backgroundColor !== "rgb(16, 16, 16)"`);
+		await browser.wait(
+			`[...document.querySelectorAll("[data-terminal-screen] span")].some((e) => e.textContent.trim() === "red1" && getComputedStyle(e).color === e.style.color)`,
+		);
+		await shot(browser, "terminal-light");
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
 	} finally {
