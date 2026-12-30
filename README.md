@@ -1,6 +1,6 @@
 # Themes
 
-Use VS Code color themes in [Pi Roam](https://pi.dev).
+Use VS Code color themes and file icons in [Pi Roam](https://pi.dev).
 
 ![Installing a VS Code theme in Pi Roam, then changing between 30 of them](docs/images/themes.gif)
 
@@ -24,6 +24,11 @@ Open **Settings → Preferences → Themes**, then:
 Press **Add**, then **Use now**. You can have one theme for dark mode and another for light.
 
 ![Browsing themes](docs/images/browse.png)
+
+### File icons
+
+In **File icons**, further down, press **Install** beside a set such as vscode-icons, then **Use now**. For any other
+set, paste its VS Code Marketplace link in the box above.
 
 ## More
 

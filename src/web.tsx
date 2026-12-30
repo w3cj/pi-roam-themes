@@ -1,9 +1,10 @@
-// The plugin on the page: the theme on every page, its picks in Preferences and its section in Your settings.
+// The plugin on the page: the theme and the file icons on every page, its picks in Preferences and its section in Your settings.
 
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { DrawIcon, pageHold } from "@earendil-works/pi-roam/v1/web";
 import { preferenceSection, preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { ThemeHold } from "./apply/theme-hold.tsx";
+import { IconHold } from "./icons/icon-hold.tsx";
 import { Picked } from "./library/library.ts";
 import { messages } from "./messages.ts";
 import { OverrideChecker } from "./overrides/contract.ts";
@@ -13,6 +14,7 @@ import { ThemesSection } from "./settings/themes-section.tsx";
 
 export default defineFacet((host, self) => {
 	pageHold(self, ThemeHold);
+	pageHold(self, IconHold);
 	const group = messages.message("appearance");
 	preferenceView(self, {
 		preference: Picked.dark,

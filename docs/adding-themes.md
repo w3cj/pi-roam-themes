@@ -25,6 +25,15 @@ You can also paste a theme's JSON, or choose its `.json` file.
 Adding the same theme again replaces it. Themes with the same name from different extensions are both kept. Your themes
 are yours alone, and follow you to every browser you sign in on.
 
+## File icons
+
+Paste the Marketplace link of a file icon theme the same way, or pick a popular one under **File icons**. Some extensions
+have color themes and file icons: you can add either.
+
+- Files and folders without an icon in the set keep Pi Roam's. So do links to other files.
+- A set doesn't update by itself. Install it again from its link to get its newest icons.
+- You can keep 20 sets.
+
 ## What carries over
 
 - Only colors change, and Pi Roam has nine for code: a theme's finer rules, bold and italics are left out.

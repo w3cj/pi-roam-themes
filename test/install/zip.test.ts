@@ -86,3 +86,14 @@ it("stops a file that grows too large, and many that do together", () => {
 		"tooBig",
 	);
 });
+
+it("gives a file as it is, up to a size of its own", () => {
+	const data = Buffer.from([0, 255, 128, 10]);
+	const { bytes } = zipReader(fakeZip({ "extension/a.woff": data }), "extension/", 1);
+	assert.deepEqual(bytes("a.woff", 4), data);
+	assert.equal(bytes("b.woff", 4), undefined);
+	assert.equal(
+		problem(() => bytes("a.woff", 3)),
+		"tooBig",
+	);
+});

@@ -1,9 +1,11 @@
 // From a link to the themes behind it: a Marketplace link to its GitHub repo, the repo to the extension's
 // `package.json`, and that to its theme files. Where the repo lacks some (built only when published), the extension's
-// published package is read instead, the same way.
+// published package is read instead, the same way. An extension's file icon sets are only named here:
+// `src/icons/package.ts` reads them.
 
 import { isRecord, nameFromFile, parseJson } from "../convert/vscode-theme.ts";
 import { type Mode, type ThemeEntry } from "../palette.ts";
+import type { IconOffer } from "./contract.ts";
 import { type About, type Fetch, type Files, listingOf, packageReader, repoReader, textOf } from "./download.ts";
 import { EXTENSION, folderOf, type Link, parseLink, pathIn } from "./link.ts";
 import { loadTheme } from "./load-theme.ts";
@@ -15,6 +17,7 @@ export type Installed =
 	| {
 			readonly kind: "themes";
 			readonly themes: FoundTheme[];
+			readonly icons: IconOffer[];
 			/** The extension they are all from, where that is known. */
 			readonly about?: About;
 			/** The themes that couldn't be read, by why. */
@@ -24,7 +27,7 @@ export type Installed =
 	  }
 	| { readonly kind: "problem"; readonly problem: Problem };
 
-type Package = { readonly folder: string; readonly json: Readonly<Record<string, unknown>> };
+export type Package = { readonly folder: string; readonly json: Readonly<Record<string, unknown>> };
 
 /** A theme to read: `name` is what its extension calls it. */
 type Listed = { readonly name: string | undefined; readonly path: string | undefined; readonly mode: Mode | undefined };
@@ -48,11 +51,11 @@ type RepoLink = Exclude<Link, { kind: "extension" }>;
 async function fromRepo(fetch: Fetch, link: RepoLink, signal: AbortSignal): Promise<Installed> {
 	const files = repoReader(fetch, link.repo, signal);
 	const from = `${link.repo.owner}/${link.repo.name}`;
-	if (link.kind === "file") return themesIn(files, [{ name: undefined, path: link.path, mode: undefined }], from);
+	if (link.kind === "file") return themesIn(files, [{ name: undefined, path: link.path, mode: undefined }], [], from);
 	const packages = await packagesIn(files, link.path);
 	const [first, ...others] = packages;
 	const about = first === undefined || others.length > 0 ? undefined : aboutOf(first.json);
-	return themesIn(files, await listedIn(files, packages), from, about);
+	return themesIn(files, await listedIn(files, packages), await offersIn(files, packages), from, about);
 }
 
 async function fromExtension(fetch: Fetch, id: string, signal: AbortSignal): Promise<Installed> {
@@ -61,15 +64,17 @@ async function fromExtension(fetch: Fetch, id: string, signal: AbortSignal): Pro
 		const link = parseLink(source);
 		if (link?.kind !== "folder") throw new ProblemError("noThemes");
 		const files = repoReader(fetch, link.repo, signal);
-		const listed = await listedIn(files, await packagesIn(files, link.path, id));
+		const packages = await packagesIn(files, link.path, id);
+		const listed = await listedIn(files, packages);
 		// A repo whose themes are built when published lacks them all: the first tells, without asking for the rest.
 		if (listed[0]?.path !== undefined) await loadTheme(files.file, listed[0].path);
-		return themesIn(files, listed, id, about);
+		return themesIn(files, listed, await offersIn(files, packages), id, about);
 	});
 	if (inRepo.kind === "themes" && inRepo.failed.length === 0) return inRepo;
 	const published = await answered(async () => {
 		const files = await packageReader(fetch, id, signal);
-		return themesIn(files, await listedIn(files, await packagesIn(files, "")), id, about);
+		const packages = await packagesIn(files, "");
+		return themesIn(files, await listedIn(files, packages), await offersIn(files, packages), id, about);
 	});
 	return ofExtension(published.kind === "problem" && inRepo.kind === "themes" ? inRepo : published);
 }
@@ -90,7 +95,13 @@ async function answered(read: () => Promise<Installed>): Promise<Installed> {
 	}
 }
 
-async function themesIn(files: Files, listed: readonly Listed[], from: string, about?: About): Promise<Installed> {
+async function themesIn(
+	files: Files,
+	listed: readonly Listed[],
+	icons: IconOffer[],
+	from: string,
+	about?: About,
+): Promise<Installed> {
 	const themes: FoundTheme[] = [];
 	const failed = new Map<Problem, string[]>();
 	const reads = await Promise.allSettled(
@@ -109,10 +120,11 @@ async function themesIn(files: Files, listed: readonly Listed[], from: string, a
 		failed.set(problem, [...(failed.get(problem) ?? []), nameOf(listed[index]!)]);
 	}
 	const [first] = failed.keys();
-	if (themes.length === 0) return { kind: "problem", problem: first ?? "noThemes" };
+	if (themes.length === 0 && icons.length === 0) return { kind: "problem", problem: first ?? "noThemes" };
 	return {
 		kind: "themes",
 		themes,
+		icons,
 		...(about === undefined ? {} : { about }),
 		failed: [...failed].map(([problem, names]) => ({ problem, names })),
 		more: listed.length > MOST_FOUND,
@@ -133,8 +145,41 @@ async function listedIn(files: Files, packages: readonly Package[]): Promise<rea
 	return (await Promise.all(packages.map((found) => themesOf(files, found)))).flat();
 }
 
+/** The file icon sets of the packages: installed from the Marketplace, so only of those that say their name there. */
+async function offersIn(files: Files, packages: readonly Package[]): Promise<IconOffer[]> {
+	const offers = await Promise.all(
+		packages.map(async (found) => {
+			const extension = aboutOf(found.json)?.id;
+			return extension === undefined
+				? []
+				: (await iconSetsOf(files, found)).map(({ theme, name }) => ({ extension, theme, name }));
+		}),
+	);
+	return offers.flat().slice(0, MOST_ICON_SETS);
+}
+
+/** The most file icon sets one extension gives. */
+export const MOST_ICON_SETS = 10;
+
+/** The file icon sets a `package.json` lists. */
+export async function iconSetsOf(
+	files: Files,
+	found: Package,
+): Promise<readonly { readonly theme: string; readonly name: string; readonly path: string }[]> {
+	const sets = contributed(found.json, "iconThemes");
+	const nameOf = await namesIn(files, found, sets);
+	return sets.slice(0, MOST_ICON_SETS).flatMap(({ id, label, path }) => {
+		const file = typeof path === "string" ? pathIn(found.folder, path) : undefined;
+		if (typeof id !== "string" || !ICON_SET.test(id) || file === undefined) return [];
+		return [{ theme: id, name: nameOf(label) ?? id, path: file }];
+	});
+}
+
+/** An icon set's own id. */
+const ICON_SET = /^[^\p{C}/]{1,100}$/u;
+
 /** What a `package.json` says of its extension; `undefined`: it names none. */
-function aboutOf({ publisher, name, displayName }: Package["json"]): About | undefined {
+export function aboutOf({ publisher, name, displayName }: Package["json"]): About | undefined {
 	const id = `${String(publisher)}.${String(name)}`;
 	if (typeof publisher !== "string" || typeof name !== "string" || !EXTENSION.test(id)) return undefined;
 	const title = textOf(displayName);
@@ -146,7 +191,7 @@ function aboutOf({ publisher, name, displayName }: Package["json"]): About | und
 async function packagesIn(files: Files, folder: string, id?: string): Promise<readonly Package[]> {
 	const wanted = ({ json }: Package) =>
 		id === undefined
-			? contributed(json).length > 0
+			? contributed(json, "themes").length + contributed(json, "iconThemes").length > 0
 			: `${String(json.publisher)}.${String(json.name)}`.toLowerCase() === id.toLowerCase();
 	const read = async (path: string) => {
 		const json = parseJson((await files.file(path)) ?? "");
@@ -166,27 +211,34 @@ async function packagesIn(files: Files, folder: string, id?: string): Promise<re
 	return (await Promise.all(paths.map(read))).flat().filter(wanted);
 }
 
-/** The themes a `package.json` lists. */
-function contributed(json: Package["json"]): readonly Readonly<Record<string, unknown>>[] {
-	const themes = isRecord(json.contributes) ? json.contributes.themes : undefined;
+/** The themes, or the file icon sets, a `package.json` lists. */
+function contributed(json: Package["json"], what: "themes" | "iconThemes"): readonly Listing[] {
+	const themes = isRecord(json.contributes) ? json.contributes[what] : undefined;
 	return Array.isArray(themes) ? themes.filter(isRecord) : [];
 }
 
-async function themesOf(files: Files, { folder, json }: Package): Promise<readonly Listed[]> {
-	const themes = contributed(json);
-	const keyed = themes.some(({ label }) => /^%.+%$/.test(String(label)));
+type Listing = Readonly<Record<string, unknown>>;
+
+/** What the package calls what it lists, by its label. */
+async function namesIn(files: Files, { folder }: Package, listed: readonly Listing[]) {
+	const keyed = listed.some(({ label }) => /^%.+%$/.test(String(label)));
 	// Labels can be keys of the texts in a file beside it.
 	const texts = keyed ? parseJson((await files.file(pathIn(folder, "package.nls.json") ?? "")) ?? "") : undefined;
-	return themes.map(({ label, uiTheme, path }) => {
+	return (label: unknown): string | undefined => {
 		const key = /^%(.+)%$/.exec(String(label))?.[1];
 		const text = key !== undefined && isRecord(texts) ? (texts[key] ?? label) : label;
-		const name = typeof text === "string" ? text.trim().slice(0, 100) : "";
-		return {
-			name: name === "" ? undefined : name,
-			path: typeof path === "string" ? pathIn(folder, path) : undefined,
-			mode: modeOf(uiTheme),
-		};
-	});
+		return textOf(text);
+	};
+}
+
+async function themesOf(files: Files, found: Package): Promise<readonly Listed[]> {
+	const themes = contributed(found.json, "themes");
+	const nameOf = await namesIn(files, found, themes);
+	return themes.map(({ label, uiTheme, path }) => ({
+		name: nameOf(label),
+		path: typeof path === "string" ? pathIn(found.folder, path) : undefined,
+		mode: modeOf(uiTheme),
+	}));
 }
 
 function modeOf(uiTheme: unknown): Mode | undefined {

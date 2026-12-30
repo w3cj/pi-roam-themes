@@ -19,7 +19,7 @@ const MOST_PACKAGE_BYTES = 30_000_000;
 /** The most files read from one repo or package. */
 const MOST_FILES = 300;
 
-const MARKETPLACE = "https://marketplace.visualstudio.com/_apis/public/gallery";
+export const MARKETPLACE = "https://marketplace.visualstudio.com/_apis/public/gallery";
 
 /** An extension: its full name as it is written where it is from, and what people call it and who made it. */
 export type About = { readonly id: string; readonly name: string; readonly publisher: string };
@@ -72,15 +72,19 @@ export type Files = {
 	readonly list: () => Promise<readonly string[]>;
 };
 
-/** The files of the extension `id` as published. */
-export async function packageReader(fetch: Fetch, id: string, signal: AbortSignal): Promise<Files> {
+/** The files of the extension `id` as published. `bytes` gives one as it is, of at most `size` bytes. */
+export async function packageReader(
+	fetch: Fetch,
+	id: string,
+	signal: AbortSignal,
+): Promise<Files & { readonly bytes: (path: string, size: number) => Buffer | undefined }> {
 	const [publisher = "", name = ""] = id.split(".").map(encodeURIComponent);
 	const url = `${MARKETPLACE}/publishers/${publisher}/vsextensions/${name}/latest/vspackage`;
 	const { status, bytes } = await request(fetch, url, "marketplaceAway", MOST_PACKAGE_BYTES, signal, {}, PACKAGE_MS);
 	if (status === 404) throw new ProblemError("noExtension");
 	if (status !== 200) throw new ProblemError("marketplaceAway");
-	const { file, list } = zipReader(bytes, "extension/", MOST_BYTES);
-	return { file: once(async (path) => file(path)), list: async () => list };
+	const zip = zipReader(bytes, "extension/", MOST_BYTES);
+	return { file: once(async (path) => zip.file(path)), list: async () => zip.list, bytes: zip.bytes };
 }
 
 /** `read`, asked once for each path and for so many at most. */

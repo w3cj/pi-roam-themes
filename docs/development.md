@@ -26,8 +26,9 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | `src/apply/`                                                        | Turns a palette into Pi Roam's color tokens and puts them on every page, before the first paint.                                                                                                                                           |
 | `src/terminal/`                                                     | Puts the theme's terminal colors in Pi Roam's terminals (below).                                                                                                                                                                           |
 | `src/overrides/`                                                    | The person's own colors over a theme's ([Your own colors](overrides.md)), laid over it each time the page's colors are made.                                                                                                               |
+| `src/icons/`                                                        | File icons: reads and stores sets on the server, and draws them on the page (below).                                                                                                                                                       |
 | `src/json/`                                                         | Reads JSON with comments, keeping where each value is.                                                                                                                                                                                     |
-| `src/settings/`                                                     | The Themes section and the two pickers in Your settings.                                                                                                                                                                                   |
+| `src/settings/`                                                     | The Themes section, with its File icons, and the two pickers in Your settings.                                                                                                                                                             |
 | `src/palette.ts`, `src/color.ts`, `src/names.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                                                                   |
 | `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                                                                     |
 
@@ -89,6 +90,26 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
   its `line`, and a `text` as message data. It has no value while Themes is off.
 
 `src/overrides/contract.ts` has both.
+
+## File icons
+
+- **Installing** (`package.ts`, `pack.ts`) downloads the extension's published package, reads the icon theme's manifest,
+  and makes one value of it: the maps from names to icons, and every icon in use. Limits: 30 MB for the package, 300 KB
+  for an icon, 20 MB and 6,000 icons for a set.
+- **Storing** (`store.ts`): two tables. One has the sets of each person, the other the files, compressed, once for each
+  hash of their content. The files go with the last person who has them. Only the set picked is a preference.
+- **Looking up** (`lookup.ts`, `languages.ts`) is done on the server, in VS Code's order.
+- **Drawing** (`drawer.ts`): the page watches for files, asks the server for the icons of the names it hasn't seen, and
+  adds rules to one style sheet. A rule gives a row its icon as a custom property, and a few fixed rules (`css.ts`) draw
+  it on Pi Roam's own icon, at that icon's size. A new place for icons needs a line there and one in `page-files.ts`.
+- The last icons seen, up to 600,000 characters, stay in the browser's `localStorage`, so the next page starts with them.
+- Icons come over the page's signed-in link and are put in the CSS as `data:` URLs. There is no HTTP route for them: CSS
+  can't send a sign-in, so a route would have to be open to everyone. An SVG in CSS can't run scripts or load anything.
+- Icons that are characters of a font are drawn to a picture once (`icon-url.ts`).
+
+The selectors are of Pi Roam's markup, which isn't a promised API. If it changes, files have Pi Roam's icons again.
+With 2,000 different names on the screen, far more than usual, styling them all took about 100 ms instead of 35 ms in
+Chrome.
 
 ## Terminals
 

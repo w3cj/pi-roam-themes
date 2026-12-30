@@ -394,3 +394,39 @@ describe("what goes wrong", () => {
 		clearTimeout(alive);
 	});
 });
+
+describe("file icons", () => {
+	const iconThemes = [
+		{ id: "waves", label: "%waves%", path: "./icons.json" },
+		{ id: "../up", path: "./icons.json" },
+		{ id: "out", path: "../../icons.json" },
+	];
+	const offer = { extension: "A.Sea", theme: "waves", name: "Waves" };
+
+	it("are named beside an extension's themes", async () => {
+		const { answer } = await read(
+			ITEM,
+			listed("https://github.com/a/sea"),
+			repo("a/sea", {
+				"package.json": {
+					...manifest(),
+					contributes: { themes: [{ label: "Sea", path: "sea.json" }], iconThemes },
+				},
+				"package.nls.json": { waves: "Waves" },
+				"sea.json": theme("#102030"),
+			}),
+		);
+		assert.ok(answer.kind === "themes");
+		assert.equal(answer.themes.length, 1);
+		assert.deepEqual(answer.icons, [offer]);
+	});
+
+	it("are enough on their own, from a repo too", async () => {
+		const files = {
+			"package.json": { publisher: "A", name: "Sea", contributes: { iconThemes } },
+			"package.nls.json": { waves: "Waves" },
+		};
+		for (const { answer } of [await read(ITEM, listed(), published(files)), await read(REPO, repo("a/sea", files))])
+			assert.deepEqual(answer.kind === "themes" && [answer.themes, answer.icons], [[], [offer]]);
+	});
+});

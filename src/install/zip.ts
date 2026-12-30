@@ -26,19 +26,22 @@ export function zipReader(
 	bytes: Buffer,
 	folder: string,
 	most: number,
-): { readonly file: (path: string) => string | undefined; readonly list: readonly string[] } {
+): {
+	readonly file: (path: string) => string | undefined;
+	/** A file as it is, of at most `size` bytes. */
+	readonly bytes: (path: string, size: number) => Buffer | undefined;
+	readonly list: readonly string[];
+} {
 	const entries = checked(() => directoryOf(bytes, folder));
 	let left = MOST_INFLATED;
-	return {
-		list: [...entries.keys()],
-		file: (path) => {
-			const entry = entries.get(path);
-			if (entry === undefined) return undefined;
-			const data = checked(() => inflated(bytes, entry, Math.min(most, left)));
-			left -= data.length;
-			return data.toString();
-		},
+	const read = (path: string, size: number) => {
+		const entry = entries.get(path);
+		if (entry === undefined) return undefined;
+		const data = checked(() => inflated(bytes, entry, Math.min(size, left)));
+		left -= data.length;
+		return data;
 	};
+	return { list: [...entries.keys()], file: (path) => read(path, most)?.toString(), bytes: read };
 }
 
 /** What `read` answers; a read outside the bytes, or of data that isn't deflated, throws: the package is damaged. */

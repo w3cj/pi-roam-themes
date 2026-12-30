@@ -1,4 +1,5 @@
-// Your settings' Themes: the two picks, adding a VS Code theme (`add-theme.tsx`, or by browsing), and the themes added.
+// Your settings' Themes: the two picks, adding a VS Code theme (`add-theme.tsx`, or by browsing), the themes added and the file
+// icons.
 // Browsing is a view of its own, at `themes/browse` in the address.
 
 import { Button, Text } from "@earendil-works/elanor-react";
@@ -19,6 +20,7 @@ import { messages } from "../messages.ts";
 import type { ThemeEntry } from "../palette.ts";
 import { AddTheme } from "./add-theme.tsx";
 import { ColorOverrides } from "./color-overrides.tsx";
+import { FileIcons } from "./file-icons.tsx";
 import { DarkThemePicker, LightThemePicker } from "./theme-pickers.tsx";
 import styles from "./themes-section.module.css";
 
@@ -111,6 +113,7 @@ function Start({ onBrowse }: { readonly onBrowse: () => void }) {
 					</RowList>
 				)}
 			</section>
+			<FileIcons />
 			<ColorOverrides />
 		</div>
 	);

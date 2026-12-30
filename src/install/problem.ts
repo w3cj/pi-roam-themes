@@ -1,4 +1,4 @@
-// Why a link's themes, or one of them, can't be read.
+// Why a link's themes, or one of them, or an extension's file icons can't be read.
 
 /** Each is a key of the plugin's messages. */
 export const PROBLEMS = [
@@ -6,9 +6,11 @@ export const PROBLEMS = [
 	"noExtension",
 	"noRepo",
 	"noThemes",
+	"noIcons",
 	"missingFile",
 	"notInExtension",
 	"badFile",
+	"badIcons",
 	"badPackage",
 	"tooBig",
 	"githubAway",

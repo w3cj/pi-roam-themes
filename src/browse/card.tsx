@@ -76,6 +76,8 @@ export function ThemeCard({ extension, installer }: CardProps) {
 		during(async () => {
 			const answer = await load();
 			if (answer.kind === "failed") return;
+			// File icons alone, which the site knows nothing of.
+			if (answer.themes.length === 0) return setWhy(t("noThemes"));
 			// More than the site said.
 			if (answer.themes.length > 1) return chooser.open();
 			const saved = await add(answer.themes);

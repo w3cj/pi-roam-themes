@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FoundTheme } from "../install/install.ts";
 import type { Found, Installer } from "../install/use-install.ts";
 import { messages } from "../messages.ts";
+import { IconOffers } from "../settings/file-icons.tsx";
 import type { SiteTheme } from "./contract.ts";
 import { ListSheet } from "./list-sheet.tsx";
 import { matchVariants, themeNamed } from "./match.ts";
@@ -39,16 +40,25 @@ export function FoundSheet({ found, named, installer, onClose }: FoundSheetProps
 	return (
 		<ListSheet
 			onClose={onClose}
-			title={themes.length === 1 ? t("preview") : t("themesIn", about?.name ?? themes[0]?.from ?? "")}
+			title={
+				themes.length === 0
+					? t("fileIcons")
+					: themes.length === 1
+						? t("preview")
+						: t("themesIn", about?.name ?? themes[0]?.from ?? "")
+			}
 		>
-			<ThemeList
-				found={found}
-				installer={installer}
-				matched={matched}
-				onPoint={setPointed}
-				preview
-				shown={pointed}
-			/>
+			{themes.length + found.failed.length === 0 ? null : (
+				<ThemeList
+					found={found}
+					installer={installer}
+					matched={matched}
+					onPoint={setPointed}
+					preview
+					shown={pointed}
+				/>
+			)}
+			<IconOffers offers={found.icons} titled={themes.length > 0} />
 		</ListSheet>
 	);
 }

@@ -5,6 +5,7 @@ import { ErrorLine, RowHeading, useMessages, useSheet } from "@earendil-works/pi
 import { type ChangeEvent, useRef, useState } from "react";
 import { FoundSheet } from "../browse/found-sheet.tsx";
 import { nameFromFile, readTheme } from "../convert/vscode-theme.ts";
+import { setOf, useIconSets } from "../icons/use-icon-sets.ts";
 import { parseLink } from "../install/link.ts";
 import type { Found, Installer } from "../install/use-install.ts";
 import { sameTheme } from "../library/library.ts";
@@ -16,6 +17,7 @@ const SHEET = "found";
 export function AddTheme({ installer }: { readonly installer: Installer }) {
 	const { t } = useMessages(messages);
 	const { library, reading, busy, read } = installer;
+	const { sets } = useIconSets();
 	const sheet = useSheet();
 	const file = useRef<HTMLInputElement>(null);
 	const [pasted, setPasted] = useState("");
@@ -38,7 +40,7 @@ export function AddTheme({ installer }: { readonly installer: Installer }) {
 		if (theme.kind === "problem") return setProblem(t(theme.problem));
 		setProblem(undefined);
 		const { name = fallbackName, mode, palette, editor, terminal } = theme;
-		show({ kind: "themes", themes: [{ name, mode, palette, editor, terminal }], failed: [], more: false });
+		show({ kind: "themes", themes: [{ name, mode, palette, editor, terminal }], icons: [], failed: [], more: false });
 	};
 	const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
 		const input = event.currentTarget;
@@ -59,7 +61,11 @@ export function AddTheme({ installer }: { readonly installer: Installer }) {
 	const close = () => {
 		sheet.close();
 		// Something of it was added: the box is done with.
-		if (shown?.found.themes.some((theme) => library.some((entry) => sameTheme(entry, theme)))) setPasted("");
+		if (
+			shown?.found.themes.some((theme) => library.some((entry) => sameTheme(entry, theme))) ||
+			shown?.found.icons.some((offer) => sets.some(({ set }) => set === setOf(offer)))
+		)
+			setPasted("");
 	};
 
 	return (
