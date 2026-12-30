@@ -99,6 +99,11 @@ it("shows suggested and picked icons, keeps them, and takes them away", async ()
 			await closed();
 		}
 		await browser.wait(`${drawn(bug)} === "none" && ${folder}.maskImage === "none"`);
+		// And back to the one its name says.
+		await openPicker(bug);
+		await run(`[...document.querySelectorAll("button")].find((e) => e.textContent === "Use suggested icon").click()`);
+		await closed();
+		await browser.wait(`${drawn(bug)} !== "none"`);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
 	} finally {

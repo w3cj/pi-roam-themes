@@ -7,6 +7,7 @@ export const PROBLEMS = [
 	"noRepo",
 	"noThemes",
 	"noIcons",
+	"noInterfaceIcons",
 	"missingFile",
 	"notInExtension",
 	"badFile",

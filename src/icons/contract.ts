@@ -23,8 +23,8 @@ import { PROBLEMS } from "../install/problem.ts";
 import { themesPlugin } from "../plugin.ts";
 import { FONT_TYPES, IMAGE_TYPES } from "./pack.ts";
 
-/** The most sets a person keeps. */
-export const MOST_SETS = 20;
+/** The most sets a person keeps, of both kinds. */
+export const MOST_SETS = 40;
 
 /** The most names one question asks about. */
 export const MOST_NAMES = 200;
@@ -41,9 +41,22 @@ export const PickedIcons = themesPlugin.preference<string>("icons", {
 	default: "",
 });
 
+/** What a set has icons for: files, or Pi Roam's own icons (`src/interface-icons/`). */
+export const ICON_KINDS = ["file", "interface"] as const;
+export type IconKind = (typeof ICON_KINDS)[number];
+
+/** What the `set` of one for the interface starts with; a file's has nothing before it. */
+export const INTERFACE = "interface:";
+
+export const kindOf = (set: string): IconKind => (set.startsWith(INTERFACE) ? "interface" : "file");
+
+/** The `set` of the sets of `kind` that `extension` has, or of the one with the id `theme`. */
+export const setOf = (kind: IconKind, extension: string, theme = ""): string =>
+	`${kind === "interface" ? INTERFACE : ""}${extension.toLowerCase()}/${theme}`;
+
 /** A set a person has. */
 export const IconSetSchema = obj({
-	/** Its extension's full name, lower case, a slash and its own id there. */
+	/** What `setOf` makes of it. */
 	set: str(),
 	name: str(),
 	/** The extension's full name. */
@@ -87,11 +100,14 @@ export const IconSets = themesPlugin.remote("icon-sets", {
 	admission: obj({ person: PersonId }),
 	state: { sets: arr(IconSetSchema) },
 	methods: {
-		/** Adds the sets of `extension`, or the one with the id `theme` there. One already there is replaced. */
-		add: method(obj({ extension: str({ max: 200 }), theme: opt(str({ max: 100 })) }), Added),
+		/** Adds the sets of `kind` of `extension`, or the one with the id `theme` there. One already there is replaced. */
+		add: method(
+			obj({ kind: oneOf(...ICON_KINDS), extension: str({ max: 200 }), theme: opt(str({ max: 100 })) }),
+			Added,
+		),
 		remove: method(obj({ set: str({ max: 500 }) })),
 		/** What people install most on the Marketplace; none: it can't be reached. */
-		popular: method(obj({}), obj({ sets: arr(PopularSchema) })),
+		popular: method(obj({ kind: oneOf(...ICON_KINDS) }), obj({ sets: arr(PopularSchema) })),
 		/**
 		 * The icons of `names` in the set `rev`, in light mode or dark: `found` has one for each name in their order, and
 		 * fewer when the rest would be too much at once. `icons` are those that `found` needs beyond `have`.
@@ -113,6 +129,8 @@ export const IconSets = themesPlugin.remote("icon-sets", {
 			obj({ rev: str({ max: 100 }), text: str({ max: 100 }), from: int({ min: 0, max: 100_000 }) }),
 			obj({ icons: arr(obj({ title: str(), icon: IconSchema })), more: bool() }),
 		),
+		/** The drawings of the set `rev` for the interface, by VS Code's names for them; none: nobody has it now. */
+		drawings: method(obj({ rev: str({ max: 100 }) }), union([arr(obj({ name: str(), drawing: str() })), nul()])),
 		font: method(
 			obj({ rev: str({ max: 100 }), font: int({ min: 0, max: 100 }) }),
 			union([obj({ type: oneOf(...FONT_TYPES), weight: str(), style: str(), data: str() }), nul()]),

@@ -3,7 +3,7 @@
 
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { ShapesIcon } from "@earendil-works/pi-roam/v1/web";
+import { ImageIcon } from "@earendil-works/pi-roam/v1/web";
 import type { RailAction, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
 import { messages } from "../messages.ts";
 import { themesPlugin } from "../plugin.ts";
@@ -32,7 +32,7 @@ export const changeIcon: RailAction = {
 	id: themesPlugin.id("change-icon"),
 	title: messages.message("changeIcon"),
 	order: 72,
-	icon: ShapesIcon,
+	icon: ImageIcon,
 	appliesTo: (row) => [SessionWorkspace.name, Project.name].some((kind) => kind === kindOf(row)),
 	run: async (row) => {
 		const { workspace, name } = row;

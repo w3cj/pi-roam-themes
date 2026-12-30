@@ -42,7 +42,9 @@ export function IconPicker({ row, current, suggest, onClose }: IconPickerProps) 
 	const { overlap, error } = useAction(held);
 	const [text, setText] = useState("");
 	const body = useRef<HTMLDivElement>(null);
-	const suggested = row.session && suggest && current === undefined ? suggestedIcon(row.name) : undefined;
+	/** What its name says. */
+	const fromName = row.session && suggest ? suggestedIcon(row.name) : undefined;
+	const suggested = current === undefined ? fromName : undefined;
 	const shown = current?.kind === "line" ? current.id : suggested;
 	const [color, setColor] = useState<IconColor>(current?.kind === "line" ? current.color : "default");
 	const found = useMemo(() => linesNamed(text), [text]);
@@ -103,6 +105,11 @@ export function IconPicker({ row, current, suggest, onClose }: IconPickerProps) 
 							{t("removeIcon")}
 						</Button>
 					) : null}
+					{fromName !== undefined && current?.kind === "none" ? (
+						<Button className={styles.remove} hierarchy="tertiary" onClick={() => void pick({ kind: "own" })}>
+							{t("useSuggested")}
+						</Button>
+					) : null}
 				</fieldset>
 				<ErrorLine text={error} />
 				<div className={styles.grid} style={{ color: COLOR_CSS[color] }}>
@@ -118,7 +125,8 @@ export function IconPicker({ row, current, suggest, onClose }: IconPickerProps) 
 							type="button"
 						>
 							<svg aria-hidden="true" fill="currentColor" viewBox="0 -960 960 960">
-								<path d={path} />
+								{/* The space keeps it apart from Pi Roam's own icons, which another set of icons redraws by their start. */}
+								<path d={` ${path}`} />
 							</svg>
 						</button>
 					))}
@@ -174,7 +182,7 @@ type Drawn = { readonly title: string; readonly url: string };
 /** The picked file icon set's icons: those a search finds, or all once they are asked for. */
 function SetIcons({ text, empty, onPick }: SetIconsProps) {
 	const { t } = useMessages(messages);
-	const { sets, picked } = useIconSets();
+	const { sets, picked } = useIconSets("file");
 	const set = sets.find((each) => each.set === picked);
 	const [open, setOpen] = useState(false);
 	if (set === undefined) return empty ? <Text>{t("iconNone")}</Text> : null;

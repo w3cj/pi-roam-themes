@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FoundTheme } from "../install/install.ts";
 import type { Found, Installer } from "../install/use-install.ts";
 import { messages } from "../messages.ts";
-import { IconOffers } from "../settings/file-icons.tsx";
+import { IconOffers } from "../settings/icon-sets.tsx";
 import type { SiteTheme } from "./contract.ts";
 import { ListSheet } from "./list-sheet.tsx";
 import { matchVariants, themeNamed } from "./match.ts";
@@ -42,7 +42,7 @@ export function FoundSheet({ found, named, installer, onClose }: FoundSheetProps
 			onClose={onClose}
 			title={
 				themes.length === 0
-					? t("fileIcons")
+					? t(found.icons.every(({ kind }) => kind === "interface") ? "interfaceIcons" : "fileIcons")
 					: themes.length === 1
 						? t("preview")
 						: t("themesIn", about?.name ?? themes[0]?.from ?? "")

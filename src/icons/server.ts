@@ -5,6 +5,7 @@ import { PersonsRemoved } from "@earendil-works/pi-roam/v1/server";
 import { keptAnswers } from "../browse/kept.ts";
 import type { Fetch } from "../install/download.ts";
 import { ProblemError } from "../install/problem.ts";
+import type { InterfacePack } from "../interface-icons/pack.ts";
 import { themesPlugin } from "../plugin.ts";
 import { type Found, IconSets, MOST_LISTED, MOST_SETS, type Popular, type SentIcon } from "./contract.ts";
 import { iconsNamed } from "./listing.ts";
@@ -23,6 +24,9 @@ const MOST_OPEN = 4;
 /** The most of icons in one answer, in characters. */
 const MOST_ANSWER = 1_500_000;
 
+const NO_SIDE = { fileNames: [], fileExtensions: [], languageIds: [], folderNames: [], folderNamesExpanded: [] };
+const NO_PACK: Pack = { icons: [], fonts: [], dark: NO_SIDE, light: NO_SIDE };
+
 const NOT_PERSON = deny("themes: only a person has file icons");
 
 type Open = { readonly pack: Pack; readonly dark: Lookup; readonly light: Lookup };
@@ -30,7 +34,7 @@ type Open = { readonly pack: Pack; readonly dark: Lookup; readonly light: Lookup
 export function serveIcons(host: FacetHost<PiRoamPrincipal>): void {
 	serveIconStore(host);
 	const open = keptAnswers<Open>(MOST_OPEN, HOUR);
-	const popular = keptAnswers<Popular[]>(1, 24 * HOUR);
+	const popular = keptAnswers<Popular[]>(2, 24 * HOUR);
 	const ask: Fetch = (url, init) => fetch(url, init);
 	host.serve(
 		IconSets,
@@ -41,7 +45,9 @@ export function serveIcons(host: FacetHost<PiRoamPrincipal>): void {
 				const data = await store.pack({ rev }, ctx);
 				if (data === null) return undefined;
 				return open(rev, async () => {
-					const pack = JSON.parse(await unpacked(data)) as Pack;
+					const found = JSON.parse(await unpacked(data)) as Pack | InterfacePack;
+					// One for the interface has no icons for files.
+					const pack = "icons" in found ? found : NO_PACK;
 					return { pack, dark: lookupIn(pack, false), light: lookupIn(pack, true) };
 				});
 			};
@@ -49,11 +55,11 @@ export function serveIcons(host: FacetHost<PiRoamPrincipal>): void {
 				sets: self.derive([self.liveQuery(store.sets.ofPerson, { person }, { first: MOST_SETS })], ([{ rows }]) => [
 					...rows,
 				]),
-				add: async ({ extension, theme }, ctx) => {
+				add: async ({ kind, extension, theme }, ctx) => {
 					const ends = AbortSignal.timeout(INSTALL_MS);
 					const signal = ctx.abortSignal === undefined ? ends : AbortSignal.any([ends, ctx.abortSignal]);
 					try {
-						const sets = await iconSetsFrom(ask, extension, theme, signal);
+						const sets = await iconSetsFrom(ask, kind, extension, theme, signal);
 						for (const { data, ...set } of sets)
 							if (!(await store.put({ person, set, data }, ctx))) return { kind: "tooMany" };
 						return { kind: "added", sets: sets.map(({ set }) => set) };
@@ -63,10 +69,10 @@ export function serveIcons(host: FacetHost<PiRoamPrincipal>): void {
 					}
 				},
 				remove: ({ set }, ctx) => store.remove({ person, set }, ctx),
-				popular: async () => {
+				popular: async ({ kind }) => {
 					try {
 						// Shared by everyone here, so one person leaving doesn't end it; its own time does.
-						return { sets: await popular("", () => popularSets(ask, new AbortController().signal)) };
+						return { sets: await popular(kind, () => popularSets(ask, kind, new AbortController().signal)) };
 					} catch (error) {
 						if (error instanceof ProblemError) return { sets: [] };
 						throw error;
@@ -83,6 +89,13 @@ export function serveIcons(host: FacetHost<PiRoamPrincipal>): void {
 						.slice(from, from + MOST_LISTED)
 						.map(({ id, title }) => ({ title, icon: sentIcon(id, set!.pack.icons[id]!) }));
 					return { icons, more: named.length > from + MOST_LISTED };
+				},
+				drawings: async ({ rev }, ctx) => {
+					const data = await store.pack({ rev }, ctx);
+					if (data === null) return null;
+					const found = JSON.parse(await unpacked(data)) as Pack | InterfacePack;
+					if (!("drawings" in found)) return null;
+					return Object.entries(found.drawings).map(([name, drawing]) => ({ name, drawing }));
 				},
 				font: async ({ rev, font }, ctx) => (await openPack(rev, ctx))?.pack.fonts[font] ?? null,
 			};

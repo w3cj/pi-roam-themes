@@ -7,7 +7,7 @@ Themes settings, browse or add something.
 | ------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------- |
 | vscodethemes.com    | Searches, an extension's list of themes, screenshots                                      | You browse, or preview a link       |
 | VS Code Marketplace | Where an extension's GitHub repo is; the published extension if the repo lacks its themes | You install or preview an extension |
-| VS Code Marketplace | The list of popular file icon sets                                                        | You open the Themes settings        |
+| VS Code Marketplace | The list of popular icon sets                                                             | You open the Themes settings        |
 | GitHub              | Theme files                                                                               | You install or preview a theme      |
 
 - Nothing in an extension is ever run. Icons are only drawn as pictures.

@@ -103,7 +103,6 @@ it("draws a set's icons beside files, and Pi Roam's own without one", async () =
 		});
 		await pressText("Preview");
 		await press('button[aria-label="Install: Shapes"]');
-		await press('button[aria-label="Use now: Shapes"]');
 		await browser.wait(`document.querySelector('button[aria-label="In use: Shapes"]') !== null`);
 
 		await page.open(`/at/w/${session}?app=pi.coding.app`);
@@ -131,8 +130,10 @@ it("draws a set's icons beside files, and Pi Roam's own without one", async () =
 		);
 
 		await page.open("/?modal=pi.chrome.me/themes");
-		await press('[data-file-icons] button[aria-label="Remove Shapes"]');
-		await browser.wait(`document.querySelector('[data-file-icons] button[aria-label="Remove Shapes"]') === null`);
+		await press('[data-icons-part="file"] button[aria-label="Remove Shapes"]');
+		await browser.wait(
+			`document.querySelector('[data-icons-part="file"] button[aria-label="Remove Shapes"]') === null`,
+		);
 		await page.open(`/at/w/${session}?app=pi.coding.app`);
 		await browser.wait(`document.querySelector('${tab}') !== null`);
 		await browser.wait(`getComputedStyle(document.querySelector('${tab}')).backgroundImage === "none"`);

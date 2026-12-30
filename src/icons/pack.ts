@@ -192,7 +192,7 @@ function typeIn<T>(types: Readonly<Record<string, T>>, path: string): T | undefi
 }
 
 /** `\E001`, as in CSS, or the character itself. */
-function characterOf(value: unknown): string | undefined {
+export function characterOf(value: unknown): string | undefined {
 	if (typeof value !== "string") return undefined;
 	const code = /^\\([0-9a-f]{1,6})$/i.exec(value)?.[1];
 	if (code === undefined) return value !== "" && value.length <= 8 && !value.startsWith("\\") ? value : undefined;

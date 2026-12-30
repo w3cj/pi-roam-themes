@@ -5,7 +5,8 @@ import { ErrorLine, RowHeading, useMessages, useSheet } from "@earendil-works/pi
 import { type ChangeEvent, useRef, useState } from "react";
 import { FoundSheet } from "../browse/found-sheet.tsx";
 import { nameFromFile, readTheme } from "../convert/vscode-theme.ts";
-import { setOf, useIconSets } from "../icons/use-icon-sets.ts";
+import { setOf } from "../icons/contract.ts";
+import { useIconSets } from "../icons/use-icon-sets.ts";
 import { parseLink } from "../install/link.ts";
 import type { Found, Installer } from "../install/use-install.ts";
 import { sameTheme } from "../library/library.ts";
@@ -17,7 +18,8 @@ const SHEET = "found";
 export function AddTheme({ installer }: { readonly installer: Installer }) {
 	const { t } = useMessages(messages);
 	const { library, reading, busy, read } = installer;
-	const { sets } = useIconSets();
+	const { sets } = useIconSets("file");
+	const { sets: forInterface } = useIconSets("interface");
 	const sheet = useSheet();
 	const file = useRef<HTMLInputElement>(null);
 	const [pasted, setPasted] = useState("");
@@ -63,7 +65,9 @@ export function AddTheme({ installer }: { readonly installer: Installer }) {
 		// Something of it was added: the box is done with.
 		if (
 			shown?.found.themes.some((theme) => library.some((entry) => sameTheme(entry, theme))) ||
-			shown?.found.icons.some((offer) => sets.some(({ set }) => set === setOf(offer)))
+			shown?.found.icons.some((offer) =>
+				[...sets, ...forInterface].some(({ set }) => set === setOf(offer.kind, offer.extension, offer.theme)),
+			)
 		)
 			setPasted("");
 	};

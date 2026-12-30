@@ -401,7 +401,9 @@ describe("file icons", () => {
 		{ id: "../up", path: "./icons.json" },
 		{ id: "out", path: "../../icons.json" },
 	];
-	const offer = { extension: "A.Sea", theme: "waves", name: "Waves" };
+	const productIconThemes = [{ id: "lines", label: "Lines", path: "./lines.json" }];
+	const offer = { kind: "file", extension: "A.Sea", theme: "waves", name: "Waves" };
+	const lines = { kind: "interface", extension: "A.Sea", theme: "lines", name: "Lines" };
 
 	it("are named beside an extension's themes", async () => {
 		const { answer } = await read(
@@ -410,7 +412,7 @@ describe("file icons", () => {
 			repo("a/sea", {
 				"package.json": {
 					...manifest(),
-					contributes: { themes: [{ label: "Sea", path: "sea.json" }], iconThemes },
+					contributes: { themes: [{ label: "Sea", path: "sea.json" }], iconThemes, productIconThemes },
 				},
 				"package.nls.json": { waves: "Waves" },
 				"sea.json": theme("#102030"),
@@ -418,7 +420,7 @@ describe("file icons", () => {
 		);
 		assert.ok(answer.kind === "themes");
 		assert.equal(answer.themes.length, 1);
-		assert.deepEqual(answer.icons, [offer]);
+		assert.deepEqual(answer.icons, [offer, lines]);
 	});
 
 	it("are enough on their own, from a repo too", async () => {

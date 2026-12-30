@@ -20,7 +20,7 @@ import { messages } from "../messages.ts";
 import type { ThemeEntry } from "../palette.ts";
 import { AddTheme } from "./add-theme.tsx";
 import { ColorOverrides } from "./color-overrides.tsx";
-import { FileIcons } from "./file-icons.tsx";
+import { IconsPart } from "./icon-sets.tsx";
 import { SessionIcons } from "./session-icons.tsx";
 import { DarkThemePicker, LightThemePicker } from "./theme-pickers.tsx";
 import styles from "./themes-section.module.css";
@@ -114,7 +114,8 @@ function Start({ onBrowse }: { readonly onBrowse: () => void }) {
 					</RowList>
 				)}
 			</section>
-			<FileIcons />
+			<IconsPart kind="file" />
+			<IconsPart kind="interface" />
 			<SessionIcons />
 			<ColorOverrides />
 		</div>

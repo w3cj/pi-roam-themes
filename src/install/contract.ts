@@ -20,8 +20,9 @@ import { PROBLEMS } from "./problem.ts";
 
 export const LONGEST_LINK = 2000;
 
-/** A file icon set an extension has, still to be added (`src/icons/`). */
+/** An icon set an extension has, still to be added (`src/icons/`). */
 export const IconOfferSchema = obj({
+	kind: oneOf("file", "interface"),
 	/** The extension's full name. */
 	extension: str(),
 	/** The set's own id there. */

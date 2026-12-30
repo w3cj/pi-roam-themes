@@ -27,8 +27,13 @@ Press **Add**, then **Use now**. You can have one theme for dark mode and anothe
 
 ### File icons
 
-In **File icons**, further down, press **Install** beside a set such as vscode-icons, then **Use now**. For any other
-set, paste its VS Code Marketplace link in the box above.
+In **File icons**, further down, press **Install** beside a set such as vscode-icons. For any other set, paste its
+VS Code Marketplace link in the box above.
+
+### Interface icons
+
+Under **Interface icons**, pick **Codicons** to see VS Code's own icons in Pi Roam's sidebar, tabs, menus and buttons, or
+install a set such as Fluent Icons. **Default** brings Pi Roam's back.
 
 ### Session and project icons
 
@@ -42,4 +47,5 @@ one from their name: "Fix the login bug" gets a bug. You can turn that off under
 - [Privacy](docs/privacy.md): which sites it asks, and when
 - [Development](docs/development.md): how it works, and how to run the tests
 
-[MIT](LICENSE)
+[MIT](LICENSE). Codicons are by Microsoft, under [CC BY 4.0](licenses/codicons.txt), and the built-in session icons by
+Google, under [Apache 2.0](licenses/material-symbols.txt).

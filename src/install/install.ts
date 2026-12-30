@@ -1,6 +1,6 @@
 // From a link to the themes behind it: a Marketplace link to its GitHub repo, the repo to the extension's
 // `package.json`, and that to its theme files. Where the repo lacks some (built only when published), the extension's
-// published package is read instead, the same way. An extension's file icon sets are only named here:
+// published package is read instead, the same way. An extension's icon sets are only named here:
 // `src/icons/package.ts` reads them.
 
 import { isRecord, nameFromFile, parseJson } from "../convert/vscode-theme.ts";
@@ -145,28 +145,33 @@ async function listedIn(files: Files, packages: readonly Package[]): Promise<rea
 	return (await Promise.all(packages.map((found) => themesOf(files, found)))).flat();
 }
 
-/** The file icon sets of the packages: installed from the Marketplace, so only of those that say their name there. */
+/** The icon sets of the packages: installed from the Marketplace, so only of those that say their name there. */
 async function offersIn(files: Files, packages: readonly Package[]): Promise<IconOffer[]> {
 	const offers = await Promise.all(
 		packages.map(async (found) => {
 			const extension = aboutOf(found.json)?.id;
-			return extension === undefined
-				? []
-				: (await iconSetsOf(files, found)).map(({ theme, name }) => ({ extension, theme, name }));
+			if (extension === undefined) return [];
+			const named = async (kind: IconOffer["kind"]) =>
+				(await iconSetsOf(files, found, kind)).map(({ theme, name }) => ({ kind, extension, theme, name }));
+			return [...(await named("file")), ...(await named("interface"))];
 		}),
 	);
 	return offers.flat().slice(0, MOST_ICON_SETS);
 }
 
-/** The most file icon sets one extension gives. */
+/** The most icon sets of a kind one extension gives. */
 export const MOST_ICON_SETS = 10;
 
-/** The file icon sets a `package.json` lists. */
+/** What a `package.json` calls its icon sets of each kind. */
+const ICONS = { file: "iconThemes", interface: "productIconThemes" } as const;
+
+/** The icon sets a `package.json` lists. */
 export async function iconSetsOf(
 	files: Files,
 	found: Package,
+	kind: IconOffer["kind"],
 ): Promise<readonly { readonly theme: string; readonly name: string; readonly path: string }[]> {
-	const sets = contributed(found.json, "iconThemes");
+	const sets = contributed(found.json, ICONS[kind]);
 	const nameOf = await namesIn(files, found, sets);
 	return sets.slice(0, MOST_ICON_SETS).flatMap(({ id, label, path }) => {
 		const file = typeof path === "string" ? pathIn(found.folder, path) : undefined;
@@ -191,7 +196,7 @@ export function aboutOf({ publisher, name, displayName }: Package["json"]): Abou
 async function packagesIn(files: Files, folder: string, id?: string): Promise<readonly Package[]> {
 	const wanted = ({ json }: Package) =>
 		id === undefined
-			? contributed(json, "themes").length + contributed(json, "iconThemes").length > 0
+			? ["themes", "iconThemes", "productIconThemes"].some((what) => contributed(json, what).length > 0)
 			: `${String(json.publisher)}.${String(json.name)}`.toLowerCase() === id.toLowerCase();
 	const read = async (path: string) => {
 		const json = parseJson((await files.file(path)) ?? "");
@@ -211,8 +216,8 @@ async function packagesIn(files: Files, folder: string, id?: string): Promise<re
 	return (await Promise.all(paths.map(read))).flat().filter(wanted);
 }
 
-/** The themes, or the file icon sets, a `package.json` lists. */
-function contributed(json: Package["json"], what: "themes" | "iconThemes"): readonly Listing[] {
+/** The themes, or the icon sets of a kind, a `package.json` lists. */
+function contributed(json: Package["json"], what: string): readonly Listing[] {
 	const themes = isRecord(json.contributes) ? json.contributes[what] : undefined;
 	return Array.isArray(themes) ? themes.filter(isRecord) : [];
 }

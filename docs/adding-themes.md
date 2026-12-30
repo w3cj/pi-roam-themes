@@ -32,7 +32,8 @@ have color themes and file icons: you can add either.
 
 - Files and folders without an icon in the set keep Pi Roam's. So do links to other files.
 - A set doesn't update by itself. Install it again from its link to get its newest icons.
-- You can keep 20 sets.
+- Interface icons ("product icon themes") work the same way. Icons a set lacks are VS Code's own.
+- You can keep 40 sets, of both kinds.
 
 ## What carries over
 

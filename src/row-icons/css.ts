@@ -7,6 +7,7 @@
 // icons.
 
 import { quoted } from "../icons/css.ts";
+import { MASKED } from "../interface-icons/css.ts";
 import type { IconColor } from "./contract.ts";
 import { LINE_ICONS } from "./line-icons.ts";
 
@@ -39,7 +40,8 @@ const SIZE = "var(--semantic-dimension-size-icon)";
 const START = "var(--rail-row-start, 0px)";
 const STEP = "var(--rail-step, 0px)";
 const DEPTH = "var(--rail-depth, 0)";
-const DRAWN = `background:var(${OWN}-background,none);mask:var(${OWN}-mask,none)`;
+// Forced colors would take the color of a mask, and leave nothing.
+const DRAWN = `background:var(${OWN}-background,none);mask:var(${OWN}-mask,none);forced-color-adjust:none`;
 
 const ROW = "[data-coding-row][data-coding-row]";
 const FOLD = "[data-coding-fold]";
@@ -54,7 +56,8 @@ export const ROW_DRAWING: readonly string[] = [
 	`${FOLD}~${ROW}${ROW}{padding-inline-start:0}`,
 	`${FOLD}:is([aria-expanded="true"],:focus-visible)~${ROW}::before{opacity:0}`,
 	`@media (hover:hover){:hover>${FOLD}~${ROW}::before{opacity:0}}`,
-	`${FOLD}>:first-child:not(:only-child)>svg{${DRAWN};fill:var(${OWN}-fill,currentColor)}`,
+	// Without an icon of its own, what the interface's icons drew there stays (`src/interface-icons/css.ts`).
+	`${FOLD}>:first-child:not(:only-child)>svg{background:var(${OWN}-background,var(${MASKED.background},none));mask:var(${OWN}-mask,var(${MASKED.mask},none));fill:var(${OWN}-fill,var(${MASKED.fill},currentColor));forced-color-adjust:none}`,
 	// Without a pointer the arrows always show: a folding session's icon stands one column left, at the top nowhere, and
 	// a project's before its name.
 	`@media (hover:none){${FOLD}~${ROW}${ROW}::before{content:var(${OWN}-session,var(${OWN}-project,none));inset-inline-start:calc(${START} + var(${OWN}-column,max(${DEPTH} - 1, 0))*${STEP});opacity:var(${OWN}-shown,min(${DEPTH}, 1))}${FOLD}~${ROW}${ROW}{padding-inline-start:calc(var(${OWN}-shown,0)*${STEP})}}`,
@@ -67,7 +70,7 @@ export function rowRule({ workspace, session }: Row, look: Look): string | undef
 	const drawn =
 		look.kind === "line"
 			? `${OWN}-background:${COLOR_CSS[look.color]};${OWN}-mask:url("${lineUrl(path!)}") center/contain no-repeat`
-			: `${OWN}-background:url("${look.url}") center/contain no-repeat`;
+			: `${OWN}-background:url("${look.url}") center/contain no-repeat;${OWN}-mask:none`;
 	const link = `[data-coding-row=${quoted(workspace)}]`;
 	if (session) return `${link}{${drawn};${OWN}-session:"";${OWN}-indent:1}`;
 	return `${link},[data-coding-fold=${quoted(workspace)}]{${drawn};${OWN}-project:"";${OWN}-column:calc(${DEPTH} + 1);${OWN}-shown:1;${OWN}-fill:#0000}`;

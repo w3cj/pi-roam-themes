@@ -12,6 +12,7 @@ import { IconSets } from "../../src/icons/contract.ts";
 import { RowIcons } from "../../src/row-icons/contract.ts";
 import { fakeFetch, MARKETPLACE, packageOf } from "../install/fake-fetch.ts";
 import { fakeZip } from "../install/fake-zip.ts";
+import { fakeFont, square } from "../interface-icons/fake-font.ts";
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg"/>`;
 
@@ -88,7 +89,10 @@ const NAMES = [
 it("installs a set, answers with its icons, and drops its files with the last who has it", async () => {
 	const one = await held(await owner(server, context));
 	const two = await held(await person(server, { name: "Bo" }, context));
-	assert.deepEqual(await one.add({ extension: "a.shapes" }, context), { kind: "added", sets: ["a.shapes/shapes"] });
+	assert.deepEqual(await one.add({ kind: "file", extension: "a.shapes" }, context), {
+		kind: "added",
+		sets: ["a.shapes/shapes"],
+	});
 	await until(one.sets, (sets) => sets.length === 1, context);
 	const [set] = one.sets.value;
 	assert.deepEqual({ ...set, rev: "" }, { set: "a.shapes/shapes", name: "Round Shapes", from: "A.Shapes", rev: "" });
@@ -111,10 +115,10 @@ it("installs a set, answers with its icons, and drops its files with the last wh
 	assert.equal(await one.font({ rev, font: 0 }, context), null);
 
 	// Installed again with another icon, by one of the two who have it.
-	const again = await two.add({ extension: "a.shapes", theme: "shapes" }, context);
+	const again = await two.add({ kind: "file", extension: "a.shapes", theme: "shapes" }, context);
 	assert.deepEqual(again, { kind: "added", sets: ["a.shapes/shapes"] });
 	pages[packageOf("a", "shapes")] = published(`${SVG}<!---->`);
-	await one.add({ extension: "a.shapes" }, context);
+	await one.add({ kind: "file", extension: "a.shapes" }, context);
 	await until(one.sets, (sets) => sets.length === 1 && sets[0]?.rev !== rev, context);
 	assert.equal((await two.look({ rev, light: false, names: NAMES, have: [] }, context)).found.length, 3);
 	await two.remove({ set: "a.shapes/shapes" }, context);
@@ -126,7 +130,7 @@ it("installs a set, answers with its icons, and drops its files with the last wh
 it("says why an extension gives none", async () => {
 	const sets = await held(await owner(server, context));
 	const problem = async (extension: string, theme?: string) => {
-		const answer = await sets.add({ extension, ...(theme === undefined ? {} : { theme }) }, context);
+		const answer = await sets.add({ kind: "file", extension, ...(theme === undefined ? {} : { theme }) }, context);
 		return answer.kind === "problem" ? answer.problem : answer.kind;
 	};
 	assert.equal(await problem("a.colors"), "noIcons");
@@ -138,8 +142,8 @@ it("says why an extension gives none", async () => {
 it("lists what people install most, asked for once", async () => {
 	const sets = await held(await owner(server, context));
 	const expected = { sets: [{ id: "a.shapes", name: "Shapes", publisher: "a", installs: 1200 }] };
-	assert.deepEqual(await sets.popular({}, context), expected);
-	assert.deepEqual(await sets.popular({}, context), expected);
+	assert.deepEqual(await sets.popular({ kind: "file" }, context), expected);
+	assert.deepEqual(await sets.popular({ kind: "file" }, context), expected);
 	assert.equal(SITES.asked.filter((url) => url === MARKETPLACE).length, 1);
 	assert.deepEqual(server.errors, []);
 });
@@ -174,9 +178,41 @@ it("keeps a person's own icons of rows, each picture once, and drops it with the
 	await assert.rejects(one.set({ workspace: "b", icon: { ...image, data: `");}` } }, context));
 });
 
+it("installs a set for the interface as drawings, apart from the extension's file icons", async () => {
+	const sets = await held(await person(server, { name: "Eve" }, context));
+	const font = fakeFont({ a: [square(0, 0, 100)] });
+	pages[packageOf("a", "lines")] = fakeZip({
+		"extension/package.json": {
+			publisher: "a",
+			name: "lines",
+			contributes: { productIconThemes: [{ id: "lines", label: "Lines", path: "lines.json" }] },
+		},
+		"extension/lines.json": {
+			fonts: [{ id: "f", src: [{ path: "gone.woff2" }, { path: "f.ttf" }] }],
+			iconDefinitions: {
+				close: { fontCharacter: "a" },
+				nothing: { fontCharacter: "a" },
+				add: { fontCharacter: "b" },
+			},
+		},
+		"extension/f.ttf": font,
+	});
+	const problem = await sets.add({ kind: "file", extension: "a.lines" }, context);
+	assert.deepEqual(problem, { kind: "problem", problem: "noIcons" });
+	const added = await sets.add({ kind: "interface", extension: "a.lines" }, context);
+	assert.deepEqual(added, { kind: "added", sets: ["interface:a.lines/lines"] });
+	await until(sets.sets, (all) => all.length === 1, context);
+	const { rev } = sets.sets.value[0]!;
+	assert.deepEqual(await sets.drawings({ rev }, context), [
+		{ name: "close", drawing: "M0 0l0-960l960 0l0 960l-960 0Z" },
+	]);
+	assert.deepEqual((await sets.search({ rev, text: "", from: 0 }, context)).icons, []);
+	assert.equal(await sets.drawings({ rev: "gone" }, context), null);
+});
+
 it("searches a set's icons by name", async () => {
 	const sets = await held(await owner(server, context));
-	await sets.add({ extension: "a.shapes" }, context);
+	await sets.add({ kind: "file", extension: "a.shapes" }, context);
 	await until(sets.sets, (all) => all.length === 1, context);
 	const { rev } = sets.sets.value[0]!;
 	const { icons, more } = await sets.search({ rev, text: "ts", from: 0 }, context);

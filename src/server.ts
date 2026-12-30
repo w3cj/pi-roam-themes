@@ -9,13 +9,22 @@ import { serveSite } from "./browse/server.ts";
 import { PickedIcons } from "./icons/contract.ts";
 import { serveIcons } from "./icons/server.ts";
 import { serveInstall } from "./install/server.ts";
+import { PickedInterface } from "./interface-icons/contract.ts";
 import { Library, Picked } from "./library/library.ts";
 import { Overrides } from "./overrides/contract.ts";
 import { SuggestIcons } from "./row-icons/contract.ts";
 import { serveRowIcons } from "./row-icons/server.ts";
 
 export default defineFacet((host, self) => {
-	self.contribute(Preferences, [Library, Picked.dark, Picked.light, Overrides, PickedIcons, SuggestIcons]);
+	self.contribute(Preferences, [
+		Library,
+		Picked.dark,
+		Picked.light,
+		Overrides,
+		PickedIcons,
+		PickedInterface,
+		SuggestIcons,
+	]);
 	self.contribute(PageHeadScripts, { source: HEAD_SCRIPT, when: "always" });
 	serveInstall(host);
 	serveSite(host);

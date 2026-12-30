@@ -6,6 +6,7 @@ import { CodingRailActions } from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceSection, preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { ThemeHold } from "./apply/theme-hold.tsx";
 import { IconHold } from "./icons/icon-hold.tsx";
+import { InterfaceHold } from "./interface-icons/interface-hold.tsx";
 import { Picked } from "./library/library.ts";
 import { messages } from "./messages.ts";
 import { OverrideChecker } from "./overrides/contract.ts";
@@ -17,6 +18,7 @@ import { ThemesSection } from "./settings/themes-section.tsx";
 
 export default defineFacet((host, self) => {
 	pageHold(self, ThemeHold);
+	pageHold(self, InterfaceHold);
 	pageHold(self, IconHold);
 	pageHold(self, RowIconHold);
 	self.contribute(CodingRailActions, [changeIcon]);

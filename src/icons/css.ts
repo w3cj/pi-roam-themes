@@ -4,6 +4,7 @@
 //
 // The selectors are of Pi Roam's own markup, not a promised API. Where one no longer matches, its icons are Pi Roam's.
 
+import { MASKED } from "../interface-icons/css.ts";
 import type { Found } from "./contract.ts";
 import { NO_ICON } from "./lookup.ts";
 
@@ -21,8 +22,9 @@ export const CHIP = "data-cj-themes-file";
 
 const TREE_ICON = `svg[class*="file-tree-module_icon__"]`;
 
+/** Where a row has no icon of the set, what the interface's icons drew there stays (`src/interface-icons/css.ts`). */
 const drawnOn = (selectors: readonly string[], slot: Slot) =>
-	`${selectors.join(",")}{background:var(${PROPERTY[slot]},none) center/contain no-repeat;fill:var(${PROPERTY[slot]}-own,currentColor)}`;
+	`${selectors.join(",")}{background:var(${PROPERTY[slot]},var(${MASKED.background},none)) center/contain no-repeat;mask:var(${PROPERTY[slot]}-mask,var(${MASKED.mask},none));fill:var(${PROPERTY[slot]}-own,var(${MASKED.fill},currentColor))}`;
 
 /** The rules that don't depend on the set. */
 export const DRAWING: readonly string[] = [
@@ -49,7 +51,8 @@ export const DRAWING: readonly string[] = [
 ];
 
 /** What a rule for `slot` sets, for the icon at `url`: a `data:` URL made by the plugin, in base64. */
-export const iconRule = (slot: Slot, url: string) => `{${PROPERTY[slot]}:url("${url}");${PROPERTY[slot]}-own:#0000}`;
+export const iconRule = (slot: Slot, url: string) =>
+	`{${PROPERTY[slot]}:url("${url}");${PROPERTY[slot]}-mask:none;${PROPERTY[slot]}-own:#0000}`;
 
 /** `text` in quotes for CSS, whatever is in it: file names are not the page's own words. */
 export function quoted(text: string): string {

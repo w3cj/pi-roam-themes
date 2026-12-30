@@ -27,9 +27,10 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | `src/terminal/`                                                     | Puts the theme's terminal colors in Pi Roam's terminals (below).                                                                                                                                                                           |
 | `src/overrides/`                                                    | The person's own colors over a theme's ([Your own colors](overrides.md)), laid over it each time the page's colors are made.                                                                                                               |
 | `src/icons/`                                                        | File icons: reads and stores sets on the server, and draws them on the page (below).                                                                                                                                                       |
+| `src/interface-icons/`                                              | Interface icons: another drawing for Pi Roam's own icons (below).                                                                                                                                                                          |
 | `src/row-icons/`                                                    | Icons of sessions and projects in the coding app's sidebar: the picker, the suggestions, and the drawing (below).                                                                                                                          |
 | `src/json/`                                                         | Reads JSON with comments, keeping where each value is.                                                                                                                                                                                     |
-| `src/settings/`                                                     | The Themes section, with its File icons, and the two pickers in Your settings.                                                                                                                                                             |
+| `src/settings/`                                                     | The Themes section, with its icons, and the two pickers in Your settings.                                                                                                                                                                  |
 | `src/palette.ts`, `src/color.ts`, `src/names.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                                                                   |
 | `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                                                                     |
 
@@ -111,6 +112,24 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 The selectors are of Pi Roam's markup, which isn't a promised API. If it changes, files have Pi Roam's icons again.
 With 2,000 different names on the screen, far more than usual, styling them all took about 100 ms instead of 35 ms in
 Chrome.
+
+## Interface icons
+
+Pi Roam's icons are Material Symbols without a name on the page: each is known by how its path begins.
+
+- **The table** (`matches.ts`) says which of VS Code's icons stands for each. `drawings.ts` has the starts and VS Code's
+  drawings, written by `scripts/make-codicons.ts`: its head says how to run it. The unit test compares both with the
+  installed Pi Roam. When it redraws an icon or uses a new one, the test fails and names it.
+- **Drawing** (`css.ts`): one rule for each icon gives the same path another drawing, with CSS's `d`. Size, color, turning
+  and fading stay Pi Roam's. File icons and session icons lie over it. Safari takes `d` but draws nothing with it: there
+  the rules find the `svg` with `:has()` and make it a mask.
+- **Sets** are installed and stored as file icon sets are (`src/icons/`), with `interface:` before their name. Their fonts
+  are read on the server (`font-outlines.ts`: TrueType, plain, as WOFF or as WOFF2) and kept as paths, only for the names in the
+  table. Fonts of other kinds can't be read: their icons are VS Code's.
+- With forced colors the page keeps Pi Roam's icons.
+
+With 4,000 icons on the page, styling them all took about 85 ms instead of 75 ms in Chrome, and 150 ms the way for
+Safari. A message being written costs no more than before.
 
 ## Session and project icons
 
