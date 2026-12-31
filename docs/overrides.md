@@ -19,7 +19,7 @@ color changes**, write for example:
 }
 ```
 
-**Fill in colors from …** writes all the colors of the theme in use, for that theme alone, to change from there. What you
+**Load Current Theme JSON** writes all the colors of the theme in use, for that theme alone, to change from there. What you
 wrote stays. Nothing looks different until you change one and press **Save**. A color that would change something just by
 being written is a comment: remove its slashes to use it.
 

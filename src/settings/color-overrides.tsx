@@ -114,7 +114,7 @@ export function ColorOverrides() {
 							if (next !== undefined) type(next);
 						}}
 					>
-						{t("fill", theme.name)}
+						{t("fill")}
 					</Button>
 				)}
 				{text.trim() === "" ? (
