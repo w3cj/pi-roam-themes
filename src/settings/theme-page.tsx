@@ -1,5 +1,6 @@
 // The page of a mode's theme: the person's themes of that mode, one in use, and vscodethemes.com's to find more.
 
+import { Button } from "@earendil-works/elanor-react";
 import {
 	DeleteIcon,
 	ErrorLine,
@@ -14,13 +15,14 @@ import { useState } from "react";
 import { useMode } from "../apply/use-mode.ts";
 import { ThemeBrowser } from "../browse/browser.tsx";
 import { useInstall } from "../install/use-install.ts";
-import { labelOf, NO_THEME, offered, Picked } from "../library/library.ts";
+import { isOwn, labelOf, NO_THEME, offered, Picked } from "../library/library.ts";
 import { messages } from "../messages.ts";
 import type { Mode } from "../palette.ts";
 import { ChoiceList } from "./choice-list.tsx";
 import { PageFrame } from "./page-frame.tsx";
 import { Swatch } from "./previews.tsx";
 import type { Go } from "./themes-section.tsx";
+import styles from "./themes-section.module.css";
 
 export function ThemePage({ mode, go }: { readonly mode: Mode; readonly go: Go }) {
 	const { t } = useMessages(messages);
@@ -52,7 +54,15 @@ export function ThemePage({ mode, go }: { readonly mode: Mode; readonly go: Go }
 									icon: <MoveUpIcon />,
 									onChoose: () => act(move(theme)),
 								},
-								{ label: t("remove"), icon: <DeleteIcon />, onChoose: () => act(remove(theme)) },
+								{
+									label: t("remove"),
+									icon: <DeleteIcon />,
+									onChoose: () => act(remove(theme)),
+									// One of theirs can't be installed again.
+									...(isOwn(theme)
+										? { ask: { title: t("removeTitle", labelOf(library, theme)), text: t("removeText") } }
+										: {}),
+								},
 							],
 						})),
 					]}
@@ -61,6 +71,14 @@ export function ThemePage({ mode, go }: { readonly mode: Mode; readonly go: Go }
 					value={themes.some(({ id }) => id === picked) ? picked : NO_THEME}
 				/>
 				<ErrorLine text={problem ?? picking.error} />
+				<Button
+					className={styles.more}
+					data-themes-create-item=""
+					hierarchy="tertiary"
+					onClick={() => go("create")}
+				>
+					{t("createThemeMore")}
+				</Button>
 				{now === mode ? null : <RowNote>{t(mode === "dark" ? "showsInDark" : "showsInLight")}</RowNote>}
 			</section>
 			<ThemeBrowser installer={installer} mode={mode} />

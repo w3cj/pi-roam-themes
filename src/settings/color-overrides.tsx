@@ -5,6 +5,7 @@ import { Button, Text } from "@earendil-works/elanor-react";
 import { ConfirmPopover, ErrorLine, useAction, useMessages, useMessageText } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { useMemo, useRef, useState } from "react";
+import { useInstall } from "../install/use-install.ts";
 import { JsonEditor, type JsonEditorHandle } from "../json-editor/json-editor.tsx";
 import { rangeAt } from "../json-editor/marks.ts";
 import { leftText, useFilled } from "../json-editor/use-filled.ts";
@@ -13,32 +14,18 @@ import { useSaved } from "../library/use-saved.ts";
 import { messages } from "../messages.ts";
 import { Overrides } from "../overrides/contract.ts";
 import { filledIn } from "../overrides/fill.ts";
+import { savedInto } from "../overrides/own-theme.ts";
 import { readOverrides } from "../overrides/read.ts";
 import { BROKEN, remarksOn } from "../overrides/remarks.ts";
-import { useNamedTheme } from "../overrides/theme-in-use.ts";
+import { useNamedTheme, useThemeInUse } from "../overrides/theme-in-use.ts";
 import { useShape } from "../overrides/use-shape.ts";
 import { useChanged } from "../share/use-changed.ts";
 import styles from "./themes-section.module.css";
 
-const EXAMPLE = `{
-	"workbench.colorCustomizations": {
-		// In every theme.
-		"editor.background": "#101010",
-		// In one theme, by its name.
-		"[Dracula Theme]": {
-			"terminal.ansiRed": "#ff6e6e",
-		},
-	},
-	"editor.tokenColorCustomizations": {
-		"comments": "#7f848e",
-	},
-}
-`;
-
 /** What was typed and not saved, for when the person comes back to it. */
 const left = leftText();
 
-export function ColorOverrides({ onShare }: { readonly onShare: () => void }) {
+export function ColorOverrides({ onCreate, onShare }: { readonly onCreate: () => void; readonly onShare: () => void }) {
 	const { t } = useMessages(messages);
 	const messageText = useMessageText();
 	const saved = useSaved(Overrides);
@@ -46,6 +33,8 @@ export function ColorOverrides({ onShare }: { readonly onShare: () => void }) {
 	const saving = useAction();
 	const field = useRef<JsonEditorHandle>(null);
 	const theme = useNamedTheme();
+	const entry = useThemeInUse();
+	const { rewrite } = useInstall();
 	const key = useMemo(() => JSON.stringify(theme) ?? "", [theme]);
 	const { text, own, unsaved, type, startOver } = useFilled(saved ?? "", key, (each) => filledIn(each, theme), left);
 	const { broken: wrong } = useMemo(() => readOverrides(text), [text]);
@@ -63,8 +52,28 @@ export function ColorOverrides({ onShare }: { readonly onShare: () => void }) {
 	const changed = useChanged();
 	const count = useMemo(() => readOverrides(saved ?? "").overrides.length, [saved]);
 
+	/** A theme of one's own is changed itself. The text starts over once it has the colors. */
+	const [into, setInto] = useState<{ readonly key: string; readonly rest: string }>();
+	const saveInto = async ({ theme: colors, rest }: ReturnType<typeof savedInto>) => {
+		if (entry === undefined || theme === undefined) return;
+		if (JSON.stringify(colors) === JSON.stringify(theme.colors)) {
+			const kept = await saving.run((ctx) => save(rest, ctx));
+			return setDone(kept.kind === "done");
+		}
+		const written = await rewrite({ ...entry, ...colors });
+		if (written.kind === "failed") return setBroken(written.why);
+		if (rest !== saved && (await saving.run((ctx) => save(rest, ctx))).kind !== "done") return;
+		setInto({ key, rest });
+	};
+	if (into !== undefined && into.key !== key && into.rest === saved) {
+		setInto(undefined);
+		startOver();
+		setDone(true);
+	}
+
 	const onSave = async () => {
 		if (wrong === undefined) {
+			if (theme?.own === true && entry !== undefined) return saveInto(savedInto(own.kept, theme));
 			const kept = await saving.run((ctx) => save(own.kept, ctx));
 			return setDone(kept.kind === "done");
 		}
@@ -80,7 +89,7 @@ export function ColorOverrides({ onShare }: { readonly onShare: () => void }) {
 
 	return (
 		<section className={`${styles.group} ${styles.changes}`} data-color-overrides="">
-			<Text>{t(theme === undefined ? "changesWithoutTheme" : "changesHint")}</Text>
+			<Text>{t(theme === undefined ? "changesWithoutTheme" : theme.own ? "ownHint" : "changesHint")}</Text>
 			<JsonEditor
 				changed={unsaved}
 				disabled={saved === undefined}
@@ -135,11 +144,11 @@ export function ColorOverrides({ onShare }: { readonly onShare: () => void }) {
 						{t("discard")}
 					</Button>
 				) : null}
-				{text.trim() === "" ? (
-					<Button hierarchy="tertiary" onClick={() => start(EXAMPLE)}>
-						{t("example")}
+				{theme === undefined && text.trim() === "" ? (
+					<Button data-themes-create-from="" hierarchy="secondary" onClick={onCreate}>
+						{t("createTheme")}
 					</Button>
-				) : saved === "" && !unsaved ? null : (
+				) : saved === "" && (theme?.own === true || !unsaved) ? null : (
 					<ConfirmPopover
 						act={t("reset")}
 						onConfirm={async (ctx) => {

@@ -31,8 +31,15 @@ Tell it in any session what you'd like:
 - "Make me a warm light theme, like paper."
 - "Make it look like this", with a screenshot.
 
+**Create theme** has a field for this too, which puts your words into the message box for you to send.
+
 It asks you with a card in the chat, and nothing changes until you press its button. **Put back** on the same card undoes
 it. [More about agents](docs/agents.md)
+
+### Create your own theme
+
+Press **Create theme**, give it a name and pick a theme to start from, or Pi Roam's own colors. It's in use right away, with
+all its colors there to change. [More about your own themes](docs/colors.md#your-own-themes)
 
 ### Color themes
 

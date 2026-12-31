@@ -107,8 +107,13 @@ export function useInstall() {
 		);
 	};
 
+	/** Keeps `theme` in place of the one with its id. */
+	const rewrite = (theme: ThemeEntry) => replace(library.map((entry) => (entry.id === theme.id ? theme : entry)));
+
 	return {
 		library,
+		/** Whether the library is there. */
+		known: known !== undefined,
 		reading: reading.pending,
 		busy: reading.pending || saving.pending,
 		read,
@@ -117,5 +122,6 @@ export function useInstall() {
 		install,
 		remove,
 		move,
+		rewrite,
 	};
 }

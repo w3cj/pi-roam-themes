@@ -6,10 +6,12 @@ import { CheckRow, command, DrawIcon, pageHold, requestForm } from "@earendil-wo
 import { CodingRailActions } from "@earendil-works/pi-roam/v1/web/coding";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { preferenceSection, preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
-import { SessionParts, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
+import { composerPart, SessionParts, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AskForm } from "./agent/ask-form.tsx";
 import { SWITCHES, ThemesAsk, ThemesToolsKind } from "./agent/contract.ts";
 import { ThemeHold } from "./apply/theme-hold.tsx";
+import { ThemeMaker } from "./ask-agent/makers.ts";
+import { MessageBox } from "./ask-agent/message-box.tsx";
 import { IconHold } from "./icons/icon-hold.tsx";
 import { InterfaceHold } from "./interface-icons/interface-hold.tsx";
 import { Picked } from "./library/library.ts";
@@ -18,6 +20,7 @@ import { OverrideChecker } from "./overrides/contract.ts";
 import { remarksOn } from "./overrides/remarks.ts";
 import { useThemeName } from "./overrides/theme-in-use.ts";
 import { useShape } from "./overrides/use-shape.ts";
+import { themesPlugin } from "./plugin.ts";
 import { changeIcon } from "./row-icons/action.ts";
 import { RowIconHold } from "./row-icons/row-icon-hold.tsx";
 import { BesideCommands, OpenBeside, ThemesPane } from "./settings/beside.ts";
@@ -65,6 +68,9 @@ export default defineFacet((host, self) => {
 			keepMounted: true,
 		}),
 	]);
+	host.serve(ThemeMaker, { compose: (table) => table.length > 0 });
+	self.contribute(ThemeMaker, true);
+	composerPart(self, { slot: "below", part: themesPlugin.id("message-box"), component: MessageBox });
 	command(self, OpenBeside);
 	command(self, OpenSettings);
 	command(self, EditColors);

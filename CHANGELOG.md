@@ -5,6 +5,8 @@
 - Find VS Code themes on vscodethemes.com, or install one from a link, file or JSON. You see each theme first. One for dark
   mode and one for light. See [Installing themes](docs/installing-themes.md).
 - System, light or dark mode in the settings too.
+- Create theme: your own, from any installed theme, Pi Roam's own colors, or a few words that go to your agent. Its colors
+  are changed in the theme itself. See [Your own themes](docs/colors.md#your-own-themes).
 - Edit current theme: all the colors of the theme in use, as JSON in the form of VS Code's settings. Only what you change is
   saved. The editor offers names, themes and colors, marks mistakes and has a color picker. See [Edit current
   theme](docs/colors.md).

@@ -2,7 +2,15 @@
 // can have a "⋯" with what else can be done with it.
 
 import { Button, IconButton } from "@earendil-works/elanor-react";
-import { CheckIcon, Menu, MoreHorizIcon, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
+import {
+	CheckIcon,
+	ConfirmSheet,
+	Menu,
+	MoreHorizIcon,
+	useMessages,
+	usePopup,
+	useSheet,
+} from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { messages } from "../messages.ts";
 import styles from "./choice-list.module.css";
@@ -14,7 +22,15 @@ export type Choice = {
 	readonly acts?: readonly Act[];
 };
 
-type Act = { readonly label: string; readonly icon: ReactNode; readonly onChoose: () => Promise<unknown> };
+type Act = {
+	readonly label: string;
+	readonly icon: ReactNode;
+	readonly onChoose: () => Promise<unknown>;
+	/** What is asked first, for what can't be undone. */
+	readonly ask?: { readonly title: string; readonly text: string };
+};
+
+const ASK = "ask-first";
 
 type ChoiceListProps = {
 	/** What the choices are of. */
@@ -38,6 +54,15 @@ export function ChoiceList({ label, choices, value, onPick }: ChoiceListProps) {
 	const shown = long ? choices.filter((choice, index) => index < FEW || choice.value === value) : choices;
 	/** The row goes with what was done, and the focus with it: to the one in use. */
 	const after = () => root.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+	const sheet = useSheet();
+	const [asked, setAsked] = useState<Act>();
+	const did = useRef(false);
+	const choose = (act: Act) => {
+		if (act.ask === undefined) return void act.onChoose().then(after);
+		did.current = false;
+		setAsked(act);
+		sheet.open(ASK);
+	};
 	return (
 		<div data-choices="" ref={root}>
 			<div aria-label={label} className={styles.list} role="radiogroup">
@@ -58,7 +83,7 @@ export function ChoiceList({ label, choices, value, onPick }: ChoiceListProps) {
 							{preview}
 							<span className={styles.name}>{name}</span>
 						</label>
-						{acts.length === 0 ? null : <Acts acts={acts} after={after} name={name} />}
+						{acts.length === 0 ? null : <Acts acts={acts} name={name} onChoose={choose} />}
 					</div>
 				))}
 			</div>
@@ -74,13 +99,29 @@ export function ChoiceList({ label, choices, value, onPick }: ChoiceListProps) {
 					{t("showAll", choices.length)}
 				</Button>
 			) : null}
+			{asked?.ask !== undefined && sheet.isOpen(ASK) ? (
+				<ConfirmSheet
+					act={asked.label}
+					onClose={() => {
+						sheet.close();
+						// The sheet gives the focus back first.
+						if (did.current) setTimeout(after, 0);
+					}}
+					onConfirm={async () => {
+						await asked.onChoose();
+						did.current = true;
+					}}
+					text={asked.ask.text}
+					title={asked.ask.title}
+				/>
+			) : null}
 		</div>
 	);
 }
 
-type ActsProps = { readonly acts: readonly Act[]; readonly name: string; readonly after: () => void };
+type ActsProps = { readonly acts: readonly Act[]; readonly name: string; readonly onChoose: (act: Act) => void };
 
-function Acts({ acts, name, after }: ActsProps) {
+function Acts({ acts, name, onChoose }: ActsProps) {
 	const { t } = useMessages(messages);
 	const popup = usePopup();
 	return (
@@ -93,14 +134,9 @@ function Acts({ acts, name, after }: ActsProps) {
 			<Menu.Portal>
 				<Menu.Positioner align="end" sideOffset={4}>
 					<Menu.Popup>
-						{acts.map(({ label, icon, onChoose }) => (
-							<Menu.Item
-								className={styles.act}
-								icon={icon}
-								key={label}
-								onClick={() => void onChoose().then(after)}
-							>
-								{label}
+						{acts.map((act) => (
+							<Menu.Item className={styles.act} icon={act.icon} key={act.label} onClick={() => onChoose(act)}>
+								{act.label}
 							</Menu.Item>
 						))}
 					</Menu.Popup>

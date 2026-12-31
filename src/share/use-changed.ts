@@ -1,4 +1,4 @@
-// The theme in use with the person's changes, to share; `undefined`: none is in use, or nothing of it is changed.
+// The theme in use with the person's changes, to share; `undefined`: none is in use, or nothing of it is the person's: a change, or the theme itself.
 
 import { useMemo } from "react";
 import { useSaved } from "../library/use-saved.ts";
@@ -14,6 +14,6 @@ export function useChanged(): { readonly name: string; readonly colors: DrawnCol
 	return useMemo(() => {
 		if (theme === undefined || text === undefined) return undefined;
 		const colors = withOverrides(theme.colors, theme.names, readOverrides(text).overrides);
-		return colors === theme.colors ? undefined : { name: theme.names.at(-1) ?? "", colors };
+		return colors === theme.colors && !theme.own ? undefined : { name: theme.names.at(-1) ?? "", colors };
 	}, [theme, text]);
 }

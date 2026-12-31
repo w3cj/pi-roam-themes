@@ -27,7 +27,7 @@ Change single colors of a theme, in the form of VS Code's settings: **Settings â
 
 - The editor offers names, your themes and colors as you type, or with Control+Space, and says what each is for. The square
   before a color opens a color picker. Tab indents: to leave with Tab, press Control+M first.
-- They need a theme in use: Pi Roam's own colors can't be changed this way.
+- They need a theme in use. To change Pi Roam's own colors, [create a theme](#your-own-themes) from them.
 - A color for one theme wins over the same one for all. The name is the theme's, as the page of its mode lists it; capitals don't
   matter. `[Nord][Dracula Theme]` is for two.
 - Colors are `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`. They are used as you write them, also where that is hard to read.
@@ -36,9 +36,23 @@ Change single colors of a theme, in the form of VS Code's settings: **Settings â
   text color follow those two.
 - Names and values that can't be used are underlined, and listed under the text. The rest still works.
 
+## Your own themes
+
+**Create theme** makes one from any theme you have, with your changes to it, or from Pi Roam's own dark or light colors. It is in
+use at once, for the mode of what it started from, and **Edit current theme** opens with all its colors.
+
+- A theme of yours is changed itself: **Save** puts the new colors into it. That also goes for themes an agent made for you,
+  and for those installed from a file, JSON or a link to one, which are in no catalog.
+- Colors you wrote for every theme still win over it, and stay where they are.
+- Removing a theme of yours asks first, as it can't be installed again.
+
+Under **Or ask an agent**, say what it should be like. **Write to agent** puts that into the message box of your session, or of a
+new one. Nothing is sent until you send it. With [Styles](https://github.com/w3cj/pi-roam-styles) on, it can ask for a matching
+preset too.
+
 ## Share theme
 
-Once you have changed the theme in use, **Share theme** is under **Edit current theme**, and on that page. It has the whole
+Once you have changed the theme in use, or if it is your own, **Share theme** is under **Edit current theme**, and on that page. It has the whole
 theme with your changes as JSON, to copy or download. Send that to someone, or put it in a
 [GitHub gist](https://gist.github.com) and send the link.
 

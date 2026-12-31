@@ -8,13 +8,14 @@ const OTHER = ["pi-roam-themes", "pi-roam-styles"]
 	.map((name) => new URL(`../${name}/`, HERE))
 	.find((url) => url.href !== HERE.href && existsSync(new URL("src/json-editor/", url)));
 
-const HELPERS = ["json-field.ts", "narrow.ts", "plugin-copy.ts"];
+const HELPERS = ["catalog.ts", "json-field.ts", "narrow.ts", "plugin-copy.ts"];
 
 it("is the same in both plugins", { skip: OTHER === undefined }, () => {
 	for (const folder of [
 		"src/json-editor/",
 		"src/json/",
 		"src/agent-asks/",
+		"src/ask-agent/",
 		"src/narrow/",
 		"test/json-editor/",
 		"test/page/",

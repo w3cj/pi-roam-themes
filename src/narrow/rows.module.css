@@ -13,6 +13,11 @@
 	flex: 1;
 }
 
+/* A field's name stands beside it, or over it. */
+.rows [data-iconless] > label:not(:last-child) {
+	flex: none;
+}
+
 /* The name, which takes the room that is left. */
 .rows [data-iconless] > span:first-child,
 .rows [data-iconless] > label > span:first-child {
@@ -41,6 +46,12 @@
 .rows [data-iconless] > span:last-child:not(:first-child) {
 	flex: 1 1 auto;
 	max-inline-size: 100%;
+}
+
+/* What is picked, written out too. */
+.rows button[data-iconless] > span:last-child:not(:first-child) > span {
+	text-align: end;
+	white-space: normal;
 }
 
 /* An arrow alone, or a switch, stays beside the name. */

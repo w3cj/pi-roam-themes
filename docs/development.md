@@ -145,7 +145,8 @@ One word for each idea, the same in Styles and Themes:
 - The person is who wrote the newest message that isn't from this session's own agents. If that is no person, the tool
   refuses.
 - After three minutes the call goes on without an answer. The card stays for a day.
-- `src/agent-asks/` is the same in Styles and Themes: change both.
+- `src/agent-asks/` is the same in Styles and Themes: change both. So is `src/ask-agent/`, which puts a request from the
+  settings into the message box: a part in every message box (`composerPart`) writes it there, and the person sends it.
 
 ## The JSON editor
 

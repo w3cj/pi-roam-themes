@@ -51,3 +51,23 @@ export function withTheme(library: readonly ThemeEntry[], theme: Omit<ThemeEntry
 	while (library.some((entry) => entry.id === `theme-${number}`)) number += 1;
 	return [...library, { ...theme, id: `theme-${number}` }];
 }
+
+/** Whether `theme` is the person's own: made here, by an agent or by someone who shared it, and in no catalog. */
+export const isOwn = ({ from }: Pick<ThemeEntry, "from">): boolean => from === undefined;
+
+export const LONGEST_NAME = 60;
+
+/** Whether a theme can be called `name`. A bracket would end its name in the text of its colors. */
+export const isFreeName = (name: string, library: readonly ThemeEntry[]): boolean =>
+	name.trim() !== "" &&
+	name.trim().length <= LONGEST_NAME &&
+	!/[[\]\p{C}]/u.test(name) &&
+	!library.some((theme) => theme.name.toLowerCase() === name.trim().toLowerCase());
+
+/** `name`, or with a number after it where that is taken. */
+export function numberedName(name: string, library: readonly ThemeEntry[]): string {
+	for (let number = 1; ; number += 1) {
+		const next = number === 1 ? name : `${name} ${number}`;
+		if (isFreeName(next, library)) return next;
+	}
+}

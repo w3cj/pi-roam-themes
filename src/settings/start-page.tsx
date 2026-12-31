@@ -39,6 +39,7 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 					<ModeRow />
 					<ThemeRow go={go} mode="dark" />
 					<ThemeRow go={go} mode="light" />
+					<PageRow go={go} label={t("createTheme")} view="create" />
 					<ChangesRow go={go} />
 					<ShareRow go={go} />
 					<PageRow go={go} label={t("addFrom")} view="add" />

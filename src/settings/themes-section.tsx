@@ -7,6 +7,7 @@ import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useRef } from "react";
 import { AddPage } from "./add-page.tsx";
 import { ColorsPage } from "./colors-page.tsx";
+import { CreatePage } from "./create-page.tsx";
 import { IconsPage } from "./icons-page.tsx";
 import { SharePage } from "./share-page.tsx";
 import { StartPage } from "./start-page.tsx";
@@ -66,6 +67,8 @@ function Page({ view, go, inDialog }: PagesProps) {
 		case "dark":
 		case "light":
 			return <ThemePage go={go} mode={view} />;
+		case "create":
+			return <CreatePage go={go} />;
 		case "colors":
 			return <ColorsPage go={go} />;
 		case "share":

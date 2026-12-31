@@ -22,6 +22,7 @@ import {
 	theme,
 	tree,
 } from "../install/fake-fetch.ts";
+import { asFromCatalog } from "./catalog.ts";
 import { editorIn, pressKey, takeOffer, typeKeys, write } from "./json-field.ts";
 import { crowded } from "./narrow.ts";
 import { copyPlugin } from "./plugin-copy.ts";
@@ -299,6 +300,8 @@ it("picks, adds, keeps and removes themes", async () => {
 
 		// One gone, or moved to the other mode, while in use: Default again. The other mode's pick stays.
 		await choose(browser, "Deep Sea", "Remove");
+		// It was pasted, so it can't be installed again.
+		await press(browser, "Remove");
 		await browser.wait(`${CANVAS} === ${JSON.stringify(own)}`);
 		await browser.wait(`document.activeElement === ${choice("Pi Roam Default")}.querySelector("input")`);
 		await browser.evaluate(`${choice("Night")}.querySelector("label").click()`);
@@ -638,8 +641,10 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 		await press(browser, "Preview");
 		await installShown(browser, "Reef");
 		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
+		await asFromCatalog(page);
 		await back(browser);
 		await openRow(browser, "colors");
+		await browser.wait(`document.body.textContent.includes("Only the colors you change are saved.")`);
 		await type('{\n\t"workbench.colorCustomizations": {\n\t\t"editor.background" "#102030"\n\t}\n}');
 		await press(browser, "Save");
 		await says("Line 3: Add a colon after the name.");
@@ -721,8 +726,10 @@ it("offers colors and themes while typing, and changes a color with the picker",
 		await paste(browser, JSON.stringify(reef));
 		await installShown(browser, "Reef");
 		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
+		await asFromCatalog(page);
 		await back(browser);
 		await openRow(browser, "colors");
+		await browser.wait(`document.body.textContent.includes("Only the colors you change are saved.")`);
 		// The theme's colors are there. One changed is marked and saved, and the page doesn't scroll for the rest.
 		await browser.wait(`${editor.text}.includes('"[Reef]"')`);
 		const own = `[...${editor.root}.querySelectorAll(".cm-own")].map((line) => line.textContent.trim()).join()`;
@@ -827,7 +834,7 @@ it("opens beside the chat, as wide as the tab", async () => {
 			await browser.drag(DIVIDER, DESKTOP.width - width, 450);
 			await browser.wait(`document.querySelector("${here}").clientWidth < ${width}`);
 			assert.deepEqual(await browser.evaluate(crowded(here)), [], `start at ${width}`);
-			for (const row of ["dark", "light", "file-icons", "interface-icons", "add", "colors"]) {
+			for (const row of ["dark", "light", "file-icons", "interface-icons", "add", "create", "colors"]) {
 				await openRow(browser, row);
 				if (row === "dark") await browser.wait(`document.querySelector("[data-theme-card]") !== null`);
 				assert.deepEqual(await browser.evaluate(crowded(here)), [], `${row} at ${width}`);
