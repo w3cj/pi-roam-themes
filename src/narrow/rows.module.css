@@ -1,0 +1,65 @@
+/* Pi Roam's rows where there may be little room, as in a narrow tab, with large text or long words: names are written out,
+ * and what doesn't fit beside its name goes on a line of its own under it, as wide as the row. Pi Roam's own rows cut both.
+ * What fits is told by the content, not by a width. Styles and Themes each have this same file. */
+.rows [data-iconless] {
+	display: flex;
+	flex-wrap: wrap;
+	row-gap: 0;
+	padding-block: var(--semantic-dimension-space-padding-x-small);
+}
+
+/* The whole of a switch's row is its label. */
+.rows [data-iconless] > label {
+	flex: 1;
+}
+
+/* The name, which takes the room that is left. */
+.rows [data-iconless] > span:first-child,
+.rows [data-iconless] > label > span:first-child {
+	flex: 999 0 auto;
+	max-inline-size: 100%;
+	padding-block: 0;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+.rows [data-iconless] > span:first-child > span:first-child,
+.rows [data-iconless] > label > span:first-child > span:first-child {
+	white-space: normal;
+}
+
+/* What is said under the name goes by that room, and asks for no more than a few words' width. */
+.rows [data-iconless] > span:first-child > span + span {
+	inline-size: 0;
+	min-inline-size: 100%;
+}
+
+.rows [data-iconless] > span:first-child:has(> span + span):not(:has(output:empty)) {
+	min-inline-size: min(100%, 7rem);
+}
+
+.rows [data-iconless] > span:last-child:not(:first-child) {
+	flex: 1 1 auto;
+	max-inline-size: 100%;
+}
+
+/* An arrow alone, or a switch, stays beside the name. */
+.rows [data-iconless]:is(:has(> span:last-child > svg:only-child), :has(> span:last-child > span:empty:first-child)) {
+	flex-wrap: nowrap;
+
+	& > span:first-child {
+		flex-shrink: 1;
+	}
+
+	& > span:last-child:not(:first-child) {
+		flex: none;
+	}
+}
+
+.rows [data-iconless] > label > span:first-child {
+	flex-shrink: 1;
+}
+
+.rows [data-iconless] > label > :last-child {
+	flex: none;
+}

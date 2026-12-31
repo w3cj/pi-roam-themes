@@ -3,7 +3,7 @@
 import { type EditorState, type Extension, type Range, RangeSetBuilder, type Text } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType } from "@codemirror/view";
 import { colorsAmong, inFull } from "./colors.ts";
-import { type Token, tokensOf } from "./tokens.ts";
+import { lookOf, type Token, tokensOf } from "./tokens.ts";
 
 /** Each text is taken apart once, for all who ask. */
 const read = new WeakMap<Text, readonly Token[]>();
@@ -39,24 +39,13 @@ const painted = ViewPlugin.fromClass(
 function paint({ state, viewport }: EditorView): DecorationSet {
 	const marks = new RangeSetBuilder<Decoration>();
 	const tokens = tokensIn(state);
+	const text = state.doc.toString();
 	for (const [index, token] of tokens.entries()) {
 		if (token.to <= viewport.from) continue;
 		if (token.from >= viewport.to) break;
-		marks.add(token.from, token.to, MARKS[look(state, tokens, index)]);
+		marks.add(token.from, token.to, MARKS[lookOf(text, tokens, index)]);
 	}
 	return marks.finish();
-}
-
-function look(state: EditorState, tokens: readonly Token[], index: number): keyof typeof MARKS {
-	const token = tokens[index]!;
-	if (token.kind === "comment") return "comment";
-	if (token.kind === "string") {
-		let after = index + 1;
-		while (tokens[after]?.kind === "comment") after += 1;
-		return tokens[after]?.kind === ":" ? "name" : "string";
-	}
-	if (token.kind !== "word") return "punctuation";
-	return /^-?\d/.test(state.sliceDoc(token.from, token.to)) ? "number" : "keyword";
 }
 
 /** The square before a color. A press on it, or a finger near it, opens the picker. */

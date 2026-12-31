@@ -61,10 +61,10 @@
 }
 
 .name {
-	min-inline-size: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	min-inline-size: min-content;
+	max-inline-size: 100%;
+	padding-block: var(--semantic-dimension-space-padding-xx-small);
+	overflow-wrap: break-word;
 }
 
 .more {

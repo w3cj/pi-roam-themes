@@ -1,0 +1,35 @@
+.snippet :is(pre, code) {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+/* Its first row stands out by what the others stand in. */
+.line {
+	display: block;
+	text-indent: -2ch;
+}
+
+.name {
+	color: var(--semantic-color-text-code-variable);
+}
+
+.string {
+	color: var(--semantic-color-text-code-string);
+}
+
+.number {
+	color: var(--semantic-color-text-code-number);
+}
+
+.keyword {
+	color: var(--semantic-color-text-code-keyword);
+}
+
+.comment {
+	color: var(--semantic-color-text-code-comment);
+}
+
+.punctuation {
+	color: var(--semantic-color-text-code-punctuation);
+}

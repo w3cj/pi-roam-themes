@@ -12,6 +12,7 @@ import { SharePage } from "./share-page.tsx";
 import { StartPage } from "./start-page.tsx";
 import { ThemePage } from "./theme-page.tsx";
 import { type View, viewRoute } from "./view-route.ts";
+import rows from "../narrow/rows.module.css";
 import styles from "./themes-section.module.css";
 
 export type Go = (view: View) => void;
@@ -52,7 +53,7 @@ function Pages({ view, go, inDialog }: PagesProps) {
 		});
 	}, [view, narrow]);
 	return (
-		<div className={FULL.includes(view) ? styles.full : undefined} data-themes-page={view} ref={root}>
+		<div className={`${rows.rows} ${FULL.includes(view) ? styles.full : ""}`} data-themes-page={view} ref={root}>
 			<Page go={go} inDialog={inDialog} key={view} view={view} />
 		</div>
 	);

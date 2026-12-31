@@ -1,9 +1,10 @@
 // The theme in use, with the person's changes in it, as a text for others.
 
-import { Button, CodeSnippet, Text } from "@earendil-works/elanor-react";
-import { CodeText, DownloadIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { Button, Text } from "@earendil-works/elanor-react";
+import { DownloadIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useMemo, useState } from "react";
 import { messages } from "../messages.ts";
+import { JsonText } from "../narrow/json-text.tsx";
 import { fileOf, sharedText } from "../share/shared-text.ts";
 import { useChanged } from "../share/use-changed.ts";
 import { PageFrame } from "./page-frame.tsx";
@@ -40,9 +41,7 @@ function Shared({ text, file }: { readonly text: string; readonly file: string }
 	};
 	return (
 		<>
-			<CodeSnippet className={styles.shared}>
-				<CodeText code={text.trimEnd()} language="jsonc" />
-			</CodeSnippet>
+			<JsonText className={styles.shared} text={text} />
 			<div className={styles.acts}>
 				<Button data-themes-copy="" hierarchy="primary" onClick={() => void copy()}>
 					{t(copied === text ? "copied" : "copy")}

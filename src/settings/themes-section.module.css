@@ -9,21 +9,30 @@
 /* What is in use, at the end of its row. */
 .now {
 	display: inline-flex;
+	flex: 1 1 auto;
 	align-items: center;
+	justify-content: flex-end;
 	gap: var(--semantic-dimension-space-gap-small);
 	min-inline-size: 0;
 }
 
 /* Off the lines between the rows. */
 .modes {
+	flex: 1 1 auto;
+	flex-wrap: wrap;
 	margin-block: var(--semantic-dimension-space-padding-x-small);
 }
 
-.name {
-	min-inline-size: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
+.modes > * {
+	flex: 1 1 auto;
 	white-space: nowrap;
+}
+
+.name {
+	min-inline-size: min-content;
+	max-inline-size: 100%;
+	overflow-wrap: break-word;
+	text-align: end;
 }
 
 .page {
@@ -52,9 +61,7 @@
 .title {
 	min-inline-size: 0;
 	margin: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 }
 
 /* It has the focus to be read, not to be pressed. */
@@ -98,7 +105,6 @@
 	flex: 1 1 0;
 	min-block-size: 8rem;
 	overflow: auto;
-	tab-size: 2;
 }
 
 .acts {
@@ -132,11 +138,12 @@
 
 .find {
 	display: flex;
+	flex-wrap: wrap;
 	gap: var(--semantic-dimension-space-gap-small);
 }
 
 .field {
-	flex: 1;
+	flex: 1 1 9rem;
 	min-inline-size: 0;
 }
 

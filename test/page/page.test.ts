@@ -23,6 +23,7 @@ import {
 	tree,
 } from "../install/fake-fetch.ts";
 import { editorIn, pressKey, takeOffer, typeKeys, write } from "./json-field.ts";
+import { crowded } from "./narrow.ts";
 import { copyPlugin } from "./plugin-copy.ts";
 
 const PICTURE = `<svg viewBox="0 0 460 331" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="331" fill="#112233"/></svg>`;
@@ -90,6 +91,9 @@ globalThis.fetch = (input, init) =>
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
 const PLUGIN = copyPlugin(ROOT, join(mkdtempSync(join(tmpdir(), "cj-themes-")), "themes"));
+
+/** Between the chat and the tab beside it. */
+const DIVIDER = '[data-pane-divider][data-direction="row"]';
 
 const SHOTS = process.env.THEME_SHOTS;
 
@@ -816,11 +820,17 @@ it("opens beside the chat, as wide as the tab", async () => {
 		await browser.wait(`document.querySelector('[role="dialog"]') === null`);
 		await browser.wait(`document.querySelector('[data-themes-pane] [data-themes-row="dark"]') !== null`);
 		assert.equal(await browser.evaluate(`document.querySelector("[data-themes-pane] [data-themes-beside]")`), null);
-		const over = `(() => { const e = document.querySelector("[data-themes-pane]"); return e.scrollWidth - e.clientWidth; })()`;
-		for (const row of ["dark", "interface-icons", "add", "colors"]) {
-			await openRow(browser, row);
-			assert.equal(await browser.evaluate(over), 0, row);
-			await back(browser);
+		const here = "[data-themes-pane]";
+		for (const width of [420, 220]) {
+			await browser.drag(DIVIDER, DESKTOP.width - width, 450);
+			await browser.wait(`document.querySelector("${here}").clientWidth < ${width}`);
+			assert.deepEqual(await browser.evaluate(crowded(here)), [], `start at ${width}`);
+			for (const row of ["dark", "light", "file-icons", "interface-icons", "add", "colors"]) {
+				await openRow(browser, row);
+				if (row === "dark") await browser.wait(`document.querySelector("[data-theme-card]") !== null`);
+				assert.deepEqual(await browser.evaluate(crowded(here)), [], `${row} at ${width}`);
+				await back(browser);
+			}
 		}
 		await openRow(browser, "interface-icons");
 		// The page is a part of the tab's address.

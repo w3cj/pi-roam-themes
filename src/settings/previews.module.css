@@ -1,6 +1,8 @@
+/* Where there is little room, the name beside it goes first. */
 .swatch {
 	display: inline-flex;
-	flex: none;
+	flex: 0 999 auto;
+	min-inline-size: 1.25rem;
 	overflow: hidden;
 	/* A black theme on a black page has an edge too. */
 	border: 1px solid var(--semantic-color-border-secondary);
@@ -8,14 +10,20 @@
 }
 
 .swatch > span {
+	flex: 0 1 auto;
 	inline-size: 0.625rem;
 	block-size: 0.875rem;
 }
 
+/* Only as many as there is room for. */
 .icons {
 	display: inline-flex;
-	flex: none;
+	flex: 0 999 auto;
+	flex-wrap: wrap;
 	align-items: center;
+	min-inline-size: 1rem;
+	block-size: 1rem;
+	overflow: hidden;
 	gap: var(--semantic-dimension-space-gap-x-small);
 }
 

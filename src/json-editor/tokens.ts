@@ -25,6 +25,21 @@ export function tokensOf(text: string): readonly Token[] {
 	});
 }
 
+export type Look = "name" | "string" | "number" | "keyword" | "comment" | "punctuation";
+
+/** What `tokens[index]` is drawn as: a string before a colon is a name. */
+export function lookOf(text: string, tokens: readonly Token[], index: number): Look {
+	const token = tokens[index]!;
+	if (token.kind === "comment") return "comment";
+	if (token.kind === "string") {
+		let after = index + 1;
+		while (tokens[after]?.kind === "comment") after += 1;
+		return tokens[after]?.kind === ":" ? "name" : "string";
+	}
+	if (token.kind !== "word") return "punctuation";
+	return /^-?\d/.test(text.slice(token.from, token.to)) ? "number" : "keyword";
+}
+
 /** What a string or a word says, without its quotes. */
 export function saidBy(text: string, { from, to, kind }: Token): string {
 	const part = text.slice(from, to);
