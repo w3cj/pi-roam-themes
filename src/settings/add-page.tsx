@@ -41,7 +41,7 @@ const OF_THEMES: readonly Name[] = [
 
 type AddPageProps = {
 	readonly go: Go;
-	/** Whether it is for icons: those come by a link or from a file. */
+	/** Whether it is for icons: those come by a link alone. */
 	readonly icons?: boolean;
 };
 
@@ -211,27 +211,31 @@ export function AddPage({ go, icons = false }: AddPageProps) {
 						</Button>
 					</form>
 					<ErrorLine text={problem} />
-					<div className={styles.acts}>
-						<Button
-							disabled={busy}
-							focusableWhenDisabled
-							hierarchy="secondary"
-							onClick={({ currentTarget }) => {
-								currentTarget.focus();
-								file.current?.click();
-							}}
-						>
-							{t("choose")}
-						</Button>
-					</div>
-					<input
-						accept=".json,.jsonc,application/json"
-						aria-label={t("choose")}
-						className={styles.file}
-						onChange={(event) => void onFile(event)}
-						ref={file}
-						type="file"
-					/>
+					{icons ? null : (
+						<>
+							<div className={styles.acts}>
+								<Button
+									disabled={busy}
+									focusableWhenDisabled
+									hierarchy="secondary"
+									onClick={({ currentTarget }) => {
+										currentTarget.focus();
+										file.current?.click();
+									}}
+								>
+									{t("choose")}
+								</Button>
+							</div>
+							<input
+								accept=".json,.jsonc,application/json"
+								aria-label={t("choose")}
+								className={styles.file}
+								onChange={(event) => void onFile(event)}
+								ref={file}
+								type="file"
+							/>
+						</>
+					)}
 					<output>{reading ? <Text>{t("reading")}</Text> : null}</output>
 				</Tabs.Panel>
 				<Tabs.Panel className={styles.way} value="json">

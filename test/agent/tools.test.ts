@@ -1,4 +1,4 @@
-// The tools as an agent calls them, on a real server. Who is asked, and the answer to a card, are as in Pi Roam Styles,
+// The tools as an agent calls them, on a real server. Who is asked, and the answer to a card, are as in Styles,
 // whose tests have them (`src/agent-asks/` is the same there); the page's part of it is in the page tests.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";

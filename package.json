@@ -1,7 +1,8 @@
 {
 	"name": "cj-themes",
 	"version": "0.1.0",
-	"description": "Color themes and file icons for Pi Roam, from VS Code themes.",
+	"private": true,
+	"description": "VS Code's color themes and icons for Pi Roam.",
 	"keywords": [
 		"pi-roam-plugin"
 	],

@@ -1,4 +1,4 @@
-// The person's own colors over their themes, for other plugins to read and write too: a contract (docs/overrides.md),
+// The person's own colors over their themes, for other plugins to read and write too: a contract (docs/colors.md),
 // whose names and forms stay. The preference is a text: a JSON object, comments and trailing commas allowed, with the two
 // names of `read.ts`. Empty: none.
 

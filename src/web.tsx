@@ -21,6 +21,7 @@ import { useShape } from "./overrides/use-shape.ts";
 import { changeIcon } from "./row-icons/action.ts";
 import { RowIconHold } from "./row-icons/row-icon-hold.tsx";
 import { BesideCommands, OpenBeside, ThemesPane } from "./settings/beside.ts";
+import { EditColors, OpenSettings, SECTION } from "./settings/commands.ts";
 import { DarkThemePicker, LightThemePicker } from "./settings/theme-pickers.tsx";
 import { ThemesPaneView, ThemesSection } from "./settings/themes-section.tsx";
 import { viewRoute } from "./settings/view-route.ts";
@@ -47,7 +48,7 @@ export default defineFacet((host, self) => {
 		component: LightThemePicker,
 	});
 	preferenceSection(self, {
-		name: "themes",
+		name: SECTION,
 		title: messages.message("title"),
 		icon: DrawIcon,
 		component: ThemesSection,
@@ -65,6 +66,8 @@ export default defineFacet((host, self) => {
 		}),
 	]);
 	command(self, OpenBeside);
+	command(self, OpenSettings);
+	command(self, EditColors);
 	host.serve(OverrideChecker, { compose: (table) => table[0]?.value });
 	self.contribute(OverrideChecker, { check: remarksOn, useThemeName, useShape });
 	// Stays while the request is read again: it may be in the middle of a change.

@@ -65,7 +65,7 @@ export function useInstall() {
 		if (known === undefined) return failed(t("notReady"));
 		const saved = await saving.run((ctx) => setLibrary(next, ctx));
 		if (saved.kind === "done") return { kind: "done" };
-		return failed(saved.kind === "failed" ? saved.error : t("notReady"));
+		return failed(saved.kind === "failed" ? saved.error : t("notKept"));
 	};
 
 	const putToUse = async (mode: Mode, id: string): Promise<Done> => {

@@ -1,4 +1,4 @@
-// Pi Roam Styles and Themes have the same JSON editor and reader, and ask a person in the same way. Where both projects lie side by side, they are compared.
+// Styles and Themes have the same JSON editor and reader, and ask a person in the same way. Where both projects lie side by side, they are compared.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { it } from "node:test";

@@ -53,7 +53,7 @@ it("offers the theme's own color first, and only colors that can be used", () =>
 
 it("says of each name what it colors, as the docs do", () => {
 	const texts = readFileSync(new URL("../../src/messages.ts", import.meta.url), "utf8");
-	const docs = readFileSync(new URL("../../docs/overrides.md", import.meta.url), "utf8");
+	const docs = readFileSync(new URL("../../docs/colors.md", import.meta.url), "utf8");
 	const rows = new Map(
 		[...docs.matchAll(/^\| `([\w.]+)`(?: ★)? +\| (.+?)(?: \(Styles\))? +\|$/gm)].map(([, name, about]) => [
 			name,

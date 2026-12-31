@@ -1,5 +1,5 @@
 // JSON as people write it: with comments and trailing commas. Each value keeps its place in the text, so an error can
-// name its line and a change can leave the rest as it is written. Pi Roam Styles and Themes each have this same file.
+// name its line and a change can leave the rest as it is written. Styles and Themes each have this same file.
 
 export type JsonNode = { readonly start: number; readonly end: number } & (
 	| { readonly kind: "object"; readonly members: readonly Member[] }

@@ -29,7 +29,7 @@ const tokens = (colors: object, code?: object) => {
 };
 
 it("documents each color, and has each it documents", () => {
-	const docs = readFileSync(new URL("../../docs/overrides.md", import.meta.url), "utf8");
+	const docs = readFileSync(new URL("../../docs/colors.md", import.meta.url), "utf8");
 	const [page = "", code = ""] = docs.split("## Colors of the page")[1].split("## Colors of code") ?? [];
 	const names = (text: string) => [...text.matchAll(/`([a-zA-Z.]+)`/g)].map(([, name = ""]) => name);
 	const table = page.split("\n").filter((line) => line.startsWith("| `"));

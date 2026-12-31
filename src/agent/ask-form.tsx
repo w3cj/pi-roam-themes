@@ -246,7 +246,7 @@ function useAsk(session?: string, placed = false) {
 				if (picks.sessionIcons !== undefined) await sessionIcons.keep(picks.sessionIcons, ctx);
 				for (const row of typeof rows === "string" ? [] : rows.next) await rowCalls.plain.set(row, ctx);
 			});
-			if (saved.kind !== "done") return saved.kind === "failed" ? saved.error : t("notReady");
+			if (saved.kind !== "done") return saved.kind === "failed" ? saved.error : t("notKept");
 		}
 		return {
 			now: nowOf(next, around, ask.kind === "show"),

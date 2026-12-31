@@ -63,7 +63,7 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 	);
 }
 
-/** As in Pi Roam Styles: below the settings' own title. */
+/** As in Styles: below the settings' own title. */
 function PartTitle({ children }: { readonly children: string }) {
 	return (
 		<Heading className={styles.partTitle} level={4} size={5}>

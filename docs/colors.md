@@ -1,7 +1,6 @@
-# Your own colors
+# Edit current theme
 
-Change single colors of a theme, in the form of VS Code's settings: **Settings → Preferences → Themes → Edit current
-theme**. All the colors of the theme in use are there. Change one and press **Save**.
+Change single colors of a theme, in the form of VS Code's settings: **Settings → Themes → Edit current theme**. All the colors of the theme in use are there. Change one and press **Save**.
 
 ![Changing a theme's colors as JSON beside a session, with color names suggested](images/colors.png)
 
@@ -37,13 +36,13 @@ theme**. All the colors of the theme in use are there. Change one and press **Sa
   text color follow those two.
 - Names and values that can't be used are underlined, and listed under the text. The rest still works.
 
-## Share your theme
+## Share theme
 
 Once you have changed the theme in use, **Share theme** is under **Edit current theme**, and on that page. It has the whole
 theme with your changes as JSON, to copy or download. Send that to someone, or put it in a
 [GitHub gist](https://gist.github.com) and send the link.
 
-They add it with [**Install theme from link, file or JSON**](adding-themes.md#install-from-a-link-file-or-json), and see the
+They install it with [**Install theme from link, file or JSON**](installing-themes.md#install-from-a-link-file-or-json), and see the
 same colors as you.
 
 - Colors for every theme are in it. Your changes to other themes aren't.
@@ -56,7 +55,7 @@ same colors as you.
 
 In `workbench.colorCustomizations`. The names are VS Code's, but for the three marked with a star, which it has no single
 one for. Those marked Styles show only in plugins that draw them, such as
-[Pi Roam Styles](https://github.com/w3cj/pi-roam-styles).
+[Styles](https://github.com/w3cj/pi-roam-styles).
 
 | Name                                                                                                                                                                                                                          | What it colors                                                        |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |

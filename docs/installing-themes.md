@@ -1,6 +1,6 @@
-# Adding themes
+# Installing themes
 
-The ways to add a theme, and what carries over to Pi Roam.
+The ways to install a theme, and what carries over to Pi Roam.
 
 ## Find more
 
@@ -8,7 +8,7 @@ The ways to add a theme, and what carries over to Pi Roam.
 or by a color such as `#1e1e1e`. The circles on a card are the extension's other themes. Where an extension has several,
 **Install** opens a list: point at a theme to see it, and install one, some or all.
 
-A theme you install is in use at once, in the mode it is made for. After **Add all**, pick one yourself. In the **⋯** menu
+A theme you install is in use at once, in the mode it is made for. After **Install all**, pick one yourself. In the **⋯** menu
 of an installed theme you can remove it, or move it to the other mode.
 
 ![Choosing one of an extension's themes](images/choose.png)
@@ -25,12 +25,12 @@ Paste one of these and press **Find**:
 | A GitHub gist with a theme in it                   | `https://gist.github.com/ana/0123456789abcdef0123456789abcdef`           |
 
 You can also choose a theme's `.json` file, or paste its text under **Paste JSON**. A [theme someone
-shared](overrides.md#share-your-theme) works in each of these ways too: you see it first, and can change its name. It never
+shared](colors.md#share-theme) works in each of these ways too: you see it first, and can change its name. It never
 replaces a theme you have, nor your own colors.
 
-Links to [icon sets](icons.md) work too.
+Links to [icon sets](icons.md) work too, also under **Install icons from link**.
 
-Adding the same theme again replaces it. Themes with the same name from different extensions are both kept. Your themes
+Installing the same theme again replaces it. Themes with the same name from different extensions are both kept. Your themes
 are yours alone, and follow you to every browser you sign in on.
 
 ## What carries over

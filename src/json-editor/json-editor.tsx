@@ -1,7 +1,7 @@
 // A field for JSON as people write it, with comments and trailing commas: it offers the names and values a shape knows,
 // explains them, underlines mistakes and shows colors. It knows nothing of the plugin it is in.
 //
-// Pi Roam Styles and Themes each have this same folder.
+// Styles and Themes each have this same folder.
 
 import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { Mark } from "./marks.ts";

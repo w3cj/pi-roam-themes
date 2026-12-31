@@ -3,7 +3,9 @@
 import type { MessageData } from "@earendil-works/pi-roam/v1";
 import { nameFromFile, readTheme } from "../convert/vscode-theme.ts";
 import type { FoundTheme } from "../install/install.ts";
+import { lineAt } from "../json/read.ts";
 import { messages } from "../messages.ts";
+import { readOverrides } from "../overrides/read.ts";
 import { BROKEN, inWords } from "../overrides/remarks.ts";
 import type { ThemeEntry } from "../palette.ts";
 import { freeName, isShared, readShared } from "./read-shared.ts";
@@ -30,6 +32,10 @@ export function readText(text: string, name: string, library: readonly ThemeEntr
 	});
 	if (!isShared(text)) {
 		const read = readTheme(text);
+		// Where JSON is broken is told; what is none at all gets other words.
+		const { broken } = read.kind === "problem" && /^\s*[{/]/.test(text) ? readOverrides(text) : {};
+		if (read.kind === "problem" && read.problem === "notJson" && broken !== undefined)
+			return failed(messages.message(BROKEN[broken.problem]), lineAt(text, broken.at));
 		if (read.kind === "problem") return failed(messages.message(read.problem));
 		const { kind: _, ...theme } = read;
 		return { kind: "themes", themes: [{ ...theme, name: read.name ?? name }], more: false, own: false, notes: [] };

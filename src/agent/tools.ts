@@ -329,7 +329,7 @@ export const themesTools: readonly CodeModeTool[] = [
 		name: "undo",
 		description:
 			"Puts themes, icons, mode and colors back as they were before your last change, or with `card` before that one and all " +
-			"after it, their own changes since then too. An undo can be undone by its own card. Themes added stay in the list.",
+			"after it, their own changes since then too. An undo can be undone by its own card. Themes installed stay in their list.",
 		parameters: obj({
 			card: opt(described(str<RequestId>({ max: 200 }), "From the answer of change, create or undo.")),
 		}),

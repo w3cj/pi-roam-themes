@@ -1,7 +1,7 @@
 // What a JSON text can say, for the editor to offer, explain and find its way in: plain data, so one plugin can give it to
 // another. What is wrong with a text is not this file's to say: the plugin's own reader tells.
 //
-// Pi Roam Styles and Themes each have this same folder. `test/json-editor/same.test.ts` compares them.
+// Styles and Themes each have this same folder. `test/json-editor/same.test.ts` compares them.
 
 /** An object, by the names it can have. */
 export type Group = {

@@ -7,10 +7,12 @@ import { withOverrides } from "../overrides/apply.ts";
 import { Overrides } from "../overrides/contract.ts";
 import { readOverrides } from "../overrides/read.ts";
 import type { DrawnColors, Mode, ThemeEntry } from "../palette.ts";
+import { useSettingsCommands } from "../settings/commands.ts";
 import { sheetFor } from "./css.ts";
 import { keepSheet, keptSheet, showSheet } from "./sheet.ts";
 
 export function ThemeHold() {
+	useSettingsCommands();
 	const library = useSaved(Library);
 	const dark = useSaved(Picked.dark);
 	const light = useSaved(Picked.light);

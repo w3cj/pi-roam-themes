@@ -1,4 +1,4 @@
-// Whose look a tool may ask to change: the person whose message the agents are answering. Pi Roam Styles and Themes have
+// Whose look a tool may ask to change: the person whose message the agents are answering. Styles and Themes have
 // this same folder.
 
 import type { PersonId } from "@earendil-works/pi-roam/v1";

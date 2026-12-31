@@ -3,6 +3,6 @@
 	"name": "cj.themes",
 	"version": "0.1.0",
 	"title": "Themes",
-	"description": "Color themes and file icons for Pi Roam, from VS Code themes.",
+	"description": "VS Code's color themes and icons for Pi Roam.",
 	"requires": ["pi.chrome", "pi.preferences", "pi.transcript", "pi.harness"]
 }

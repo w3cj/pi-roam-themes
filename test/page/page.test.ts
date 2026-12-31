@@ -199,7 +199,9 @@ it("picks, adds, keeps and removes themes", async () => {
 		const own = await browser.evaluate(CANVAS);
 		// The first page says what is in use, and asks no site for anything.
 		await page.open("/?modal=pi.chrome.me/themes");
-		await browser.wait(`document.querySelector('[data-themes-row="dark"]')?.textContent === "Dark themeDefault"`);
+		await browser.wait(
+			`document.querySelector('[data-themes-row="dark"]')?.textContent === "Dark themePi Roam Default"`,
+		);
 		assert.deepEqual(SITES.asked, []);
 		await openRow(browser, "add");
 		await browser.wait(`document.activeElement?.matches("[data-themes-field]") === true`);
@@ -229,7 +231,7 @@ it("picks, adds, keeps and removes themes", async () => {
 		await browser.wait(`document.querySelector('${DARK_ROW}') !== null`);
 
 		// Preferences pick from the same themes.
-		await pick(browser, "Default");
+		await pick(browser, "Pi Roam Default");
 		await browser.wait(`${CANVAS} === ${JSON.stringify(own)}`);
 		await pick(browser, "Night");
 		await browser.wait(`${CANVAS} === "rgb(0, 0, 0)"`);
@@ -273,9 +275,9 @@ it("picks, adds, keeps and removes themes", async () => {
 		})()`);
 		await installShown(browser, "sea-0");
 		await paste(browser, "https://github.com/a/seas");
-		await press(browser, "Add all");
+		await press(browser, "Install all");
 		// All at once put none to use.
-		await browser.wait(`document.querySelector('button[aria-label="Use now: sea-47"]') !== null`);
+		await browser.wait(`document.querySelector('button[aria-label="Use: sea-47"]') !== null`);
 		await browser.click("[data-sheet-close]");
 		await browser.wait(`document.querySelector("[data-sheet-frame]") === null`);
 		await back(browser);
@@ -298,14 +300,14 @@ it("picks, adds, keeps and removes themes", async () => {
 		// One gone, or moved to the other mode, while in use: Default again. The other mode's pick stays.
 		await choose(browser, "Deep Sea", "Remove");
 		await browser.wait(`${CANVAS} === ${JSON.stringify(own)}`);
-		await browser.wait(`document.activeElement === ${choice("Default")}.querySelector("input")`);
+		await browser.wait(`document.activeElement === ${choice("Pi Roam Default")}.querySelector("input")`);
 		await browser.evaluate(`${choice("Night")}.querySelector("label").click()`);
 		await browser.wait(`${CANVAS} === "rgb(0, 0, 0)"`);
 		await choose(browser, "Night", "Move to light themes");
 		await browser.wait(`${CANVAS} === ${JSON.stringify(own)}`);
 		await back(browser);
 		await openRow(browser, "light");
-		await browser.wait(`${choice("Night")} !== null && ${choice("Default")}.dataset.current === ""`);
+		await browser.wait(`${choice("Night")} !== null && ${choice("Pi Roam Default")}.dataset.current === ""`);
 		await browser.wait(`document.body.textContent.includes("You're in dark mode now")`);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
@@ -373,8 +375,8 @@ it("browses vscodethemes.com, installs from it and uses what it installed", asyn
 		await browser.click(`button[aria-label="Install High Tide"]`);
 		await focused(browser, "In use: High Tide");
 		await browser.wait(`${CANVAS} === "rgb(17, 34, 51)"`);
-		await press(browser, "Add all");
-		await browser.wait(`document.querySelector('button[aria-label="Use now: MID-TIDE"]') !== null`);
+		await press(browser, "Install all");
+		await browser.wait(`document.querySelector('button[aria-label="Use: MID-TIDE"]') !== null`);
 		await key(browser, "Escape");
 		await browser.wait(`document.activeElement?.ariaLabel === "Install a.tide"`);
 		assert.equal(await browser.evaluate(`${card("a.tide")} !== null`), true);
@@ -689,7 +691,7 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 
 		await press(browser, "Reset");
 		await browser.wait(
-			`document.querySelectorAll("button").length > 0 && document.body.textContent.includes("Remove your color changes?")`,
+			`document.querySelectorAll("button").length > 0 && document.body.textContent.includes("color change")`,
 		);
 		await browser.evaluate(
 			`[...document.querySelectorAll("button")].filter((e) => e.textContent === "Reset").at(-1).click()`,
@@ -838,6 +840,31 @@ it("opens beside the chat, as wide as the tab", async () => {
 		await browser.wait(`document.querySelector('[data-themes-pane] [data-themes-page="interface-icons"]') !== null`);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
+
+it("opens from the command palette", async () => {
+	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: DESKTOP }, context);
+	const { browser } = page;
+	try {
+		for (const [name, view] of [
+			["Open Themes settings", "start"],
+			["Edit current theme", "colors"],
+		] as const) {
+			await page.open("/?app=pi.coding.app");
+			await browser.wait(`document.querySelector("[data-command-menu-button]") !== null`);
+			await browser.evaluate(`document.querySelector("[data-command-menu-button]").click()`);
+			await browser.wait(`document.querySelector('[role="combobox"]') !== null`);
+			await browser.evaluate(`document.querySelector('[role="combobox"]').focus()`);
+			await browser.call("Input.insertText", { text: "theme" });
+			const item = `document.querySelector('[data-command-row="${name}"]')`;
+			await browser.wait(`${item} !== null`);
+			await browser.evaluate(`${item}.click()`);
+			await browser.wait(`document.querySelector('[data-themes-page="${view}"]') !== null`);
+		}
+		assert.deepEqual(browser.errors, []);
 	} finally {
 		await page.close(context);
 	}

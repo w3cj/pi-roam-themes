@@ -61,6 +61,7 @@ export function ColorOverrides({ onShare }: { readonly onShare: () => void }) {
 	const [broken, setBroken] = useState<string>();
 	const [done, setDone] = useState(false);
 	const changed = useChanged();
+	const count = useMemo(() => readOverrides(saved ?? "").overrides.length, [saved]);
 
 	const onSave = async () => {
 		if (wrong === undefined) {
@@ -147,7 +148,7 @@ export function ColorOverrides({ onShare }: { readonly onShare: () => void }) {
 							setBroken(undefined);
 						}}
 						text={t("resetHint")}
-						title={t("resetTitle")}
+						title={t("resetTitle", count)}
 						trigger={<Button hierarchy="tertiary">{t("reset")}</Button>}
 					/>
 				)}

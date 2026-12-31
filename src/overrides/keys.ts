@@ -1,5 +1,5 @@
 // The colors a person can set over a theme's, by VS Code's own keys where one has the same single meaning, else by a
-// name after what it colors. `docs/overrides.md` lists them; `test/overrides/keys.test.ts` keeps the two in step.
+// name after what it colors. `docs/colors.md` lists them; `test/overrides/keys.test.ts` keeps the two in step.
 
 import type { EditorColors, Palette } from "../palette.ts";
 

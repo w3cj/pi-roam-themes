@@ -115,7 +115,7 @@ it("draws VS Code's icons or a set's in place of Pi Roam's, until Default is pic
 		assert.deepEqual(await browser.evaluate(file("a.ts")), [false, true, "rgba(0, 0, 0, 0)"]);
 		assert.deepEqual(await browser.evaluate(file("b")), [true, false, "rgba(0, 0, 0, 0)"]);
 
-		await pick("Default");
+		await pick("Pi Roam Default");
 		await browser.wait(`!${look(`${path("settings")}.parentElement`)}[0]`);
 		assert.equal(await browser.evaluate(`localStorage.getItem("cj.themes.interface-icons")`), null);
 		assert.deepEqual(browser.errors, []);

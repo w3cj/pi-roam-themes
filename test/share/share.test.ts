@@ -158,3 +158,10 @@ it("gives a theme of the person's own a name that is free, and leaves VS Code's 
 	);
 	assert.equal(readFiles(files.slice(1, 2), "Untitled", []).kind, "failed");
 });
+
+it("says where a theme's JSON is broken", () => {
+	const read = readText('{\n\t"type": "dark",\n\t"colors" {}\n}', "x", []);
+	assert.equal(read.kind === "failed" && read.why.line, 3);
+	const other = readText("PK not JSON", "x", []);
+	assert.equal(other.kind === "failed" && other.why.line, undefined);
+});
