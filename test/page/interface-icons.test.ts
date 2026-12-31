@@ -1,7 +1,7 @@
 // Interface icons in a real browser: VS Code's own and a set added from a link in place of Pi Roam's, there from the
 // first paint after a reload, given back, and drawn the way for Safari too. A full page, as they are laid over it all.
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, it } from "node:test";
@@ -12,6 +12,7 @@ import { STARTS } from "../../src/interface-icons/drawings.ts";
 import { fakeFetch, listed, packageOf } from "../install/fake-fetch.ts";
 import { fakeZip } from "../install/fake-zip.ts";
 import { fakeFont, square } from "../interface-icons/fake-font.ts";
+import { copyPlugin } from "./plugin-copy.ts";
 
 const SITES = fakeFetch({
 	...listed(),
@@ -41,11 +42,7 @@ globalThis.fetch = (input, init) =>
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const OWN = mkdtempSync(join(tmpdir(), "cj-themes-interface-"));
-// A copy without `node_modules`: Pi Roam refuses to build a plugin whose folder holds the Pi Roam it runs in.
-const PLUGIN = join(OWN, "themes");
-mkdirSync(PLUGIN);
-for (const name of ["src", "plugin.json", "README.md", "package.json"])
-	cpSync(join(ROOT, name), join(PLUGIN, name), { recursive: true });
+const PLUGIN = copyPlugin(ROOT, join(OWN, "themes"));
 
 after(() => {
 	globalThis.fetch = realFetch;

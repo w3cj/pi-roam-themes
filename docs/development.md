@@ -94,11 +94,30 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 - The text is a JSON object, in which comments and trailing commas are allowed, with the names
   `workbench.colorCustomizations` and `editor.tokenColorCustomizations`. Change only the value of the one you mean, and
   leave the rest of the text as it is: the comments are the person's.
-- On the page, the registry `cj.themes.override-checker`, version 1, has `check(text)`. It answers what in a text isn't used:
-  its `line`, and a `text` as message data. `useFill()` is a hook: the `name` of the theme in use, and `fill(text)`, the text
-  with its colors written in (`undefined`: it can't be read). It has no value while Themes is off.
+- On the page, the registry `cj.themes.override-checker`, version 1, has the following. It has no value while Themes is off.
+   - `check(text)`: what in a text isn't used. Each has its `line`, `from` and `to` (its place in the text), and a `text` as
+     message data.
+   - `useFill()`, a hook: the `name` of the theme in use, and `fill(text)`, the text with its colors written in
+     (`undefined`: it can't be read).
+   - `useShape()`, a hook: what the text can say, for an editor to offer and explain. Its form is `Group` in
+     `src/json-editor/shape.ts`: plain data, with each name, what it is for, facts about it, and the values to offer.
+- `from`, `to` and `useShape` came later than the rest: use them only where they are there.
 
 `src/overrides/contract.ts` has both.
+
+## The JSON editor
+
+`src/json-editor/` is CodeMirror with what JSON with comments needs, for **My color changes** and Pi Roam Styles. It knows
+nothing of either: it gets a text, its mistakes and a shape (`shape.ts`).
+
+- Pi Roam Styles has the same folder. `test/json-editor/same.test.ts` compares the two where both projects lie side by side:
+  change both.
+- It is drawn in a shadow root, as the page's security rules refuse the style elements CodeMirror adds. Its lists are in a
+  popover there, so nothing cuts them off, and they still belong to the dialog around them.
+- It reads the text with a few lines of its own (`tokens.ts`), as CodeMirror's JSON has no comments or trailing commas.
+- A plugin can't load code later: Pi Roam's build refuses `import()`. So the editor is in the page from the start, with
+  about 377 KB (123 KB compressed).
+- What each color is for is in `src/messages.ts` and `docs/overrides.md`, which a test compares.
 
 ## File icons
 

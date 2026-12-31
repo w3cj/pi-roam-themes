@@ -36,7 +36,8 @@ export function filledIn(text: string, theme: ThemeColors, name: string, names: 
 
 type Written = { readonly key: string; readonly color: string; readonly same: boolean };
 
-function colorOf(sets: Sets, { palette, editor, terminal, given }: DrawnColors): string | undefined {
+/** The color a theme has for what `sets` says. */
+export function colorOf(sets: Sets, { palette, editor, terminal, given }: DrawnColors): string | undefined {
 	if (sets.given === "line") return given?.line ?? lineOf(palette);
 	if (sets.given === "action") return given?.action ?? actionOf(palette);
 	if (sets.palette !== undefined) return palette[sets.palette];

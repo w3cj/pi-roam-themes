@@ -16,6 +16,9 @@ export type OverrideProblem = {
 	readonly kind: "unknownName" | "unknownColor" | "notColor" | "notObject";
 	/** The name it is about. */
 	readonly name: string;
+	/** What is wrong: the name, or its value. */
+	readonly from: number;
+	readonly to: number;
 };
 
 export type ReadOverrides = {
@@ -34,14 +37,14 @@ export function readOverrides(text: string): ReadOverrides {
 	if (read.node.kind !== "object") return { ...NONE, broken: { problem: "notObject", at: read.node.start } };
 	const overrides: Override[] = [];
 	const problems: OverrideProblem[] = [];
-	const tell = (kind: OverrideProblem["kind"], name: string, at: number) => {
-		problems.push({ kind, name, line: lineAt(text, at) });
+	const tell = (kind: OverrideProblem["kind"], name: string, from: number, to: number) => {
+		problems.push({ kind, name, from, to, line: lineAt(text, from) });
 	};
 	/** The colors in `node`; its parts for one theme come after those for all, to win over them. */
 	const group = (name: string, node: JsonNode, keys: Readonly<Record<string, Sets>>, themes?: readonly string[]) => {
-		if (node.kind !== "object") return tell("notObject", name, node.start);
+		if (node.kind !== "object") return tell("notObject", name, node.start, node.end);
 		const own: (() => void)[] = [];
-		for (const { name: key, start, value } of membersOf(node).values()) {
+		for (const { name: key, start, nameEnd, value } of membersOf(node).values()) {
 			const named = themes === undefined ? themesIn(key) : undefined;
 			if (named !== undefined) {
 				own.push(() => group(key, value, keys, named));
@@ -49,18 +52,18 @@ export function readOverrides(text: string): ReadOverrides {
 			}
 			const sets = Object.hasOwn(keys, key) ? keys[key] : undefined;
 			const color = colorIn(value, keys === TOKEN_KEYS);
-			if (sets === undefined) tell("unknownColor", key, start);
-			else if (color === undefined) tell("notColor", key, value.start);
+			if (sets === undefined) tell("unknownColor", key, start, nameEnd);
+			else if (color === undefined) tell("notColor", key, value.start, value.end);
 			else overrides.push({ sets, color, ...(themes === undefined ? {} : { themes }) });
 		}
 		for (const each of own) each();
 	};
-	for (const { name, start, value } of membersOf(read.node).values()) {
+	for (const { name, start, nameEnd, value } of membersOf(read.node).values()) {
 		if (name === COLORS) group(name, value, COLOR_KEYS);
 		else if (name === TOKENS) group(name, value, TOKEN_KEYS);
-		else tell("unknownName", name, start);
+		else tell("unknownName", name, start, nameEnd);
 	}
-	return { overrides, problems: problems.toSorted((a, b) => a.line - b.line) };
+	return { overrides, problems: problems.toSorted((a, b) => a.from - b.from) };
 }
 
 /** The themes a key such as `[Nord]` or `[Nord][Dracula]` is for; `undefined`: it names none. */

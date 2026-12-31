@@ -6,7 +6,12 @@ import type { Remark } from "./contract.ts";
 import { readOverrides } from "./read.ts";
 
 export function remarksOn(text: string): readonly Remark[] {
-	return readOverrides(text).problems.map(({ line, kind, name }) => ({ line, text: messages.message(kind, name) }));
+	return readOverrides(text).problems.map(({ line, from, to, kind, name }) => ({
+		line,
+		from,
+		to,
+		text: messages.message(kind, name),
+	}));
 }
 
 export const BROKEN = {

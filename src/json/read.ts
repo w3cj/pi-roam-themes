@@ -7,8 +7,13 @@ export type JsonNode = { readonly start: number; readonly end: number } & (
 	| { readonly kind: "plain"; readonly value: string | number | boolean | null }
 );
 
-/** `start`: where its name does. */
-export type Member = { readonly name: string; readonly start: number; readonly value: JsonNode };
+/** `start` and `nameEnd`: where its name does, quotes and all. */
+export type Member = {
+	readonly name: string;
+	readonly start: number;
+	readonly nameEnd: number;
+	readonly value: JsonNode;
+};
 
 /** What is wrong with a text, in the order it is read: only the first is told. */
 export type JsonProblem = "value" | "name" | "colon" | "comma" | "string" | "comment" | "end" | "deep" | "after";
@@ -86,11 +91,12 @@ export function readJson(text: string): ReadJson {
 				if (at >= text.length) throw new Wrong("end", at);
 				if (text[at] !== '"') throw new Wrong("name", at);
 				const name = string();
+				const nameEnd = at;
 				skip();
 				if (text[at] !== ":") throw new Wrong("colon", at);
 				at += 1;
 				skip();
-				members.push({ name, start: named, value: value(depth + 1) });
+				members.push({ name, start: named, nameEnd, value: value(depth + 1) });
 			});
 			return { kind: "object", members, start, end: at };
 		}

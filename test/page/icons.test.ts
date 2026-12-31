@@ -1,7 +1,7 @@
 // File icons in a real browser: a set added from a pasted link, drawn on the Files tree and a file's tab, kept over a
 // reload, and taken away again. A full page, as the icons are laid over Pi Roam's own rows.
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, it } from "node:test";
@@ -13,6 +13,7 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { DESKTOP, ids, openPage, owner } from "@earendil-works/pi-roam/v1/testing";
 import { fakeFetch, listed, packageOf } from "../install/fake-fetch.ts";
 import { fakeZip } from "../install/fake-zip.ts";
+import { copyPlugin } from "./plugin-copy.ts";
 
 const svg = (color: string) =>
 	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="${color}"/></svg>`;
@@ -49,11 +50,7 @@ globalThis.fetch = (input, init) =>
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const OWN = mkdtempSync(join(tmpdir(), "cj-themes-icons-"));
-// A copy without `node_modules`: Pi Roam refuses to build a plugin whose folder holds the Pi Roam it runs in.
-const PLUGIN = join(OWN, "themes");
-mkdirSync(PLUGIN);
-for (const name of ["src", "plugin.json", "README.md", "package.json"])
-	cpSync(join(ROOT, name), join(PLUGIN, name), { recursive: true });
+const PLUGIN = copyPlugin(ROOT, join(OWN, "themes"));
 const FOLDER = join(OWN, "project");
 mkdirSync(join(FOLDER, "src"), { recursive: true });
 for (const name of ["main.ts", "notes", `odd "].ts`]) writeFileSync(join(FOLDER, name), "");

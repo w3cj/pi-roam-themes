@@ -11,8 +11,16 @@
 		"format": "oxfmt",
 		"lint": "oxlint --deny-warnings",
 		"check": "tsc -p . && oxlint --deny-warnings && oxfmt --check && pi-roam plugin check .",
-		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/{convert,icons,row-icons,interface-icons,install,browse,library,apply,terminal,json,overrides}/*.test.ts\"",
+		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/{convert,icons,row-icons,interface-icons,install,browse,library,apply,terminal,json,json-editor,overrides}/*.test.ts\"",
 		"test:page": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=30000 --test-force-exit \"test/page/*.test.ts\""
+	},
+	"dependencies": {
+		"@codemirror/autocomplete": "6.20.4",
+		"@codemirror/commands": "6.11.2",
+		"@codemirror/language": "6.13.1",
+		"@codemirror/lint": "6.9.8",
+		"@codemirror/state": "6.7.6",
+		"@codemirror/view": "6.44.3"
 	},
 	"devDependencies": {
 		"@earendil-works/pi-roam": "1.12.0",

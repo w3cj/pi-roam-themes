@@ -1,7 +1,7 @@
 // Icons of sessions and projects in a real browser: suggested from a name, picked with the keyboard and the pointer,
 // there from the first paint after a reload, and removed. A full page, as they are laid over the coding app's sidebar.
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, it } from "node:test";
@@ -11,14 +11,11 @@ import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { DESKTOP, ids, openPage, owner } from "@earendil-works/pi-roam/v1/testing";
+import { copyPlugin } from "./plugin-copy.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const OWN = mkdtempSync(join(tmpdir(), "cj-themes-rows-"));
-// A copy without `node_modules`: Pi Roam refuses to build a plugin whose folder holds the Pi Roam it runs in.
-const PLUGIN = join(OWN, "themes");
-mkdirSync(PLUGIN);
-for (const name of ["src", "plugin.json", "README.md", "package.json"])
-	cpSync(join(ROOT, name), join(PLUGIN, name), { recursive: true });
+const PLUGIN = copyPlugin(ROOT, join(OWN, "themes"));
 const FOLDER = join(OWN, "project");
 mkdirSync(FOLDER);
 

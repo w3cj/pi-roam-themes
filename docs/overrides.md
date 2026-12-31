@@ -23,6 +23,8 @@ color changes**, write for example:
 wrote stays. Nothing looks different until you change one and press **Save**. A color that would change something just by
 being written is a comment: remove its slashes to use it.
 
+- The editor offers names, your themes and colors as you type, or with Control+Space, and says what each is for. The square
+  before a color opens a color picker. Tab indents: to leave with Tab, press Control+M first.
 - They need a theme in use: Pi Roam's own colors can't be changed this way.
 - A color for one theme wins over the same one for all. The name is the theme's, as the page of its mode lists it; capitals don't
   matter. `[Nord][Dracula Theme]` is for two.
@@ -31,7 +33,7 @@ being written is a comment: remove its slashes to use it.
 - The theme itself isn't changed. Take a color away, and the theme's own is back.
 - What is worked out from a color follows it, such as a button under the pointer. Parts that have the page's background or
   text color follow those two.
-- Names and values that can't be used are listed under the text. The rest still works.
+- Names and values that can't be used are underlined, and listed under the text. The rest still works.
 
 ## Colors of the page
 
@@ -48,7 +50,7 @@ one for. Those marked Styles show only in plugins that draw them, such as
 | `textLink.foreground`                                                                                                                                                                                                         | Links, and what is switched on                  |
 | `textButton.foreground` ★                                                                                                                                                                                                     | Buttons that are only text                      |
 | `button.background`                                                                                                                                                                                                           | Buttons                                         |
-| `button.foreground`                                                                                                                                                                                                           | Their text                                      |
+| `button.foreground`                                                                                                                                                                                                           | Text on buttons                                 |
 | `fill.secondary` ★                                                                                                                                                                                                            | Code blocks, labels, quiet buttons and messages |
 | `menu.background`                                                                                                                                                                                                             | Menus, popups and the band behind tabs          |
 | `menu.selectionBackground`                                                                                                                                                                                                    | A menu's selected row (Styles)                  |
@@ -67,18 +69,29 @@ one for. Those marked Styles show only in plugins that draw them, such as
 | `sideBarSectionHeader.foreground`                                                                                                                                                                                             | The headings in a sidebar (Styles)              |
 | `editorGroupHeader.tabsBackground`                                                                                                                                                                                            | Behind the tabs (Styles)                        |
 | `input.background`                                                                                                                                                                                                            | Text fields (Styles)                            |
-| `input.border`                                                                                                                                                                                                                | Their border (Styles)                           |
+| `input.border`                                                                                                                                                                                                                | The border of text fields (Styles)              |
 | `chat.requestBubbleBackground`                                                                                                                                                                                                | Your messages (Styles)                          |
 | `textPreformat.background`                                                                                                                                                                                                    | Behind inline code (Styles)                     |
 | `textPreformat.foreground`                                                                                                                                                                                                    | Inline code (Styles)                            |
 | `terminal.background`                                                                                                                                                                                                         | Terminals                                       |
-| `terminal.foreground`                                                                                                                                                                                                         | Their text                                      |
-| `terminalCursor.foreground`                                                                                                                                                                                                   | Their cursor                                    |
-| `terminal.selectionBackground`                                                                                                                                                                                                | What is selected in them                        |
-| `terminal.ansiBlack`, `terminal.ansiRed`, `terminal.ansiGreen`, `terminal.ansiYellow`, `terminal.ansiBlue`, `terminal.ansiMagenta`, `terminal.ansiCyan`, `terminal.ansiWhite`                                                 | Their eight colors                              |
+| `terminal.foreground`                                                                                                                                                                                                         | Text in terminals                               |
+| `terminalCursor.foreground`                                                                                                                                                                                                   | The cursor in terminals                         |
+| `terminal.selectionBackground`                                                                                                                                                                                                | What is selected in terminals                   |
+| `terminal.ansiBlack`, `terminal.ansiRed`, `terminal.ansiGreen`, `terminal.ansiYellow`, `terminal.ansiBlue`, `terminal.ansiMagenta`, `terminal.ansiCyan`, `terminal.ansiWhite`                                                 | Black, red and so on in terminals               |
 | `terminal.ansiBrightBlack`, `terminal.ansiBrightRed`, `terminal.ansiBrightGreen`, `terminal.ansiBrightYellow`, `terminal.ansiBrightBlue`, `terminal.ansiBrightMagenta`, `terminal.ansiBrightCyan`, `terminal.ansiBrightWhite` | The same, bright                                |
 
 ## Colors of code
 
-In `editor.tokenColorCustomizations`: `comments`, `strings`, `keywords`, `numbers`, `types`, `functions` and `variables`.
+In `editor.tokenColorCustomizations`.
+
+| Name        | What it colors                               |
+| ----------- | -------------------------------------------- |
+| `comments`  | Comments                                     |
+| `strings`   | Text in quotes                               |
+| `keywords`  | Words of the language, such as if and return |
+| `numbers`   | Numbers                                      |
+| `types`     | Names of types                               |
+| `functions` | Names of functions                           |
+| `variables` | Names of variables                           |
+
 VS Code's finer rules (`textMateRules`) aren't used, as Pi Roam has one color for each.

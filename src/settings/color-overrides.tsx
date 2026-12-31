@@ -1,15 +1,18 @@
 // The person's own colors over their themes, edited as the text they are kept as.
 
-import { Button, Text, TextArea } from "@earendil-works/elanor-react";
+import { Button, Text } from "@earendil-works/elanor-react";
 import { ConfirmPopover, ErrorLine, useAction, useMessages, useMessageText } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { JsonEditor, type JsonEditorHandle } from "../json-editor/json-editor.tsx";
+import { rangeAt } from "../json-editor/marks.ts";
 import { lineAt } from "../json/read.ts";
 import { messages } from "../messages.ts";
 import { Overrides } from "../overrides/contract.ts";
 import { readOverrides } from "../overrides/read.ts";
 import { BROKEN, remarksOn } from "../overrides/remarks.ts";
 import { useFill } from "../overrides/use-fill.ts";
+import { useShape } from "../overrides/use-shape.ts";
 import styles from "./themes-section.module.css";
 
 const EXAMPLE = `{
@@ -35,7 +38,7 @@ export function ColorOverrides() {
 	const messageText = useMessageText();
 	const [saved, save] = usePreference(Overrides);
 	const saving = useAction();
-	const field = useRef<HTMLTextAreaElement>(null);
+	const field = useRef<JsonEditorHandle>(null);
 	/** What is typed; `undefined`: what is saved, whoever changes it. */
 	const [typed, setTyped] = useState(unsaved);
 	useEffect(() => {
@@ -46,6 +49,13 @@ export function ColorOverrides() {
 	const remarks = useMemo(() => remarksOn(text), [text]);
 
 	const theme = useFill();
+	const shape = useShape();
+	const marks = useMemo(() => {
+		const wrong = readOverrides(text).broken;
+		return wrong === undefined
+			? remarks.map(({ from, to, text: what }) => ({ from, to, text: messageText(what) }))
+			: [{ ...rangeAt(text, wrong.at), text: t(BROKEN[wrong.problem]) }];
+	}, [text, remarks, messageText, t]);
 
 	const type = (next: string) => {
 		setTyped(next);
@@ -56,8 +66,8 @@ export function ColorOverrides() {
 		const wrong = readOverrides(text).broken;
 		if (wrong === undefined) return false;
 		setBroken(t("atLine", lineAt(text, wrong.at), t(BROKEN[wrong.problem])));
-		field.current?.focus();
-		field.current?.setSelectionRange(wrong.at, wrong.at + 1);
+		const { from, to } = rangeAt(text, wrong.at);
+		field.current?.select(from, to);
 		return true;
 	};
 	const onSave = async () => {
@@ -70,18 +80,16 @@ export function ColorOverrides() {
 	return (
 		<section className={`${styles.group} ${styles.changes}`} data-color-overrides="">
 			<Text>{t("changesHint")}</Text>
-			<TextArea
-				aria-invalid={broken !== undefined}
-				aria-label={t("changesText")}
-				autoCapitalize="off"
-				autoCorrect="off"
-				className={styles.json}
-				monospace
-				onValueChange={type}
+			<JsonEditor
+				changed={typed !== undefined}
+				invalid={broken !== undefined}
+				lines={{ least: 6, most: 20 }}
+				marks={marks}
+				onText={type}
 				ref={field}
-				rows={Math.min(20, Math.max(6, text.split("\n").length))}
-				spellCheck={false}
-				value={text}
+				shape={shape}
+				text={text}
+				words={{ label: t("changesText"), leave: t("editorLeave"), pick: t("editorPick") }}
 			/>
 			<ErrorLine text={broken ?? saving.error} />
 			{remarks.length === 0 ? null : (

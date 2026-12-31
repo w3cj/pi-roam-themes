@@ -2,6 +2,8 @@
 
 ### Added
 
+- An editor for My color changes, with colored text, names, themes and colors as you type, a color picker, and mistakes
+  underlined.
 - A button that fills in the colors of the theme in use, to change them from there.
 - File icons from VS Code icon themes, such as vscode-icons, Material Icon Theme and Seti: beside files and folders in
   Files, on tabs, in changes and on files mentioned in messages.

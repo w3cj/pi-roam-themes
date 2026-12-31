@@ -1,6 +1,6 @@
 // The whole page in a real browser: themes added, picked, kept over a reload and removed; found by links and browsing.
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, it } from "node:test";
@@ -22,6 +22,8 @@ import {
 	theme,
 	tree,
 } from "../install/fake-fetch.ts";
+import { editorIn, pressKey, takeOffer, typeKeys, write } from "./json-field.ts";
+import { copyPlugin } from "./plugin-copy.ts";
 
 const PICTURE = `<svg viewBox="0 0 460 331" xmlns="http://www.w3.org/2000/svg"><rect width="460" height="331" fill="#112233"/></svg>`;
 
@@ -87,11 +89,7 @@ globalThis.fetch = (input, init) =>
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
-// A copy without `node_modules`: Pi Roam refuses to build a plugin whose folder holds the Pi Roam it runs in.
-const PLUGIN = join(mkdtempSync(join(tmpdir(), "cj-themes-")), "themes");
-mkdirSync(PLUGIN);
-for (const name of ["src", "plugin.json", "README.md", "package.json"])
-	cpSync(join(ROOT, name), join(PLUGIN, name), { recursive: true });
+const PLUGIN = copyPlugin(ROOT, join(mkdtempSync(join(tmpdir(), "cj-themes-")), "themes"));
 
 const SHOTS = process.env.THEME_SHOTS;
 
@@ -604,11 +602,8 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
 	const { browser } = page;
 	const part = "[data-color-overrides]";
-	const type = async (text: string) => {
-		await browser.click(`${part} textarea`);
-		await browser.evaluate("document.activeElement.select()");
-		await browser.call("Input.insertText", { text });
-	};
+	const editor = editorIn(part);
+	const type = (text: string) => write(browser, part, text);
 	const says = (text: string) =>
 		browser.wait(`document.querySelector("${part}").textContent.includes(${JSON.stringify(text)})`);
 	try {
@@ -635,7 +630,7 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 		await shot(browser, "overrides");
 		await browser.reload();
 		assert.equal(await browser.evaluate(CANVAS), "rgb(16, 32, 48)");
-		await browser.wait(`document.querySelector("${part} textarea")?.value.includes("// Mine")`);
+		await browser.wait(`${editor.text}.includes("// Mine")`);
 		await press(browser, "Reset");
 		await browser.wait(
 			`document.querySelectorAll("button").length > 0 && document.body.textContent.includes("Remove your color changes?")`,
@@ -644,7 +639,86 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 			`[...document.querySelectorAll("button")].filter((e) => e.textContent === "Reset").at(-1).click()`,
 		);
 		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
-		await browser.wait(`document.querySelector("${part} textarea").value === ""`);
+		await browser.wait(`${editor.text} === ""`);
+		assert.deepEqual(browser.errors, []);
+		assert.deepEqual(page.server.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
+
+it("offers colors and themes while typing, and changes a color with the picker", async () => {
+	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: DESKTOP, colorScheme: "dark" }, context);
+	const { browser } = page;
+	const editor = editorIn("[data-color-overrides]");
+	const offers = async (what: string) => browser.wait(`${editor.offers}.includes(${JSON.stringify(what)})`);
+	const reads = async (text: string) => browser.wait(`${editor.text} === ${JSON.stringify(text)}`);
+	try {
+		await page.open("/?modal=pi.chrome.me/themes/add");
+		const reef = {
+			name: "Reef",
+			type: "dark",
+			colors: { "editor.background": "#282a36", "editor.foreground": "#eee" },
+		};
+		await paste(browser, JSON.stringify(reef));
+		await installShown(browser, "Reef");
+		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
+		await back(browser);
+		await openRow(browser, "colors");
+		// The brace is closed, and the line under it stands in.
+		await browser.wait(`${editor.content}?.isContentEditable === true`);
+		await browser.evaluate(`${editor.content}.focus()`);
+		await typeKeys(browser, "{");
+		await browser.enter();
+		await reads("{\n\t\n}");
+		await typeKeys(browser, '"');
+		await offers("workbench.colorCustomizations");
+		// Escape closes the list, and not the dialog too.
+		await browser.escape();
+		await browser.wait(`${editor.offers}.length === 0`);
+		assert.equal(await browser.evaluate(`document.querySelector("[data-color-overrides]") === null`), false);
+		await typeKeys(browser, "wor");
+		await offers("workbench.colorCustomizations");
+		await takeOffer(browser);
+		// Both the colors and the theme, for the names there.
+		await offers("[Reef]");
+		await typeKeys(browser, '"editor.ba');
+		await offers("editor.background");
+		await browser.wait(`${editor.root}.querySelector(".cm-completionInfo")?.textContent.includes("The page")`);
+		await takeOffer(browser);
+		await offers("#282a36");
+		await takeOffer(browser);
+		const text = (color: string) =>
+			`{\n\t"workbench.colorCustomizations": {\n\t\t"editor.background": "${color}",\n\t},\n}`;
+		await reads(text("#282a36"));
+
+		const input = `${editor.root}.querySelector(".cm-swatch input")`;
+		await browser.evaluate(
+			`((input) => { input.value = "#102030"; input.dispatchEvent(new Event("change")); })(${input})`,
+		);
+		await reads(text("#102030"));
+		await browser.evaluate(`${editor.content}.focus()`);
+		await pressKey(browser, "z", 90, { modifiers: process.platform === "darwin" ? 4 : 2 });
+		await reads(text("#282a36"));
+
+		// A theme's colors are one step to take back.
+		await write(browser, "[data-color-overrides]", "{}");
+		await browser.wait(`${editor.text} === "{}"`);
+		await browser.click("[data-fill-colors]");
+		await browser.wait(`${editor.text}.includes('"[Reef]"')`);
+		await browser.evaluate(`${editor.content}.focus()`);
+		await pressKey(browser, "z", 90, { modifiers: process.platform === "darwin" ? 4 : 2 });
+		await reads("{}");
+		// Tab indents, and leaves after Control+M.
+		await pressKey(browser, "Tab", 9);
+		await reads("\t{}");
+		await pressKey(browser, "m", 77, { modifiers: 2 });
+		await pressKey(browser, "Tab", 9);
+		assert.equal(await browser.evaluate(`document.activeElement.hasAttribute("data-json-editor")`), false);
+
+		// A mistake is underlined.
+		await write(browser, "[data-color-overrides]", '{ "workbench.colorCustomizations": { "foregroun": "#fff" } }');
+		await browser.wait(`${editor.root}.querySelector(".cm-lintRange")?.textContent === '"foregroun"'`);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
 	} finally {
