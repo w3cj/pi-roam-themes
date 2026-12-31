@@ -61,6 +61,8 @@ color, or [install one from a link, file or JSON](docs/installing-themes.md).
 Change a theme, and **Share theme** gives you all of it as JSON. Put it in a [GitHub gist](https://gist.github.com) and send
 the link.
 
+![A changed theme as JSON beside a session, ready to copy or download](docs/images/share-theme.png)
+
 **Install theme from link, file or JSON** takes that link, a file or pasted JSON. You see it before you install it.
 [More about sharing](docs/colors.md#share-theme)
 
