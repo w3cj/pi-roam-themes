@@ -4,6 +4,7 @@ import { it } from "node:test";
 import { colorNamed, faintTexts } from "../../src/agent/contrast.ts";
 import { colorProblems, makeTheme } from "../../src/agent/make-theme.ts";
 import { colorsText, DESCRIPTION, GUIDE, INSTRUCTIONS } from "../../src/agent/words.ts";
+import { isBlue } from "../../src/color.ts";
 import { COLOR_KEYS, TOKEN_KEYS } from "../../src/overrides/keys.ts";
 
 const PAPER = {
@@ -20,6 +21,9 @@ it("uses the colors as they are, and works the others out", () => {
 	for (const [name, color] of Object.entries(PAPER)) assert.equal(colorNamed(made.theme, name), color, name);
 	const action = makeTheme("Paper", "light", { ...PAPER, "textButton.foreground": "#123456" });
 	assert.ok(action.kind === "made" && colorNamed(action.theme, "textButton.foreground") === "#123456");
+	const accent = makeTheme("Paper", "light", { ...PAPER, "textLink.foreground": "#8a4b2f" });
+	assert.ok(accent.kind === "made" && isBlue(accent.theme.palette.information));
+	assert.equal(colorNamed(accent.theme, "textButton.foreground"), "#8a4b2f");
 	assert.deepEqual(made.faint, []);
 	assert.equal("foreground" in made.workedOut, false);
 	assert.match(made.workedOut.descriptionForeground ?? "", /^#[0-9a-f]{6}$/);

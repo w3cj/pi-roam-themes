@@ -48,7 +48,8 @@ export const GUIDE = `# Making a theme, or copying a screenshot's colors
      A sidebar's own text and headings are often between the two: sideBar.foreground, sideBarSectionHeader.foreground.
    - panel.border: lines, often hardly there. list.activeSelectionBackground and list.hoverBackground: rows, on the page and
      on the sidebar, so pick what shows on both.
-   - button.background is the one strong button, textLink.foreground the accent as text, which text buttons and marks follow.
+   - button.background is the one strong button, textLink.foreground the accent as text, which text buttons follow. editorInfo.foreground is the
+     theme's blue, also of blue icons and people's names, so don't give it another hue.
      In an app with one accent it is the same hue for both and focusBorder, but as text often a little darker, to be
      readable on the page. Colored dots and labels aren't roles: use them for warnings, success, errors and code, darker too.
    - Code, if none is seen: a few calm colors that go with the accent, comments near the quiet text.

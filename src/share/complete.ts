@@ -20,7 +20,6 @@ const SCOPES: Readonly<Record<string, readonly string[]>> = {
 const LIKE: readonly (readonly [name: string, other: string])[] = [
 	["list.inactiveSelectionBackground", "fill.secondary"],
 	["terminal.ansiGreen", "successForeground"],
-	["editorInfo.foreground", "textLink.foreground"],
 	["textPreformat.foreground", "foreground"],
 	["textPreformat.background", "fill.secondary"],
 ];

@@ -50,7 +50,10 @@ export function makeTheme(name: string, mode: Mode, colors: Colors): Made {
 	if (problems.length > 0) return { kind: "problems", problems };
 
 	// What was given is used as it is, also where a theme from elsewhere would be made easier to read.
-	const drawn = withOverrides(completed(colors), [], readOverrides(colorsText(colors)).overrides);
+	const link = colors["textLink.foreground"];
+	// Text buttons go with the accent. Information keeps a blue of its own: icons and people's names in blue are drawn in it.
+	const set = link === undefined ? colors : { "textButton.foreground": link, ...colors };
+	const drawn = withOverrides(completed(colors), [], readOverrides(colorsText(set)).overrides);
 	const others = [...Object.keys(COLOR_KEYS), ...Object.keys(TOKEN_KEYS)].filter(
 		(each) => colors[each] === undefined && !each.startsWith("terminal.ansi"),
 	);
