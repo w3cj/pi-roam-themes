@@ -104,7 +104,7 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 
 ## The JSON editor
 
-`src/json-editor/` is CodeMirror with what JSON with comments needs, for **My color changes** and Pi Roam Styles. It knows
+`src/json-editor/` is CodeMirror with what JSON with comments needs, for **Edit current theme** and Pi Roam Styles. It knows
 nothing of either: it gets a text, its mistakes and a shape (`shape.ts`).
 
 - Pi Roam Styles has the same folder. `test/json-editor/same.test.ts` compares the two where both projects lie side by side:

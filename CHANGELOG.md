@@ -5,7 +5,7 @@
 - System, light or dark mode in the settings too.
 - With session icons, sessions stand in from their project.
 - Session icons follow the picked interface icons, where the set has them.
-- An editor for My color changes, with colored text, names, themes and colors as you type, a color picker, and mistakes
+- An editor for your own colors, with colored text, names, themes and colors as you type, a color picker, and mistakes
   underlined.
 - A button that fills in the colors of the theme in use, to change them from there.
 - File icons from VS Code icon themes, such as vscode-icons, Material Icon Theme and Seti: beside files and folders in
@@ -15,7 +15,7 @@
 - Icons for sessions and projects in the coding app's sidebar: pick one, with a color, from 248 built-in icons or your file
   icon set. Sessions without one get an icon from their name, with technologies drawn by your file icon set, or a chat
   bubble, or nothing.
-- My color changes: your own colors over a theme's, for all themes or one, as JSON in the form of VS Code's settings. See
+- Edit current theme: your own colors over a theme's, for all themes or one, as JSON in the form of VS Code's settings. See
   [Your own colors](docs/overrides.md).
 - The settings can be open beside a chat, to see changes as you make them.
 - Terminals take the theme's colors.

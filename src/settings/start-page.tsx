@@ -47,6 +47,7 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 					<ThemeRow go={go} mode="dark" />
 					<ThemeRow go={go} mode="light" />
 					<ChangesRow go={go} />
+					<PageRow go={go} label={t("addFrom")} view="add" />
 				</RowList>
 			</section>
 			<section>
@@ -62,12 +63,6 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 						options={SESSION_ICONS.map((value) => ({ value, label: t(`sessionIcons_${value}`) }))}
 						value={sessions}
 					/>
-				</RowList>
-			</section>
-			<section>
-				<RowHeading>{t("add")}</RowHeading>
-				<RowList>
-					<PageRow go={go} label={t("addFrom")} view="add" />
 				</RowList>
 			</section>
 		</div>
@@ -149,7 +144,7 @@ function ChangesRow({ go }: { readonly go: Go }) {
 	const count = useMemo(() => (text === undefined ? undefined : readOverrides(text).overrides.length), [text]);
 	return (
 		<PageRow go={go} label={t("changes")} view="colors">
-			{count === undefined ? null : <span className={styles.name}>{t("changesCount", count)}</span>}
+			{count === undefined || count === 0 ? null : <span className={styles.name}>{t("changesCount", count)}</span>}
 		</PageRow>
 	);
 }

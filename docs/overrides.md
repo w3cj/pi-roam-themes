@@ -1,7 +1,7 @@
 # Your own colors
 
-Change single colors of a theme, in the form of VS Code's settings. Under **Settings → Preferences → Themes → My
-color changes**, write for example:
+Change single colors of a theme, in the form of VS Code's settings. Under **Settings → Preferences → Themes → Edit
+current theme**, write for example:
 
 ```jsonc
 {
