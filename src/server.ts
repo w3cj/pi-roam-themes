@@ -10,6 +10,7 @@ import { PicksBefore, SWITCHES, ThemesAsk, ThemesToolsKind } from "./agent/contr
 import { HEAD_SCRIPT } from "./apply/sheet.ts";
 import { serveSite } from "./browse/server.ts";
 import { PickedIcons } from "./icons/contract.ts";
+import { keptPopular } from "./icons/popular.ts";
 import { serveIcons } from "./icons/server.ts";
 import { serveInstall } from "./install/server.ts";
 import { PickedInterface } from "./interface-icons/contract.ts";
@@ -34,8 +35,9 @@ export default defineFacet((host, self) => {
 	]);
 	self.contribute(PageHeadScripts, { source: HEAD_SCRIPT, when: "always" });
 	serveInstall(host);
-	serveSite(host);
-	serveIcons(host);
+	const popular = keptPopular();
+	serveSite(host, popular);
+	serveIcons(host, popular);
 	serveRowIcons(host);
 	serveToolSwitches(host, ThemesToolsKind, SWITCHES, Switches);
 	serveRequestTypes(self, [ThemesAsk]);

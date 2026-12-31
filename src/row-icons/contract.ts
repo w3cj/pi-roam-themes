@@ -25,6 +25,18 @@ const LineSchema = obj({
 export const RowIconSchema = union([LineSchema, obj({ kind: lit("picture"), picture: str() })]);
 export type RowIcon = Static<typeof RowIconSchema>;
 
+/** What a row is given. `image`: a picture in base64. `own`: what the row has without a pick. */
+export const GivenIconSchema = union([
+	LineSchema,
+	obj({
+		kind: lit("image"),
+		type: oneOf(...IMAGE_TYPES),
+		data: str({ max: 400_000, pattern: "^[A-Za-z0-9+/]+={0,2}$" }),
+	}),
+	obj({ kind: lit("own") }),
+]);
+export type GivenIcon = Static<typeof GivenIconSchema>;
+
 const RowSchema = obj({ workspace: str(), icon: RowIconSchema });
 export type IconRow = Static<typeof RowSchema>;
 
@@ -51,21 +63,7 @@ export const RowIcons = themesPlugin.remote("row-icons", {
 	admission: obj({ person: PersonId }),
 	state: { icons: arr(RowSchema) },
 	methods: {
-		/** `image`: a picture in base64. `own`: what the row has without a pick. */
-		set: method(
-			obj({
-				workspace: str({ min: 1, max: 200 }),
-				icon: union([
-					LineSchema,
-					obj({
-						kind: lit("image"),
-						type: oneOf(...IMAGE_TYPES),
-						data: str({ max: 400_000, pattern: "^[A-Za-z0-9+/]+={0,2}$" }),
-					}),
-					obj({ kind: lit("own") }),
-				]),
-			}),
-		),
+		set: method(obj({ workspace: str({ min: 1, max: 200 }), icon: GivenIconSchema })),
 		/** The person's pictures `ids`, in their order: fewer when the rest would be too much at once. */
 		pictures: method(
 			obj({ ids: arr(str({ max: 100 }), { max: MOST_PICTURES }) }),

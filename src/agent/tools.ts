@@ -24,7 +24,9 @@ import { LONGEST_SEARCH, PAGE, SORTS, ThemeSite } from "../browse/contract.ts";
 import { SITE } from "../browse/site-address.ts";
 import { LONGEST_LINK } from "../install/contract.ts";
 import { messages } from "../messages.ts";
-import { type Ask, MODES, type SWITCHES, ThemesAsk, ThemesToolsKind } from "./contract.ts";
+import { ICON_COLORS, SESSION_ICONS } from "../row-icons/contract.ts";
+import { lineCalled, linesNamed } from "../row-icons/search.ts";
+import { type Ask, type Change, MODES, type SWITCHES, ThemesAsk, ThemesToolsKind } from "./contract.ts";
 import { colorProblems, makeTheme } from "./make-theme.ts";
 import { mainColors } from "./picture-colors.ts";
 import { colorsText, GUIDE } from "./words.ts";
@@ -34,25 +36,55 @@ const About = described(
 	"One short line on the card, for the person: what they will see, such as “A warm light theme”.",
 );
 
+/** For change and create alike, so a whole makeover is one card. With a title, `api()` writes it out once. */
+const Icons = obj(
+	{
+		files: opt(described(str({ min: 1, max: 300 }), "An extension from find, a set of theirs by its name, or none.")),
+		interface: opt(described(str({ min: 1, max: 300 }), "The same for Pi Roam's own; Codicons need no install.")),
+		sessions: opt(described(oneOf(...SESSION_ICONS), "What sessions have by themselves; suggested: by their name.")),
+		rows: opt(
+			described(
+				map(union([obj({ icon: str({ max: 100 }), color: opt(oneOf(...ICON_COLORS)) }), nul()])),
+				"By name of a session or project, or “this session”: { icon: from find, color? }, or null for the automatic one.",
+			),
+		),
+	},
+	{ title: "Icons" },
+);
+
+/** The icons asked for, or what is wrong with them. */
+function iconsOf({ files, interface: own, sessions, rows }: Static<typeof Icons> = {}):
+	| { readonly given: Pick<Change, "fileIcons" | "interfaceIcons" | "sessionIcons" | "rowIcons"> }
+	| readonly string[] {
+	const problems: string[] = [];
+	const rowIcons: NonNullable<Change["rowIcons"]> = {};
+	for (const [name, asked] of Object.entries(rows ?? {})) {
+		const line = asked === null ? undefined : lineCalled(asked.icon);
+		if (asked === null) rowIcons[name] = null;
+		else if (line !== undefined) rowIcons[name] = { id: line.id, color: asked.color ?? "default" };
+		else {
+			const like = linesNamed(asked.icon).slice(0, 5);
+			const more = like.length === 0 ? "" : ` Like it: ${like.map(({ title }) => title).join(", ")}.`;
+			problems.push(`There is no icon “${asked.icon}”.${more} find lists them all.`);
+		}
+	}
+	if (problems.length > 0) return problems;
+	return {
+		given: {
+			...(files === undefined ? {} : { fileIcons: files }),
+			...(own === undefined ? {} : { interfaceIcons: own }),
+			...(sessions === undefined ? {} : { sessionIcons: sessions }),
+			...(rows === undefined ? {} : { rowIcons }),
+		},
+	};
+}
+
 const Result = obj({
 	done: described(bool(), "Whether it happened."),
 	said: opt(described(str(), "Why it didn't, or what to know about it.")),
 	card: described(str<RequestId>(), "What undo takes to go back to before this."),
 	now: opt(
-		described(
-			obj({
-				mode: str(),
-				dark: described(str(), "The theme for dark mode."),
-				light: str(),
-				fileIcons: str(),
-				interfaceIcons: str(),
-				ownColors: described(str(), "Their own colors over the themes, as JSON."),
-				themes: arr(str()),
-				iconSets: arr(str()),
-				colors: opt(described(map(str()), "The colors shown now (show alone).")),
-			}),
-			"What the person has now.",
-		),
+		described(str(), "What the person has now, as JSON: mode, themes, icons, ownColors; from show the colors too."),
 	),
 	workedOut: opt(described(map(str()), "The new theme's colors that you didn't give.")),
 });
@@ -95,7 +127,7 @@ function asking<P extends object>(tool: {
 			return answered({
 				done: problem === undefined,
 				card,
-				now,
+				now: JSON.stringify(now),
 				...(said === "" ? {} : { said }),
 				...(workedOut === undefined ? {} : { workedOut }),
 			});
@@ -118,17 +150,27 @@ const text = (name: ToolName, description: string, read: () => string) =>
 const WITH_COLORS = 8;
 
 const Found = obj({
-	total: int(),
-	themes: arr(
-		obj({
-			name: str(),
-			from: described(str(), "Its extension, whose themes a person may know by that name."),
-			background: str(),
-			colors: opt(described(arr(str()), "The most used first: grounds and texts, then code.")),
-			link: described(str(), "What change takes as `theme`."),
-		}),
+	total: opt(int()),
+	themes: opt(
+		arr(
+			obj({
+				name: str(),
+				from: described(str(), "Its extension, whose themes a person may know by that name."),
+				background: str(),
+				colors: opt(described(arr(str()), "The most used first: grounds and texts, then code.")),
+				link: described(str(), "What change takes as `theme`."),
+			}),
+		),
+	),
+	icons: opt(
+		described(
+			arr(obj({ name: str(), use: described(str(), "What change and create take.") })),
+			"Icon sets, or icons.",
+		),
 	),
 });
+
+const WHAT = ["themes", "file icon sets", "interface icon sets", "session icons"] as const;
 
 export const themesTools: readonly CodeModeTool[] = [
 	text("guide", "How to make a theme, or copy the colors of a screenshot: read it before either.", () => GUIDE),
@@ -136,12 +178,17 @@ export const themesTools: readonly CodeModeTool[] = [
 	defineTool({
 		name: named("find"),
 		description:
-			"Searches vscodethemes.com by words, or by a color that themes have as their background; with `colors`, enough to pick.",
+			"Finds themes on vscodethemes.com by words or background color, icon sets for files or for Pi Roam's own icons, or icons " +
+			"for sessions and projects. Icon sets are the most installed; another works by its Marketplace extension.",
 		parameters: obj({
+			what: opt(described(oneOf(...WHAT), "Themes, if you don't say.")),
 			text: opt(
-				described(str({ max: LONGEST_SEARCH }), "Words, or a color such as #1e1e2e; none: the most popular."),
+				described(
+					str({ max: LONGEST_SEARCH }),
+					"Words, or for themes a color such as #1e1e2e. None: the most popular themes, or all session icons.",
+				),
 			),
-			mode: oneOf("dark", "light"),
+			mode: opt(described(oneOf("dark", "light"), "For themes: which they are; dark if you don't say.")),
 			sort: opt(described(oneOf(...SORTS), "relevance with a text, else installs, if you don't say.")),
 			colors: opt(
 				described(bool(), `Also the main colors of each, from its picture; only the first ${WITH_COLORS} then.`),
@@ -151,12 +198,29 @@ export const themesTools: readonly CodeModeTool[] = [
 		structuredOutputSchema: Found,
 		replay: "safe",
 		execute: async (
-			{ text = "", mode, sort = text === "" ? "installs" : "relevance", colors = false, page = 1 },
+			{
+				what = "themes",
+				text = "",
+				mode = "dark",
+				sort = text === "" ? "installs" : "relevance",
+				colors = false,
+				page = 1,
+			},
 			_api,
 			context,
 		) => {
-			const found = await chord(async (ctx) => {
+			if (what === "session icons")
+				return answered({ icons: linesNamed(text).map(({ title }) => ({ name: title, use: title })) });
+			const found = await chord(async (ctx): Promise<Static<typeof Found> | undefined> => {
 				const site = await ctx.get(ThemeSite, {});
+				if (what !== "themes") {
+					const sets = await site.popularIcons({ kind: what === "file icon sets" ? "file" : "interface" }, ctx);
+					const words = text.toLowerCase();
+					const icons = sets.filter(({ id, name }) => `${id} ${name}`.toLowerCase().includes(words));
+					return icons.length === 0 && sets.length === 0
+						? undefined
+						: { icons: icons.map(({ id, name }) => ({ name, use: id })) };
+				}
 				const answer = await site.search({ text, tone: mode, sort, page }, ctx);
 				if (answer.kind === "away") return undefined;
 				const themes = answer.extensions.flatMap(({ id, name: from, themes: all }) =>
@@ -172,7 +236,8 @@ export const themesTools: readonly CodeModeTool[] = [
 				}));
 				return { total: answer.total, themes: await Promise.all(first) };
 			}, context);
-			if (found === undefined) throw invalid("args", messages.in(undefined)("siteAway"));
+			if (found === undefined)
+				throw invalid("args", messages.in(undefined)(what === "themes" ? "siteAway" : "iconsAway"));
 			return answered(found);
 		},
 	}),
@@ -198,15 +263,7 @@ export const themesTools: readonly CodeModeTool[] = [
 					"One of theirs by its name, a link from find, the Marketplace or GitHub, or none for Pi Roam's own colors. It is used in the mode it is made for.",
 				),
 			),
-			fileIcons: opt(
-				described(
-					str({ min: 1, max: 300 }),
-					"A set of theirs by its name, the Marketplace extension that has it, such as PKief.material-icon-theme, or none.",
-				),
-			),
-			interfaceIcons: opt(
-				described(str({ min: 1, max: 300 }), "The same for Pi Roam's own icons; Codicons are there."),
-			),
+			icons: opt(Icons),
 			colors: opt(
 				described(
 					map(union([str({ max: 20 }), nul()])),
@@ -217,25 +274,30 @@ export const themesTools: readonly CodeModeTool[] = [
 				described(oneOf("this theme", "every theme"), "What `colors` are over; this theme if you don't say."),
 			),
 		}),
-		ask: ({ about, ...change }) => {
+		ask: ({ about, icons, ...change }) => {
+			const chosen = iconsOf(icons);
+			if ("length" in chosen) return chosen;
 			const given = Object.entries(change.colors ?? {});
 			// A name to take away is checked with any color.
 			const problems = colorProblems(Object.fromEntries(given.map(([name, color]) => [name, color ?? "#000000"])));
 			if (problems.length > 0) return problems;
 			const { over: _over, colors: _colors, ...picks } = change;
-			if (given.length === 0 && Object.keys(picks).length === 0)
-				return ["Say what to change: `mode`, `theme`, `fileIcons`, `interfaceIcons` or `colors`."];
-			return { ask: { kind: "change", ...change }, why: about };
+			if (given.length === 0 && Object.keys({ ...picks, ...chosen.given }).length === 0)
+				return ["Say what to change: `mode`, `theme`, `colors` or icons."];
+			return { ask: { kind: "change", ...change, ...chosen.given }, why: about };
 		},
 	}),
 	asking({
 		name: "create",
 		description:
-			"Makes a theme from colors, adds it to the person's and uses it for its mode, or tells what is wrong or hard to read and " +
+			"Makes a theme from colors, with icons if you like, adds it to the person's and uses it for its mode, or tells what is wrong or hard to read and " +
 			"changes nothing. A name they have already gets “(edited)”.",
 		parameters: obj({
 			about: About,
-			name: str({ min: 1, max: 100 }),
+			name: described(
+				str({ min: 1, max: 100 }),
+				"One to three words for how it looks: “Harbor Dusk”, not “My theme”.",
+			),
 			mode: described(oneOf("dark", "light"), "What it is made for."),
 			colors: described(
 				map(str({ max: 20 })),
@@ -247,14 +309,17 @@ export const themesTools: readonly CodeModeTool[] = [
 					"Turns Pi Roam to that mode, if it isn't in it now: it then stays so, and no longer follows their device. The theme of the other mode stays as it is.",
 				),
 			),
+			icons: opt(Icons),
 			allowFaint: opt(described(bool(), "Only when the person wants texts that are hard to read.")),
 		}),
-		ask: ({ about, name, mode, colors, switchMode = false, allowFaint = false }) => {
+		ask: ({ about, name, mode, colors, switchMode = false, allowFaint = false, icons }) => {
+			const chosen = iconsOf(icons);
+			if ("length" in chosen) return chosen;
 			const made = makeTheme(name, mode, colors);
 			if (made.kind === "problems") return made.problems;
 			if (made.faint.length > 0 && !allowFaint) return ["Hard to read:", ...made.faint];
 			return {
-				ask: { kind: "create", theme: made.theme, ...(switchMode ? { mode } : {}) },
+				ask: { kind: "create", theme: made.theme, ...(switchMode ? { mode } : {}), ...chosen.given },
 				why: about,
 				workedOut: made.workedOut,
 			};

@@ -7,13 +7,13 @@ import type { Fetch } from "../install/download.ts";
 import { ProblemError } from "../install/problem.ts";
 import type { InterfacePack } from "../interface-icons/pack.ts";
 import { themesPlugin } from "../plugin.ts";
-import { type Found, IconSets, MOST_LISTED, MOST_SETS, type Popular, type SentIcon } from "./contract.ts";
+import { type Found, IconSets, MOST_LISTED, MOST_SETS, type SentIcon } from "./contract.ts";
 import { iconsNamed } from "./listing.ts";
 import { type Lookup, lookupIn, NO_ICON } from "./lookup.ts";
 import type { Icon, Pack } from "./pack.ts";
 import { iconSetsFrom } from "./package.ts";
 import { unpacked } from "./packed.ts";
-import { popularSets } from "./popular.ts";
+import type { AskPopular } from "./popular.ts";
 import { IconStore, serveIconStore } from "./store.ts";
 
 /** How long one install may take in all. */
@@ -31,10 +31,9 @@ const NOT_PERSON = deny("themes: only a person has file icons");
 
 type Open = { readonly pack: Pack; readonly dark: Lookup; readonly light: Lookup };
 
-export function serveIcons(host: FacetHost<PiRoamPrincipal>): void {
+export function serveIcons(host: FacetHost<PiRoamPrincipal>, popular: AskPopular): void {
 	serveIconStore(host);
 	const open = keptAnswers<Open>(MOST_OPEN, HOUR);
-	const popular = keptAnswers<Popular[]>(2, 24 * HOUR);
 	const ask: Fetch = (url, init) => fetch(url, init);
 	host.serve(
 		IconSets,
@@ -69,15 +68,7 @@ export function serveIcons(host: FacetHost<PiRoamPrincipal>): void {
 					}
 				},
 				remove: ({ set }, ctx) => store.remove({ person, set }, ctx),
-				popular: async ({ kind }) => {
-					try {
-						// Shared by everyone here, so one person leaving doesn't end it; its own time does.
-						return { sets: await popular(kind, () => popularSets(ask, kind, new AbortController().signal)) };
-					} catch (error) {
-						if (error instanceof ProblemError) return { sets: [] };
-						throw error;
-					}
-				},
+				popular: async ({ kind }) => ({ sets: await popular(kind) }),
 				look: async ({ rev, light, names, have }, ctx) => {
 					const set = await openPack(rev, ctx);
 					return set === undefined ? { found: [], icons: [] } : looked(set, light, names, new Set(have));

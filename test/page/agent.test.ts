@@ -11,6 +11,7 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { agentAsks, DESKTOP, openPage, owner } from "@earendil-works/pi-roam/v1/testing";
 import { type Answer, ThemesAsk } from "../../src/agent/contract.ts";
 import { makeTheme } from "../../src/agent/make-theme.ts";
+import { RowIcons } from "../../src/row-icons/contract.ts";
 import { copyPlugin } from "./plugin-copy.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -39,19 +40,32 @@ it("makes a theme and shows it when the person presses the card, and puts it bac
 			server.host,
 			sessionOf(workspace),
 			ThemesAsk,
-			{ input: { kind: "create", theme: made.theme, mode: "light" }, why: "Warm paper" },
+			{
+				input: {
+					kind: "create",
+					theme: made.theme,
+					mode: "light",
+					interfaceIcons: "Codicons",
+					rowIcons: { Looks: { id: "rocket-launch", color: "red" } },
+				},
+				why: "Warm paper",
+			},
 			context,
 		);
 		const yes = `document.querySelector("[data-ask-yes]")`;
 		await browser.wait(`${yes} !== null && !${yes}.disabled`);
 		assert.match(
 			String(await browser.evaluate(`document.querySelector("[data-ask-card]").textContent`)),
-			/New theme: Paper.*Mode: Light/,
+			/New theme: Paper.*Mode: Light.*Codicons.*Icon for Looks: .*Red/,
 		);
 		assert.equal(await ground(), before);
 		await browser.click("[data-ask-yes]");
 		await browser.wait(`getComputedStyle(document.body).backgroundColor === "rgb(253, 249, 240)"`);
+		const icon = `getComputedStyle(document.querySelector('[data-coding-row="${workspace}"]'), "::before").maskImage`;
 		await browser.wait(`document.querySelector("[data-themes-put-back]") !== null`);
+		const { icons } = await server.host.root(async (ctx) => ctx.get(RowIcons, {}), context, { principal: page.as });
+		assert.deepEqual(icons.value, [{ workspace, icon: { kind: "line", id: "rocket-launch", color: "red" } }]);
+		await browser.wait(`${icon} !== "none"`);
 		const { outcome } = await server.host.root(
 			async (ctx) => (await ctx.get(Request, { request })).read!({}, ctx),
 			context,
@@ -66,6 +80,8 @@ it("makes a theme and shows it when the person presses the card, and puts it bac
 		);
 		await browser.wait(`getComputedStyle(document.body).backgroundColor === ${JSON.stringify(before)}`);
 		await browser.wait(`document.querySelector("[data-themes-put-back]") === null`);
+		const back = await server.host.root(async (ctx) => ctx.get(RowIcons, {}), context, { principal: page.as });
+		assert.deepEqual(back.icons.value, []);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(server.errors, []);
 	} finally {

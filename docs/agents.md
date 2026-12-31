@@ -1,6 +1,7 @@
 # Agents
 
-Your agents can change your theme, single colors, icons and light or dark mode when you ask them to in a chat.
+Your agents can change your theme, single colors, light or dark mode, file and interface icons, and the icons of your
+sessions and projects when you ask them to in a chat.
 
 ## What happens
 
@@ -21,6 +22,8 @@ Before anything is replaced it is kept: a new theme never replaces one of yours,
 
 ## What agents can't do
 
+- Give a session or project a picture: they pick from the 248 built-in icons, in the eight colors. A picture of your own
+  that one replaces comes back with **Put back**.
 - See your screen. Paste a screenshot, and they can look at that.
 - Use a theme from anywhere but the places you can [install one from](adding-themes.md), or color what no
   [color](overrides.md) is for. Fonts, sizes and shapes need the [Styles](https://github.com/w3cj/pi-roam-styles) plugin,

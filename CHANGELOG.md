@@ -2,7 +2,8 @@
 
 ### Added
 
-- Ask your agent to find or make a theme, change colors, icons or the mode, or copy a screenshot. Nothing changes until you
+- Ask your agent to find or make a theme, change colors, the mode, icons or the icons of sessions and projects, or copy a
+  screenshot. Nothing changes until you
   press the card it asks with, and you can always put it back. See [Agents](docs/agents.md).
 - System, light or dark mode in the settings too.
 - With session icons, sessions stand in from their project.

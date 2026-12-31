@@ -13,7 +13,17 @@ import { COLOR_KEYS, TOKEN_KEYS } from "../overrides/keys.ts";
 import { COLORS, readOverrides, TOKENS } from "../overrides/read.ts";
 import { type DrawnColors, type Mode, MOST_THEMES, type ThemeEntry } from "../palette.ts";
 import { freeName } from "../share/read-shared.ts";
-import { type Ask, type Before, type Change, MOST_BEFORE, NONE, type Now, type Picks } from "./contract.ts";
+import {
+	type Ask,
+	type Before,
+	type Change,
+	MOST_BEFORE,
+	NONE,
+	type Now,
+	type Picks,
+	type RowGiven,
+	THIS_SESSION,
+} from "./contract.ts";
 import { colorNamed, faintTexts } from "./contrast.ts";
 
 /** What a person has. */
@@ -32,6 +42,8 @@ export type Around = {
 	readonly found?: FoundTheme | undefined;
 	/** The sets just added for the ask, by their kind. */
 	readonly added?: Partial<Record<IconKind, string>>;
+	/** The icons that sessions and projects have now where the ask changes them. */
+	readonly rows?: readonly RowGiven[];
 };
 
 /** Thrown for what can't be done with what there is; its message is for the agent. */
@@ -47,19 +59,22 @@ export function afterAsk(
 	if (ask.kind === "show") return { themes };
 	try {
 		if (ask.kind === "undo") {
-			return { themes: remembered(putBack(themes, ask.card), { card, picks: themes.picks, state: "undo" }) };
+			const back = putBack(themes, ask.card);
+			return { themes: remembered(back, { card, picks: themes.picks, ...rowsOf(around), state: "undo" }) };
 		}
 		const next = changed(themes, ask, around);
 		if (next.library.length > MOST_THEMES)
 			throw new NotPossible(`They have ${MOST_THEMES} themes, the most there can be: they must remove one first.`);
 		return {
-			themes: remembered(next, { card, picks: themes.picks }),
+			themes: remembered(next, { card, picks: themes.picks, ...rowsOf(around) }),
 		};
 	} catch (error) {
 		if (error instanceof NotPossible) return { themes, problem: error.message };
 		throw error;
 	}
 }
+
+const rowsOf = ({ rows = [] }: Around) => (rows.length === 0 ? {} : { rows: [...rows] });
 
 const remembered = (themes: Themes, was: Before): Themes => ({
 	...themes,
@@ -70,7 +85,7 @@ const remembered = (themes: Themes, was: Before): Themes => ({
 export const changeToUndo = (before: readonly Before[], card?: string): Before | undefined =>
 	before.findLast((each) => (card === undefined ? each.state === undefined : each.card === card));
 
-function putBack({ library, before }: Themes, card: string | undefined): Themes {
+function putBack({ library, picks, before }: Themes, card: string | undefined): Themes {
 	const was = changeToUndo(before, card);
 	if (was === undefined)
 		throw new NotPossible(
@@ -80,11 +95,39 @@ function putBack({ library, before }: Themes, card: string | undefined): Themes 
 		);
 	const at = before.indexOf(was);
 	return {
-		picks: was.picks,
+		picks: { ...picks, ...was.picks },
 		library,
 		// Those after it went with it.
 		before: before.map((each, index) => (index < at ? each : { ...each, state: "undone" })),
 	};
+}
+
+/** The icons of sessions and projects that taking back a change gives them again: the oldest there were. */
+export function rowsBack(before: readonly Before[], card?: string): readonly RowGiven[] {
+	const was = changeToUndo(before, card);
+	const all = was === undefined ? [] : before.slice(before.indexOf(was)).flatMap(({ rows = [] }) => rows);
+	return [...new Map(all.toReversed().map((row) => [row.workspace, row])).values()];
+}
+
+/** A session or project a person has. */
+export type Place = { readonly workspace: string; readonly name: string };
+
+/** The icons `ask` gives, each to all of that name; `missing`: they have none of these. */
+export function rowsAsked(
+	ask: Ask,
+	places: readonly Place[],
+	session: string | undefined,
+): { readonly rows: readonly RowGiven[]; readonly missing: readonly string[] } {
+	const asked = ask.kind === "change" || ask.kind === "create" ? Object.entries(ask.rowIcons ?? {}) : [];
+	const missing: string[] = [];
+	const rows = asked.flatMap(([name, given]) => {
+		const own = same(name, THIS_SESSION) && session !== undefined ? [session] : [];
+		const found = own.length > 0 ? own : places.filter((each) => same(each.name, name)).map((each) => each.workspace);
+		if (found.length === 0) missing.push(name);
+		const icon: RowGiven["icon"] = given === null ? { kind: "own" } : { kind: "line", ...given };
+		return found.map((workspace) => ({ workspace, icon }));
+	});
+	return { rows, missing };
 }
 
 /** The mode to pick so that `wanted` shows: as it is where it does already, so it goes on following the device. */
@@ -96,17 +139,15 @@ export const modeOf = (picks: Picks, device: Mode): Mode => (picks.mode === "sys
 
 function changed(themes: Themes, ask: Exclude<Ask, { kind: "undo" | "show" }>, around: Around): Themes {
 	const { picks: before } = themes;
-	if (ask.kind === "create")
-		return added({ ...themes, picks: { ...before, mode: modeToShow(before, ask.mode, around.device) } }, ask.theme);
-	const mode = ask.mode ?? before.mode;
+	const { fileIcons, interfaceIcons, sessionIcons } = ask;
 	const picks: Picks = {
 		...before,
-		mode,
-		...(ask.fileIcons === undefined ? {} : { fileIcons: setNamed("file", ask.fileIcons, around) }),
-		...(ask.interfaceIcons === undefined
-			? {}
-			: { interfaceIcons: setNamed("interface", ask.interfaceIcons, around) }),
+		mode: ask.kind === "create" ? modeToShow(before, ask.mode, around.device) : (ask.mode ?? before.mode),
+		...(fileIcons === undefined ? {} : { fileIcons: setNamed("file", fileIcons, around) }),
+		...(interfaceIcons === undefined ? {} : { interfaceIcons: setNamed("interface", interfaceIcons, around) }),
+		...(sessionIcons === undefined ? {} : { sessionIcons }),
 	};
+	if (ask.kind === "create") return added({ ...themes, picks }, ask.theme);
 	const next =
 		around.found === undefined
 			? { ...themes, picks: withPicked(themes, picks, ask.theme, around) }
@@ -201,6 +242,7 @@ export function nowOf(themes: Themes, { device, sets }: Around, whole: boolean):
 		light: nameIn("light"),
 		fileIcons: setName(picks.fileIcons),
 		interfaceIcons: setName(picks.interfaceIcons),
+		...(picks.sessionIcons === undefined ? {} : { sessionIcons: picks.sessionIcons }),
 		ownColors: picks.overrides,
 		themes: namesOf(library),
 		iconSets: sets.map(({ name, set }) => `${name} (${kindOf(set)})`),

@@ -1,6 +1,7 @@
 // Looking through vscodethemes.com, on the server: the page's CSP lets it reach no other site.
 
 import { arr, int, lit, method, obj, oneOf, opt, Server, str, union } from "@earendil-works/pi-roam/v1";
+import { ICON_KINDS, PopularSchema } from "../icons/contract.ts";
 import type { Mode } from "../palette.ts";
 import { themesPlugin } from "../plugin.ts";
 
@@ -73,6 +74,8 @@ export const ThemeSite = themesPlugin.remote("site", {
 			obj({ id: str({ max: 200 }), slug: opt(str({ max: 200 })) }),
 			union([obj({ kind: lit("found"), themes: SiteThemesSchema }), obj({ kind: lit("away") })]),
 		),
+		/** The icon sets people install most, from the Marketplace; none: it can't be reached. */
+		popularIcons: method(obj({ kind: oneOf(...ICON_KINDS) }), arr(PopularSchema)),
 		/** A theme's picture (`SiteTheme.picture`) as SVG text, only ever for an `<img>`; empty: there is none. */
 		picture: method(obj({ picture: str({ max: 500 }) }), str()),
 	},

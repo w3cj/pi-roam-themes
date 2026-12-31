@@ -7,7 +7,7 @@ pages that find or add something, or for your agent when you ask it for a theme.
 | ------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | vscodethemes.com    | Searches, an extension's list of themes, screenshots                                      | You open Dark theme or Light theme, look at a link, or your agent looks for a theme for you |
 | VS Code Marketplace | Where an extension's GitHub repo is; the published extension if the repo lacks its themes | You install an extension, or look at its link                                               |
-| VS Code Marketplace | The list of popular icon sets                                                             | You open File icons or Interface icons                                                      |
+| VS Code Marketplace | The list of popular icon sets                                                             | You open File icons or Interface icons, or your agent looks for icon sets                   |
 | GitHub              | Theme files, and gists                                                                    | You install a theme, or look at its link                                                    |
 
 - Nothing in an extension is ever run. Icons are only drawn as pictures.

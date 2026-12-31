@@ -1,11 +1,12 @@
 // The icon sets people install most, as the Marketplace lists them. Its answer is untrusted: what doesn't fit is
 // dropped.
 
+import { keptAnswers } from "../browse/kept.ts";
 import { isRecord, parseJson } from "../convert/vscode-theme.ts";
 import { type Fetch, field, MARKETPLACE, request, textOf } from "../install/download.ts";
 import { EXTENSION } from "../install/link.ts";
 import { ProblemError } from "../install/problem.ts";
-import type { IconKind, Popular } from "./contract.ts";
+import { ICON_KINDS, type IconKind, type Popular } from "./contract.ts";
 
 const MOST_BYTES = 1_000_000;
 /** Asked for, as some are left out. */
@@ -23,6 +24,25 @@ const LEFT_OUT: Readonly<Record<IconKind, RegExp>> = {
 	file: /deprecated|product icons/i,
 	interface: /deprecated|emoji/i,
 };
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** The popular sets, asked for once a day for everyone here; none: the Marketplace can't be reached. */
+export function keptPopular() {
+	const kept = keptAnswers<Popular[]>(ICON_KINDS.length, DAY);
+	return async (kind: IconKind): Promise<Popular[]> => {
+		try {
+			// Shared, so one person leaving doesn't end it; its own time does.
+			return await kept(kind, () =>
+				popularSets((url, init) => fetch(url, init), kind, new AbortController().signal),
+			);
+		} catch (error) {
+			if (error instanceof ProblemError) return [];
+			throw error;
+		}
+	};
+}
+export type AskPopular = ReturnType<typeof keptPopular>;
 
 export async function popularSets(fetch: Fetch, kind: IconKind, signal: AbortSignal): Promise<Popular[]> {
 	const criteria = [

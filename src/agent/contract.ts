@@ -23,6 +23,7 @@ import type { FoundTheme } from "../install/install.ts";
 import { messages } from "../messages.ts";
 import { FoundThemeSchema } from "../palette.ts";
 import { themesPlugin } from "../plugin.ts";
+import { GivenIconSchema, ICON_COLORS, SESSION_ICONS } from "../row-icons/contract.ts";
 
 export const SWITCHES = ["guide", "colors", "find", "show", "change", "create", "undo"] as const;
 
@@ -38,14 +39,27 @@ const NewTheme = FoundThemeSchema as unknown as Preference<FoundTheme>["schema"]
 
 const Name = str({ min: 1, max: 300 });
 
+/** An icon of the sidebar's: a built-in one by its id; `null`: the automatic one again. */
+const RowIconAsk = union([obj({ id: str({ max: 100 }), color: oneOf(...ICON_COLORS) }), nul()]);
+
+/** The icons, which can come with a theme or alone. */
+const ICONS = {
+	/** A set by its name, the extension it is in, or `NONE`. */
+	fileIcons: opt(Name),
+	interfaceIcons: opt(Name),
+	/** What sessions have that the person picked none for. */
+	sessionIcons: opt(oneOf(...SESSION_ICONS)),
+	/** By the name of a session or project, or `THIS_SESSION`. */
+	rowIcons: opt(map(RowIconAsk)),
+};
+export const THIS_SESSION = "this session";
+
 const ChangeSchema = obj({
 	kind: lit("change"),
 	mode: opt(oneOf(...MODES)),
 	/** One of theirs by its name, a link to one, or `NONE`. */
 	theme: opt(str({ min: 1, max: LONGEST_LINK })),
-	/** A set by its name, the extension it is in, or `NONE`. */
-	fileIcons: opt(Name),
-	interfaceIcons: opt(Name),
+	...ICONS,
 	/** Colors over a theme's; `null`: the theme's own again. */
 	colors: opt(map(union([str({ max: 20 }), nul()]))),
 	/** Whether they are over the theme in use alone, or over every theme. */
@@ -55,7 +69,7 @@ export type Change = Static<typeof ChangeSchema>;
 
 const AskSchema = union([
 	ChangeSchema,
-	obj({ kind: lit("create"), theme: NewTheme, mode: opt(oneOf(...MODES)) }),
+	obj({ kind: lit("create"), theme: NewTheme, mode: opt(oneOf(...MODES)), ...ICONS }),
 	/** `card`: the one whose change goes; the newest without it. */
 	obj({ kind: lit("undo"), card: opt(str<RequestId>({ max: 200 })) }),
 	obj({ kind: lit("show") }),
@@ -68,6 +82,7 @@ const NowSchema = obj({
 	light: str(),
 	fileIcons: str(),
 	interfaceIcons: str(),
+	sessionIcons: opt(str()),
 	/** Their own colors over the themes, as JSON. */
 	ownColors: str(),
 	themes: arr(str()),
@@ -88,7 +103,9 @@ export type Answer = Static<typeof AnswerSchema>;
 
 /** The card in the chat. Only the person asked can press it, and their own page changes their themes. */
 export const ThemesAsk = themesPlugin.request("themes", {
-	version: 1,
+	version: 2,
+	// Version 1 had fewer icons to ask for, and the rest the same.
+	migrate: { input: (old) => old as Ask, answer: (old) => old as Answer },
 	input: AskSchema,
 	answer: AnswerSchema,
 	title: messages.message("title"),
@@ -108,14 +125,22 @@ const PicksSchema = obj({
 	overrides: str(),
 	fileIcons: str(),
 	interfaceIcons: str(),
+	// Not in those kept before there was a choice of it here.
+	sessionIcons: opt(oneOf(...SESSION_ICONS)),
 });
 /** What a person has picked. */
 export type Picks = Static<typeof PicksSchema>;
+
+const RowSchema = obj({ workspace: str(), icon: GivenIconSchema });
+/** The icon of a session or project, as it is given. */
+export type RowGiven = Static<typeof RowSchema>;
 
 const BeforeSchema = obj({
 	/** The card that changed it. */
 	card: str<RequestId>(),
 	picks: PicksSchema,
+	/** The icons there were of the sessions and projects it changed. */
+	rows: opt(arr(RowSchema)),
 	/** `undo`: the card put something earlier back; `undone`: its change is taken back. */
 	state: opt(union([lit("undo"), lit("undone")])),
 });

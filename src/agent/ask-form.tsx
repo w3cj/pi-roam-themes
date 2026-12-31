@@ -2,7 +2,14 @@
 // if they had done it themselves, and tells the agent what they have now.
 
 import { Button, Stack, Text } from "@earendil-works/elanor-react";
-import type { JsonValue, Preference, RequestId } from "@earendil-works/pi-roam/v1";
+import {
+	type JsonValue,
+	type MessagesOf,
+	PI_WORKSPACE,
+	type Preference,
+	type RequestId,
+	RolePlaces,
+} from "@earendil-works/pi-roam/v1";
 import { type RequestFormProps, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
@@ -18,17 +25,31 @@ import { Library, Picked } from "../library/library.ts";
 import { useSaved } from "../library/use-saved.ts";
 import { messages } from "../messages.ts";
 import { Overrides } from "../overrides/contract.ts";
+import { RowIcons, SessionIcons } from "../row-icons/contract.ts";
+import { lineCalled } from "../row-icons/search.ts";
 import { Swatch } from "../settings/previews.tsx";
 import { readFiles } from "../share/read-text.ts";
-import { afterAsk, type Around, changeToUndo, modeToShow, notesOn, nowOf, type Themes } from "./changes.ts";
-import { type Answer, type Ask, NONE, type Picks, PicksBefore } from "./contract.ts";
+import {
+	afterAsk,
+	type Around,
+	changeToUndo,
+	modeToShow,
+	notesOn,
+	nowOf,
+	rowsAsked,
+	rowsBack,
+	type Themes,
+} from "./changes.ts";
+import { type Answer, type Ask, NONE, type Picks, PicksBefore, type RowGiven } from "./contract.ts";
 
-const MOST_LINES = 8;
+const MOST_LINES = 10;
+/** The largest picture kept to give it again, in characters. */
+const MOST_PICTURE = 60_000;
 
 export function AskForm(form: RequestFormProps<Ask, Answer>) {
 	const { t } = useMessages(messages);
 	const { input: ask, request, status } = form;
-	const { themes, act } = useAsk();
+	const { themes, act } = useAsk(form.session, needsPlaces(ask));
 	const lines = useLines(ask, themes?.picks);
 	const applied = status === "resolved" && ask.kind !== "show";
 	return (
@@ -80,8 +101,14 @@ function PutBack({ card }: { readonly card: RequestId }) {
 
 const SETS = ["sets"] as const;
 
-/** Does what a card asks to the themes there are. */
-function useAsk() {
+const LIST = ["list"] as const;
+const ICONS = ["icons"] as const;
+const PLACES = { under: PI_WORKSPACE, kind: "", containers: false, makes: "", activity: false };
+
+const needsPlaces = (ask: Ask) => (ask.kind === "change" || ask.kind === "create") && ask.rowIcons !== undefined;
+
+/** Does what a card asks to the themes there are. `placed`: it names sessions or projects. */
+function useAsk(session?: string, placed = false) {
 	const { t } = useMessages(messages);
 	const { read } = useInstall();
 	const icons = useHeld(IconSets, {}, SETS);
@@ -94,6 +121,11 @@ function useAsk() {
 	const overrides = useKept(Overrides);
 	const fileIcons = useKept(PickedIcons);
 	const interfaceIcons = useKept(PickedInterface);
+	const sessionIcons = useKept(SessionIcons);
+	const rowIcons = useHeld(RowIcons, {}, ICONS);
+	const rowCalls = rowIcons.kind === "ready" ? rowIcons.held : undefined;
+	const allPlaces = useHeld(RolePlaces, placed ? PLACES : undefined, LIST);
+	const places = allPlaces.kind === "ready" ? allPlaces.held.data.list.rows : undefined;
 	const sets = icons.kind === "ready" ? icons.held.data.sets : undefined;
 	const themes: Themes | undefined =
 		library.now === undefined ||
@@ -104,6 +136,9 @@ function useAsk() {
 		overrides.now === undefined ||
 		fileIcons.now === undefined ||
 		interfaceIcons.now === undefined ||
+		sessionIcons.now === undefined ||
+		rowCalls === undefined ||
+		(placed && places === undefined) ||
 		sets === undefined
 			? undefined
 			: {
@@ -116,12 +151,13 @@ function useAsk() {
 						overrides: overrides.now,
 						fileIcons: fileIcons.now,
 						interfaceIcons: interfaceIcons.now,
+						sessionIcons: sessionIcons.now,
 					},
 				};
 
 	/** Gets what `ask` names from elsewhere, by the ways people install it; a text: why it can't. */
 	const fetched = async (ask: Ask): Promise<{ found?: FoundTheme; added: Around["added"] } | string> => {
-		if (ask.kind !== "change") return { added: {} };
+		if (ask.kind !== "change" && ask.kind !== "create") return { added: {} };
 		const added: Partial<Record<IconKind, string>> = {};
 		for (const [kind, name] of [
 			["file", ask.fileIcons],
@@ -137,6 +173,7 @@ function useAsk() {
 			if (set === undefined) return t("iconsFull");
 			added[kind] = set;
 		}
+		if (ask.kind === "create") return { added };
 		const link = ask.theme === undefined ? undefined : parseLink(ask.theme);
 		if (ask.theme === undefined || link === undefined) return { added };
 		const answer = await read(ask.theme);
@@ -150,12 +187,46 @@ function useAsk() {
 		return found === undefined ? t("noThemes") : { found, added };
 	};
 
+	/** The icons that the sessions and projects of `rows` have now, to give them again; `undefined`: they can't be had. */
+	const iconsNow = async (rows: readonly RowGiven[]): Promise<RowGiven[] | undefined> => {
+		if (rowCalls === undefined) return undefined;
+		const { icons: all } = rowCalls.data;
+		const now = rows.map(({ workspace }) => ({
+			workspace,
+			icon: all.find((each) => each.workspace === workspace)?.icon,
+		}));
+		const ids = now.flatMap(({ icon }) => (icon?.kind === "picture" ? [icon.picture] : []));
+		const answer = ids.length === 0 ? [] : await saving.run((ctx) => rowCalls.plain.pictures({ ids }, ctx));
+		const pictures = "kind" in answer ? (answer.kind === "done" ? answer.value : []) : answer;
+		const given = now.map(({ workspace, icon }): RowGiven | undefined => {
+			if (icon === undefined) return { workspace, icon: { kind: "own" } };
+			if (icon.kind === "line") return { workspace, icon };
+			const picture = pictures.find(({ id }) => id === icon.picture);
+			if (picture === undefined || picture.data.length > MOST_PICTURE) return undefined;
+			return { workspace, icon: { kind: "image", type: picture.type, data: picture.data } };
+		});
+		return given.includes(undefined) ? undefined : (given as RowGiven[]);
+	};
+
+	/** The icons `ask` gives, and those there are. A text: why it can't. */
+	const rowsFor = async (ask: Ask): Promise<{ next: readonly RowGiven[]; now: readonly RowGiven[] } | string> => {
+		const { rows, missing } =
+			ask.kind === "undo"
+				? { rows: rowsBack(themes?.before ?? [], ask.card), missing: [] }
+				: rowsAsked(ask, places ?? [], session);
+		if (missing.length > 0) return messages.in(undefined)("noSuchRows", missing.join(", "));
+		const now = await iconsNow(rows);
+		return now === undefined ? messages.in(undefined)("rowsKept") : { next: rows, now };
+	};
+
 	const act = async (ask: Ask, card: RequestId): Promise<Answer | string> => {
-		if (themes === undefined || sets === undefined) return t("notReady");
-		const got = await fetched(ask);
+		if (themes === undefined || sets === undefined || rowCalls === undefined) return t("notReady");
+		const rows = await rowsFor(ask);
+		const got = typeof rows === "string" ? rows : await fetched(ask);
 		const around: Around = {
 			device: deviceMode(),
 			sets,
+			...(typeof rows === "string" ? {} : { rows: rows.now }),
 			...(typeof got === "string" ? {} : got),
 		};
 		const { themes: next, problem } =
@@ -172,6 +243,8 @@ function useAsk() {
 				await fileIcons.keep(picks.fileIcons, ctx);
 				await interfaceIcons.keep(picks.interfaceIcons, ctx);
 				await mode.keep(picks.mode, ctx);
+				if (picks.sessionIcons !== undefined) await sessionIcons.keep(picks.sessionIcons, ctx);
+				for (const row of typeof rows === "string" ? [] : rows.next) await rowCalls.plain.set(row, ctx);
 			});
 			if (saved.kind !== "done") return saved.kind === "failed" ? saved.error : t("notReady");
 		}
@@ -214,18 +287,35 @@ function useLines(ask: Ask, picks: Picks | undefined): readonly string[] {
 		ask.mode !== undefined &&
 		(picks === undefined || modeToShow(picks, ask.mode, deviceMode()) !== picks.mode);
 	if (ask.kind === "create")
-		return [t("newTheme", ask.theme.name), ...(changesMode ? [modeLine(ask.mode ?? "system")] : [])];
+		return [
+			t("newTheme", ask.theme.name),
+			...(changesMode ? [modeLine(ask.mode ?? "system")] : []),
+			...iconLines(t, ask),
+		];
 	if (ask.kind !== "change") return [];
-	const named = (name: string) =>
-		name.toLowerCase() === NONE ? t("noTheme") : name.toLowerCase() === CODICON_SET ? t("codicons") : name;
 	return [
-		...(ask.theme === undefined ? [] : [`${t("themeWord")}: ${named(ask.theme)}`]),
+		...(ask.theme === undefined ? [] : [`${t("themeWord")}: ${called(t, ask.theme)}`]),
 		...(ask.mode === undefined ? [] : [modeLine(ask.mode)]),
-		...(ask.fileIcons === undefined ? [] : [`${t("fileIcons")}: ${named(ask.fileIcons)}`]),
-		...(ask.interfaceIcons === undefined ? [] : [`${t("interfaceIcons")}: ${named(ask.interfaceIcons)}`]),
+		...iconLines(t, ask),
 		...Object.entries(ask.colors ?? {}).map(
 			([name, color]) => `${t(`about ${name}` as "about foreground")}: ${color ?? t("themesOwn")}`,
 		),
 		...(ask.over === "every theme" ? [t("everyTheme")] : []),
 	];
 }
+
+type Words = ReturnType<typeof useMessages<typeof messages.namespace, MessagesOf<typeof messages>>>["t"];
+
+const called = (t: Words, name: string) =>
+	name.toLowerCase() === NONE ? t("noTheme") : name.toLowerCase() === CODICON_SET ? t("codicons") : name;
+
+const iconLines = (t: Words, ask: Extract<Ask, { kind: "change" | "create" }>): readonly string[] => [
+	...(ask.fileIcons === undefined ? [] : [`${t("fileIcons")}: ${called(t, ask.fileIcons)}`]),
+	...(ask.interfaceIcons === undefined ? [] : [`${t("interfaceIcons")}: ${called(t, ask.interfaceIcons)}`]),
+	...(ask.sessionIcons === undefined ? [] : [`${t("sessionIcons")}: ${t(`sessionIcons_${ask.sessionIcons}`)}`]),
+	...Object.entries(ask.rowIcons ?? {}).map(([name, icon]) => {
+		const title = icon === null ? t("ownIcon") : (lineCalled(icon.id)?.title ?? icon.id);
+		const color = icon === null || icon.color === "default" ? "" : `, ${t(`color_${icon.color}`)}`;
+		return `${t("iconTitle", name)}: ${title}${color}`;
+	}),
+];

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { RequestId } from "@earendil-works/pi-roam/v1";
-import { afterAsk, type Around, notesOn, nowOf, type Themes } from "../../src/agent/changes.ts";
+import { afterAsk, type Around, notesOn, nowOf, rowsAsked, rowsBack, type Themes } from "../../src/agent/changes.ts";
 import type { Ask } from "../../src/agent/contract.ts";
 import { makeTheme } from "../../src/agent/make-theme.ts";
 import type { FoundTheme } from "../../src/install/install.ts";
@@ -112,4 +112,41 @@ it("puts all back, also some changes later, and that back again", () => {
 	const start = press(second.themes, { kind: "undo", card: first.card });
 	assert.deepEqual(start.picks, START.picks);
 	assert.match(press(start.themes, { kind: "undo" }).problem ?? "", /no change/);
+});
+
+it("gives icons to all sessions and projects of a name, and says which there are none of", () => {
+	const places = [
+		{ workspace: "w1", name: "Harbor" },
+		{ workspace: "w2", name: "Trip" },
+		{ workspace: "w3", name: "trip" },
+	];
+	const rocket = { id: "rocket-launch", color: "red" } as const;
+	const asked = change({ rowIcons: { Trip: rocket, "This session": null, Gone: rocket } });
+	assert.deepEqual(rowsAsked(asked, places, "w1"), {
+		rows: [
+			{ workspace: "w2", icon: { kind: "line", ...rocket } },
+			{ workspace: "w3", icon: { kind: "line", ...rocket } },
+			{ workspace: "w1", icon: { kind: "own" } },
+		],
+		missing: ["Gone"],
+	});
+});
+
+it("gives sessions back the icons they had first, and icons with a new theme", () => {
+	const own = { workspace: "w1", icon: { kind: "own" } } as const;
+	const bug = { workspace: "w1", icon: { kind: "line", id: "bug-report", color: "red" } } as const;
+	const made = theme("Mine", "dark", "#101010");
+	const first = press(
+		START,
+		{ kind: "create", theme: made, fileIcons: "Seeds", sessionIcons: "none" },
+		{ rows: [own] },
+	);
+	assert.deepEqual(
+		[first.picks.fileIcons, first.picks.sessionIcons, first.picks.dark],
+		[SEEDS.set, "none", "theme-3"],
+	);
+	const second = press(first.themes, change({ sessionIcons: "bubble" }), { rows: [bug] });
+	assert.deepEqual(rowsBack(second.themes.before), [bug]);
+	assert.deepEqual(rowsBack(second.themes.before, first.card), [own]);
+	assert.equal(press(second.themes, { kind: "undo", card: second.card }).picks.sessionIcons, "none");
 });

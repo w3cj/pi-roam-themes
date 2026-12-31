@@ -23,6 +23,13 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 mkdirSync(join(ROOT, ".scratch"), { recursive: true });
 const COPY = mkdtempSync(join(ROOT, ".scratch/agent-test-"));
 
+const SHAPES = {
+	publisher: { publisherName: "a", displayName: "A" },
+	extensionName: "shapes",
+	displayName: "Shapes",
+	statistics: [],
+};
+
 let server: TestServer;
 let agent: TestHarness;
 const fetched = globalThis.fetch;
@@ -31,11 +38,13 @@ before(async () => {
 	globalThis.fetch = async (input, init) =>
 		String(input) === siteSearch("#2e3440", "relevance", 1)
 			? Response.json(siteAnswer([siteExtension("arctic.nord", ["Nord", "Nord Deep"])]))
-			: String(input).startsWith("https://images.vscodethemes.com/arctic.nord/")
-				? new Response(
-						'<svg><path fill="#2E3440"/><path fill="#2e3440"/><path fill="#D8DEE9FF"/><path fill="none"/></svg>',
-					)
-				: fetched(input, init);
+			: String(input).includes("/gallery/extensionquery")
+				? Response.json({ results: [{ extensions: [SHAPES] }] })
+				: String(input).startsWith("https://images.vscodethemes.com/arctic.nord/")
+					? new Response(
+							'<svg><path fill="#2E3440"/><path fill="#2e3440"/><path fill="#D8DEE9FF"/><path fill="none"/></svg>',
+						)
+					: fetched(input, init);
 	const plugin = copyPlugin(ROOT, join(COPY, "themes"));
 	server = await testServer({ plugins: [plugin, TEST_MODEL_PROVIDER] }, context);
 	agent = await testHarness(server, { plugins: [plugin] }, context);
@@ -72,6 +81,17 @@ it("finds themes as the settings do, with links that can be installed", async ()
 		'return await tools.cj__themes__tools__find({ text: "#2e3440", mode: "dark", colors: true })',
 	);
 	assert.ok(seen.includes('"colors":["#2e3440","#d8dee9"]'), seen);
+});
+
+it("finds icon sets and icons for sessions, and knows a wrong name", async () => {
+	const sets = await run('return await tools.cj__themes__tools__find({ what: "file icon sets", text: "shapes" })');
+	assert.ok(sets.includes('{"icons":[{"name":"Shapes","use":"a.shapes"}]}'), sets);
+	const icons = await run('return await tools.cj__themes__tools__find({ what: "session icons", text: "rocket" })');
+	assert.ok(icons.includes('{"name":"Rocket","use":"Rocket"}'), icons);
+	const wrong = await run(
+		'return await tools.cj__themes__tools__change({ about: "x", icons: { rows: { "this session": { icon: "rock" } } } })',
+	);
+	assert.match(wrong, /There is no icon “rock”\. Like it: .*Rocket/);
 });
 
 it("tells every mistake without asking", async () => {

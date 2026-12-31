@@ -27,8 +27,8 @@ export function colorsText(): string {
 }
 
 export const DESCRIPTION =
-	"Themes: change Pi Roam's colors, theme, light or dark mode and icons for the person who asks, find themes, or make " +
-	"one from colors or a screenshot; undo it.";
+	"Themes: Pi Roam's colors, themes, light or dark mode, file, interface and session icons. Find, make or change them for " +
+	"the person who asks, or undo it.";
 
 /** For every tool here: under 400 characters, past which code mode leaves it out. */
 export const INSTRUCTIONS =
@@ -60,4 +60,18 @@ export const GUIDE = `# Making a theme, or copying a screenshot's colors
    press the two in any order, or only one, which then works alone. Each call waits for its press, 3 minutes at most, so give
    the script no timeout_ms, or 240000. A card works for a day, also after your call ended.
 5. You can't see their screen. Say what you estimated, ask how it looks, and go on with single colors in change.
-6. Tell them what can't be the same: gradients, pictures, and colors for parts that Pi Roam hasn't got.`;
+6. Tell them what can't be the same: gradients, pictures, and colors for parts that Pi Roam hasn't got.
+
+## Icons
+
+find lists sets of both kinds, and the icons for sessions. Safe picks for files: PKief.material-icon-theme (colorful),
+vscode-icons-team.vscode-icons (logos), miguelsolorio.symbols (simple), Catppuccin.catppuccin-vsc-icons (pastel lines). For Pi
+Roam's own: Codicons (VS Code's), miguelsolorio.fluent-icons (light lines), PKief.material-product-icons (solid). Sessions get an
+icon by their name anyway: give one of your own (icons.rows) only where asked, or for the few that stand out.
+
+## A full makeover
+
+This has the theme, single colors, light or dark mode, file icons, Pi Roam's own icons and the icons of sessions and projects.
+Styles (cj__styles__tools) has fonts, sizes, spacing, shapes and presets. Plan all of it first, around one idea, then call create here and create there in one
+Promise.all: that is two cards and no more, so put the icons in the same call as the theme. If Styles' tools aren't there, do your part
+and say what it leaves out: fonts, sizes and shapes.`;

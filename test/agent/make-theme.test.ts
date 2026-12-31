@@ -57,5 +57,5 @@ it("tells every color, and keeps short", () => {
 	assert.ok(DESCRIPTION.length < 180, String(DESCRIPTION.length));
 	// Code mode leaves out longer ones.
 	assert.ok(INSTRUCTIONS.length < 400, String(INSTRUCTIONS.length));
-	assert.ok(GUIDE.length < 3500, String(GUIDE.length));
+	assert.ok(GUIDE.length < 5500, String(GUIDE.length));
 });

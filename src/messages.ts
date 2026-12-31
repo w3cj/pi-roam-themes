@@ -249,6 +249,10 @@ export const messages = themesPlugin.messages({
 		notNow: "Not now",
 		notSent: "That couldn't be sent. Try again in a moment.",
 		themeWord: "Theme",
+		ownIcon: "automatic",
+		rowsKept:
+			"One of these has a picture of their own that couldn't be brought back later, so nothing was changed. They can change it in the sidebar.",
+		noSuchRows: (names: string) => `They have no session or project called ${names}.`,
 		newTheme: (name: string) => `New theme: ${name}`,
 		themesOwn: "the theme's own",
 		everyTheme: "In every theme",
