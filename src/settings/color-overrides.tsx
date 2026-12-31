@@ -9,6 +9,7 @@ import { messages } from "../messages.ts";
 import { Overrides } from "../overrides/contract.ts";
 import { readOverrides } from "../overrides/read.ts";
 import { BROKEN, remarksOn } from "../overrides/remarks.ts";
+import { useFill } from "../overrides/use-fill.ts";
 import styles from "./themes-section.module.css";
 
 const EXAMPLE = `{
@@ -44,18 +45,23 @@ export function ColorOverrides() {
 	const text = typed ?? saved;
 	const remarks = useMemo(() => remarksOn(text), [text]);
 
+	const theme = useFill();
+
 	const type = (next: string) => {
 		setTyped(next);
 		setBroken(undefined);
 	};
-	const onSave = async () => {
+	/** Whether the text can't be read: then it says where. */
+	const isBroken = () => {
 		const wrong = readOverrides(text).broken;
-		if (wrong !== undefined) {
-			setBroken(t("atLine", lineAt(text, wrong.at), t(BROKEN[wrong.problem])));
-			field.current?.focus();
-			field.current?.setSelectionRange(wrong.at, wrong.at + 1);
-			return;
-		}
+		if (wrong === undefined) return false;
+		setBroken(t("atLine", lineAt(text, wrong.at), t(BROKEN[wrong.problem])));
+		field.current?.focus();
+		field.current?.setSelectionRange(wrong.at, wrong.at + 1);
+		return true;
+	};
+	const onSave = async () => {
+		if (isBroken()) return;
 		const done = await saving.run((ctx) => save(text, ctx));
 		// Typed on meanwhile: that stays.
 		if (done.kind === "done") setTyped((now) => (now === text ? undefined : now));
@@ -99,8 +105,20 @@ export function ColorOverrides() {
 				>
 					{t("save")}
 				</Button>
+				{theme === undefined ? null : (
+					<Button
+						data-fill-colors=""
+						hierarchy="secondary"
+						onClick={() => {
+							const next = isBroken() ? undefined : theme.fill(text);
+							if (next !== undefined) type(next);
+						}}
+					>
+						{t("fill", theme.name)}
+					</Button>
+				)}
 				{text.trim() === "" ? (
-					<Button hierarchy="secondary" onClick={() => type(EXAMPLE)}>
+					<Button hierarchy="tertiary" onClick={() => type(EXAMPLE)}>
 						{t("example")}
 					</Button>
 				) : (

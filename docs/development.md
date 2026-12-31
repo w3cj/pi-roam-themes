@@ -95,7 +95,8 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
   `workbench.colorCustomizations` and `editor.tokenColorCustomizations`. Change only the value of the one you mean, and
   leave the rest of the text as it is: the comments are the person's.
 - On the page, the registry `cj.themes.override-checker`, version 1, has `check(text)`. It answers what in a text isn't used:
-  its `line`, and a `text` as message data. It has no value while Themes is off.
+  its `line`, and a `text` as message data. `useFill()` is a hook: the `name` of the theme in use, and `fill(text)`, the text
+  with its colors written in (`undefined`: it can't be read). It has no value while Themes is off.
 
 `src/overrides/contract.ts` has both.
 

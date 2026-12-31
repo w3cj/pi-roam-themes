@@ -2,6 +2,7 @@
 
 ### Added
 
+- A button that fills in the colors of the theme in use, to change them from there.
 - File icons from VS Code icon themes, such as vscode-icons, Material Icon Theme and Seti: beside files and folders in
   Files, on tabs, in changes and on files mentioned in messages.
 - Interface icons: VS Code's own icons, included, or a VS Code product icon theme such as Fluent Icons, in place of Pi

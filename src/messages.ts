@@ -127,6 +127,7 @@ export const messages = themesPlugin.messages({
 		changesHint: "Change any of your theme's colors, using the same JSON as VS Code.",
 		changesText: "My color changes as JSON",
 		example: "Insert an example",
+		fill: (name: string) => `Fill in colors from ${name}`,
 		save: "Save",
 		reset: "Reset",
 		resetTitle: "Remove your color changes?",

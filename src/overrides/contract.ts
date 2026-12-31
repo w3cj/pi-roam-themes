@@ -15,9 +15,14 @@ export const Overrides = themesPlugin.preference<string>("color-overrides", {
 /** What a part of a text is left out for, and its line. */
 export type Remark = { readonly line: number; readonly text: MessageData };
 
+/** The theme in use, and writing its colors into a text; `undefined`: the text can't be read. */
+export type Fill = { readonly name: string; readonly fill: (text: string) => string | undefined };
+
 export type OverrideChecks = {
 	/** What a text says that isn't used. For one that can't be read at all, nothing: its reader has told that. */
 	readonly check: (text: string) => readonly Remark[];
+	/** A hook; `undefined`: no theme is in use. */
+	readonly useFill: () => Fill | undefined;
 };
 
 /** Tells other plugins of the page what Themes makes of a text; `undefined`: Themes is off. */

@@ -19,6 +19,10 @@ color changes**, write for example:
 }
 ```
 
+**Fill in colors from …** writes all the colors of the theme in use, for that theme alone, to change from there. What you
+wrote stays. Nothing looks different until you change one and press **Save**. A color that would change something just by
+being written is a comment: remove its slashes to use it.
+
 - They need a theme in use: Pi Roam's own colors can't be changed this way.
 - A color for one theme wins over the same one for all. The name is the theme's, as the page of its mode lists it; capitals don't
   matter. `[Nord][Dracula Theme]` is for two.
