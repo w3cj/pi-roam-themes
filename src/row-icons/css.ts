@@ -8,9 +8,8 @@
 
 import { quoted } from "../icons/css.ts";
 import { MASKED } from "../interface-icons/css.ts";
-import { shownInterface } from "../interface-icons/shown.ts";
 import type { IconColor } from "./contract.ts";
-import { LINE_DRAWINGS } from "./drawings.ts";
+import { lineUrl } from "./line-url.ts";
 
 /** Shown by the session's row, or the project's. */
 export type Row = { readonly workspace: string; readonly session: boolean };
@@ -72,23 +71,15 @@ export const ROW_DRAWING: readonly string[] = [
  */
 export const SESSIONS_IN = `@media (width>=48rem) and (pointer:fine){:where([data-coding-item-of="place"] [data-coding-item-of="session"]:not(:has(>div>${FOLD}))){--rail-row-start:calc(var(--rail-row-end) + var(--semantic-dimension-space-padding-small) + ${STEP})}}`;
 
-/** A built-in icon as the picked interface icons have it, so the sidebar is of one kind, else its own drawing. */
-export const lineDrawing = (id: string) => shownInterface.drawingOf(id) ?? LINE_DRAWINGS[id];
-
 /** The rule that gives `row` its icon; `undefined`: `look` is of an icon there is no drawing for. */
 export function rowRule({ workspace, session }: Row, look: Look): string | undefined {
-	const path = look.kind === "line" ? lineDrawing(look.id) : undefined;
-	if (look.kind === "line" && path === undefined) return undefined;
+	const line = look.kind === "line" ? lineUrl(look.id) : undefined;
+	if (look.kind === "line" && line === undefined) return undefined;
 	const drawn =
 		look.kind === "line"
-			? `${OWN}-background:${look.color === "faint" ? FAINT : COLOR_CSS[look.color]};${OWN}-mask:url("${lineUrl(path!)}") center/contain no-repeat`
+			? `${OWN}-background:${look.color === "faint" ? FAINT : COLOR_CSS[look.color]};${OWN}-mask:url("${line}") center/contain no-repeat`
 			: `${OWN}-background:url("${look.url}") center/contain no-repeat;${OWN}-mask:none`;
 	const link = `[data-coding-row=${quoted(workspace)}]`;
 	if (session) return `${link}{${drawn};${OWN}-session:"";${OWN}-indent:1}`;
 	return `${link},[data-coding-fold=${quoted(workspace)}]{${drawn};${OWN}-project:"";${OWN}-column:calc(${DEPTH} + 1);${OWN}-shown:1;${OWN}-fill:#0000}`;
-}
-
-function lineUrl(path: string): string {
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="${path}"/></svg>`;
-	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

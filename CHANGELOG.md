@@ -10,7 +10,7 @@
 - File icons from VS Code icon themes, such as vscode-icons, Material Icon Theme and Seti: beside files and folders in
   Files, on tabs, in changes and on files mentioned in messages.
 - Interface icons: VS Code's own icons, included, or a VS Code product icon theme such as Fluent Icons, in place of Pi
-  Roam's.
+  Roam's, for sessions and projects too.
 - Icons for sessions and projects in the coding app's sidebar: pick one, with a color, from 248 built-in icons or your file
   icon set. Sessions without one get an icon from their name, with technologies drawn by your file icon set, or a chat
   bubble, or nothing.

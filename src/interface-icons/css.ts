@@ -9,7 +9,7 @@
 
 import { BOX } from "./box.ts";
 import { CODICONS, STARTS } from "./drawings.ts";
-import { MATCHES } from "./matches.ts";
+import { INVITE, LAYERS, MATCHES } from "./matches.ts";
 
 /** A set's drawings by VS Code's names; what it lacks is VS Code's own. */
 export type Drawings = Readonly<Record<string, string>>;
@@ -25,25 +25,46 @@ export const MASKED = {
 } as const;
 
 /** Only what a path is written with: a set's drawings come from a stranger's font. */
-const PATH = /^[\dMLQZlq .-]+$/;
+const PATH = /^[\dMLHVCSQTAZmlhvcsqtaz .-]+$/;
 
 /** What stands for Pi Roam's `icon` in a set; `undefined`: nothing that can be drawn. */
 export function drawingOf(icon: string, drawings: Drawings): string | undefined {
 	const names = MATCHES[icon];
-	if (names === undefined) return undefined;
+	return names === undefined ? undefined : drawingNamed(names, drawings);
+}
+
+/** The drawing of the first of `names` that a set has, else VS Code's own of the first. */
+export function drawingNamed(names: readonly [string, ...string[]], drawings: Drawings): string | undefined {
 	const own = names.find((name) => Object.hasOwn(drawings, name));
 	const drawing = own === undefined ? CODICONS[names[0]] : drawings[own];
 	return drawing !== undefined && PATH.test(drawing) ? drawing : undefined;
 }
 
 export function interfaceCss(drawings: Drawings, way: Way): string {
-	const rules = Object.keys(MATCHES).flatMap((icon) => {
-		const [start, box] = STARTS[icon] ?? [];
-		const drawing = drawingOf(icon, drawings);
-		if (start === undefined || box === undefined || drawing === undefined) return [];
+	const ruleFor = (start: string, box: number, drawing: string | undefined) => {
+		if (drawing === undefined) return [];
 		return [way === "path" ? pathRule(start, box, drawing) : maskRule(start, drawing)];
-	});
+	};
+	const rules = [
+		...Object.keys(MATCHES).flatMap((icon) => {
+			const [start, box] = STARTS[icon] ?? [];
+			return start === undefined || box === undefined ? [] : ruleFor(start, box, drawingOf(icon, drawings));
+		}),
+		...Object.entries(LAYERS).flatMap(([start, name]) => ruleFor(start, BOX, CODICONS[name])),
+		...inviteRules(drawingOf("person-add", drawings), way),
+	];
 	return `@media not (forced-colors:active){${rules.join("\n")}}`;
+}
+
+/** It is drawn in lines and in a box of its own: the first line becomes the icon, and the rest goes. */
+function inviteRules(drawing: string | undefined, way: Way): readonly string[] {
+	if (drawing === undefined) return [];
+	if (way === "mask") return [maskRule(INVITE, drawing)];
+	const line = `svg>path[d^="${INVITE}"]`;
+	return [
+		`${line}{d:path("${drawing}");fill:currentColor;stroke:none;transform:translate(480px,-427.5px) scale(.9) translate(-480px,480px)}`,
+		`svg>circle:has(+path[d^="${INVITE}"]),${line}+path{display:none}`,
+	];
 }
 
 /** Most of Pi Roam's icons have the drawing's own box, its top at -960; the others start at 0 and are smaller. */

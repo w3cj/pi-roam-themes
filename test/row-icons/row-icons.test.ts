@@ -2,9 +2,11 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { iconsNamed } from "../../src/icons/listing.ts";
+import { CODICONS } from "../../src/interface-icons/drawings.ts";
 import { shownInterface } from "../../src/interface-icons/shown.ts";
 import { ICON_COLORS } from "../../src/row-icons/contract.ts";
 import { COLOR_CSS, rowRule } from "../../src/row-icons/css.ts";
+import { LINE_DRAWINGS } from "../../src/row-icons/drawings.ts";
 import { ICON_WORDS } from "../../src/row-icons/icon-words.ts";
 import { linesNamed } from "../../src/row-icons/search.ts";
 
@@ -46,13 +48,18 @@ it("lists a set's icons by name, the best first, without the open and light ones
 it("draws an icon as the picked interface icons have it, else its own way", () => {
 	const look = { kind: "line", id: "chat-bubble", color: "default" } as const;
 	const row = { workspace: "a", session: true };
-	const own = rowRule(row, look);
-	shownInterface.use({ comment: "M0 0L9 9Z" });
-	assert.ok(rowRule(row, look)?.includes(encodeURIComponent("M0 0L9 9Z")));
-	// VS Code's where the set has none, and its own where nothing matches.
-	assert.notEqual(rowRule(row, { ...look, id: "lock" }), undefined);
-	const bug = rowRule(row, { ...look, id: "bug-report" });
+	const draws = (id: string, drawing: string | undefined) =>
+		rowRule(row, { ...look, id })?.includes(encodeURIComponent(`"${drawing}"`));
+	assert.ok(draws("chat-bubble", LINE_DRAWINGS["chat-bubble"]));
+	shownInterface.use({ comment: "M0 0L9 9Z", bug: "M1 1L9 9Z", "symbol-method": "M2 2L9 9Z" });
+	assert.ok(draws("chat-bubble", "M0 0L9 9Z"));
+	assert.ok(draws("bug-report", "M1 1L9 9Z"));
+	// VS Code's where the set has none, or where it was chosen by its looks.
+	assert.ok(draws("science", CODICONS.beaker));
+	assert.ok(draws("deployed-code", CODICONS["symbol-method"]));
+	// Its own where nothing matches, thinner.
+	assert.ok(draws("bakery-dining", LINE_DRAWINGS["bakery-dining"]));
+	assert.match(rowRule(row, { ...look, id: "bakery-dining" }) ?? "", /stroke-width/);
 	shownInterface.use(undefined);
-	assert.equal(rowRule(row, look), own);
-	assert.equal(rowRule(row, { ...look, id: "bug-report" }), bug);
+	assert.doesNotMatch(rowRule(row, { ...look, id: "bakery-dining" }) ?? "", /stroke-width/);
 });

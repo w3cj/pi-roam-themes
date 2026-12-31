@@ -7,6 +7,8 @@
  */
 export const MATCHES: Readonly<Record<string, readonly [string, ...string[]]>> = {
 	add: ["add"],
+	// Home, whose tiles it shows, and the list of apps.
+	apps: ["layout"],
 	archive: ["archive"],
 	"arrow-back": ["arrow-left"],
 	"arrow-downward": ["arrow-down"],
@@ -25,6 +27,9 @@ export const MATCHES: Readonly<Record<string, readonly [string, ...string[]]>> =
 	close: ["close"],
 	"close-small": ["close"],
 	cloud: ["cloud"],
+	// Away from the server, and on the way back.
+	"cloud-off": ["debug-disconnect"],
+	"cloud-sync": ["sync"],
 	code: ["code"],
 	compress: ["fold"],
 	computer: ["device-desktop", "vm"],
@@ -74,10 +79,14 @@ export const MATCHES: Readonly<Record<string, readonly [string, ...string[]]>> =
 	monitoring: ["graph-line", "pulse"],
 	"more-horiz": ["ellipsis", "more"],
 	"move-up": ["move"],
+	// A model provider without a logo, as a model has it.
+	neurology: ["sparkle"],
 	"open-in-full": ["screen-full"],
 	"open-in-new": ["link-external"],
 	person: ["account", "accounts-view-bar-icon"],
 	"person-add": ["person-add"],
+	// A row that takes someone out of a group, and says so.
+	"person-remove": ["remove"],
 	// Only ever an MCP server's.
 	"plug-connect": ["mcp", "plug"],
 	policy: ["shield"],
@@ -93,8 +102,12 @@ export const MATCHES: Readonly<Record<string, readonly [string, ...string[]]>> =
 	// Plugins.
 	shapes: ["extensions", "extensions-view-icon"],
 	"smart-toy": ["robot", "hubot"],
+	// An agent's steps.
+	steps: ["list-ordered"],
 	stop: ["debug-stop"],
 	"stop-circle": ["stop-circle"],
+	// What comes from above.
+	"subdirectory-arrow-right": ["indent"],
 	"task-alt": ["pass"],
 	terminal: ["terminal"],
 	title: ["text-size"],
@@ -112,19 +125,17 @@ export const MATCHES: Readonly<Record<string, readonly [string, ...string[]]>> =
 };
 
 /** Those VS Code has nothing for that means the same: they stay Pi Roam's. */
-export const UNMATCHED: readonly string[] = [
-	"apps",
-	"broken-image",
-	"cloud-off",
-	"cloud-sync",
-	"how-to-vote",
-	"keyboard-command-key",
-	// A provider without a logo.
-	"neurology",
-	"person-remove",
-	"steps",
-	"subdirectory-arrow-right",
-];
+export const UNMATCHED: readonly string[] = ["broken-image", "how-to-vote", "keyboard-command-key"];
 
-/** Every name a set is asked for. */
-export const WANTED: ReadonlySet<string> = new Set(Object.values(MATCHES).flat());
+/**
+ * The icons Pi Roam draws itself, by how their drawing begins: the sidebar's switch for what it shows, in three steps, by
+ * VS Code's layers with one, two and all three of them. `scripts/make-codicons.ts` cuts those.
+ */
+export const LAYERS: Readonly<Record<string, string>> = {
+	"M480 -216L144 -480": "layers-one",
+	"M480 -312L144 -576": "layers-two",
+	"M480 -394L180 -630": "layers",
+};
+
+/** "Invite people", of a circle and two lines, of which this is the first. */
+export const INVITE = "M207.5-167.5H132.5A347.5";

@@ -47,3 +47,6 @@ export function usedIcons(): ReadonlySet<string> {
 		}
 	return used;
 }
+
+/** The text of a file of Pi Roam's plugins. */
+export const sourceOf = (file: string): string => readFileSync(join(PACKAGES, "pi-roam/plugins", file), "utf8");

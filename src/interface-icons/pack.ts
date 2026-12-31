@@ -6,10 +6,14 @@ import { characterOf, type ReadBytes } from "../icons/pack.ts";
 import { folderOf, pathIn } from "../install/link.ts";
 import { ProblemError } from "../install/problem.ts";
 import { type Outlines, outlinesOf } from "./font-outlines.ts";
-import { WANTED } from "./matches.ts";
+import { MATCHES } from "./matches.ts";
+import { BY_MEANING } from "./session-matches.ts";
 
 /** Drawings by VS Code's names, in a box of 960. */
 export type InterfacePack = { readonly drawings: Readonly<Record<string, string>> };
+
+/** Every name a set is asked for. */
+const WANTED = new Set([...Object.values(MATCHES), ...Object.values(BY_MEANING)].flat());
 
 const MOST_MANIFEST = 2_000_000;
 const MOST_FONT = 2_000_000;

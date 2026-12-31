@@ -69,10 +69,17 @@
 	cursor: pointer;
 }
 
-.icon > :is(svg, img) {
+.icon > :is(.line, img) {
 	inline-size: 1.5rem;
 	block-size: 1.5rem;
 	object-fit: contain;
+}
+
+/* Forced colors would take the color, and leave nothing. */
+.line {
+	background: currentColor;
+	mask: center / contain no-repeat;
+	forced-color-adjust: none;
 }
 
 .icon[aria-pressed="true"] {

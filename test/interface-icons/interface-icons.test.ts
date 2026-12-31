@@ -2,13 +2,15 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { ProblemError } from "../../src/install/problem.ts";
-import { interfaceCss } from "../../src/interface-icons/css.ts";
+import { drawingNamed, interfaceCss } from "../../src/interface-icons/css.ts";
 import { CODICONS, STARTS } from "../../src/interface-icons/drawings.ts";
 import { outlinesOf } from "../../src/interface-icons/font-outlines.ts";
-import { MATCHES, UNMATCHED } from "../../src/interface-icons/matches.ts";
+import { INVITE, LAYERS, MATCHES, UNMATCHED } from "../../src/interface-icons/matches.ts";
 import { readInterfacePack } from "../../src/interface-icons/pack.ts";
+import { BY_LOOKS, BY_MEANING } from "../../src/interface-icons/session-matches.ts";
+import { ICON_WORDS } from "../../src/row-icons/icon-words.ts";
 import { fakeFont, joined, square } from "./fake-font.ts";
-import { startsOf, usedIcons } from "./pi-icons.ts";
+import { DRAWINGS, sourceOf, startsOf, usedIcons } from "./pi-icons.ts";
 
 it("knows each of Pi Roam's icons by how the installed package draws it", () => {
 	const names = Object.keys(MATCHES);
@@ -27,9 +29,30 @@ it("has every icon Pi Roam uses, matched or not", () => {
 	);
 });
 
-it("has a drawing of its own for each match", () => {
-	const lacking = Object.values(MATCHES).filter(([first]) => CODICONS[first] === undefined);
-	assert.deepEqual(lacking, []);
+it("knows the icons Pi Roam draws itself, and takes no other for one of them", () => {
+	const drawn = { "coding/rail-things-icons.tsx": Object.keys(LAYERS), "coding/share-glyph.tsx": [INVITE] };
+	for (const [file, starts] of Object.entries(drawn))
+		for (const start of starts) {
+			assert.ok(sourceOf(file).includes(`"${start}`), `Pi Roam draws ${file} another way now: see matches.ts`);
+			assert.ok(![...DRAWINGS.values()].some(({ path }) => path.startsWith(start)), start);
+		}
+});
+
+it("has a drawing of its own for each match, for sessions too, and none beside what can be drawn", () => {
+	const names = [...Object.values(MATCHES), ...Object.values(BY_MEANING)].map(([first]) => first);
+	const wanted = new Set([...names, ...Object.values(BY_LOOKS), ...Object.values(LAYERS)]);
+	assert.deepEqual(new Set(Object.keys(CODICONS)), wanted);
+	for (const [name, drawing] of Object.entries(CODICONS)) assert.equal(drawingNamed([name], {}), drawing, name);
+});
+
+it("matches each session icon once, by the page's table or by its own", () => {
+	const ids = ICON_WORDS.map(([id]) => id);
+	const own = [...Object.keys(BY_MEANING), ...Object.keys(BY_LOOKS)];
+	assert.deepEqual(
+		own.filter((id) => !ids.includes(id) || id in MATCHES),
+		[],
+	);
+	assert.equal(new Set(own).size, own.length);
 });
 
 it("reads the drawings of a font, plain or packed", () => {
@@ -129,6 +152,10 @@ it("draws a set's icons, VS Code's where it has none, and nothing that is no dra
 	assert.equal(ruleOf("add"), undefined);
 	// An icon in a box of 20.
 	assert.ok(ruleOf("auto-awesome")?.endsWith("transform:scale(0.020833333333333332) translateY(960px)}"));
+	// Those Pi Roam draws itself: with the set's person, and always VS Code's layers.
+	assert.ok(css.includes(`svg>path[d^="${INVITE}"]{d:path("${CODICONS["person-add"]}");fill:currentColor`));
+	for (const [start, name] of Object.entries(LAYERS))
+		assert.ok(css.includes(`svg>path[d^="${start}"]{d:path("${CODICONS[name]}")}`), name);
 	assert.ok(css.startsWith("@media not (forced-colors:active){"));
 	const masks = interfaceCss({ close: drawing }, "mask");
 	assert.ok(masks.includes(`svg:has(>path[d^="${STARTS.close![0]}"]){`));

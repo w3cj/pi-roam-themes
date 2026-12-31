@@ -143,12 +143,18 @@ Pi Roam's icons are Material Symbols without a name on the page: each is known b
 - **The table** (`matches.ts`) says which of VS Code's icons stands for each. `drawings.ts` has the starts and VS Code's
   drawings, written by `scripts/make-codicons.ts`: its head says how to run it. The unit test compares both with the
   installed Pi Roam. When it redraws an icon or uses a new one, the test fails and names it.
+- **Icons Pi Roam draws itself**, not from its icon package: the sidebar's switch and "Invite people". They are known by
+  their drawing too, which `matches.ts` has.
+- **Sessions** follow the set as well. `session-matches.ts` has their icons that Pi Roam doesn't use: by what VS Code's
+  mean, or by how one of them looks, for which a set isn't asked. An icon without a match keeps its own drawing, larger and
+  of finer lines, to go with the others (`src/row-icons/line-url.ts`).
 - **Drawing** (`css.ts`): one rule for each icon gives the same path another drawing, with CSS's `d`. Size, color, turning
   and fading stay Pi Roam's. File icons and session icons lie over it. Safari takes `d` but draws nothing with it: there
   the rules find the `svg` with `:has()` and make it a mask.
 - **Sets** are installed and stored as file icon sets are (`src/icons/`), with `interface:` before their name. Their fonts
-  are read on the server (`font-outlines.ts`: TrueType, plain, as WOFF or as WOFF2) and kept as paths, only for the names in the
-  table. Fonts of other kinds can't be read: their icons are VS Code's.
+  are read on the server (`font-outlines.ts`: TrueType, plain, as WOFF or as WOFF2) and kept as paths, only for the names in
+  the two tables. One installed before a name was added has VS Code's own there until it is installed again. Fonts of
+  other kinds can't be read: their icons are VS Code's.
 - With forced colors the page keeps Pi Roam's icons.
 
 With 4,000 icons on the page, styling them all took about 85 ms instead of 75 ms in Chrome, and 150 ms the way for
