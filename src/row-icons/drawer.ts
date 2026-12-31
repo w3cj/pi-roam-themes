@@ -1,11 +1,12 @@
-// Draws the icons of the sidebar's rows: the ones the person picked, and for other sessions the one their name says. It
+// Draws the icons of the sidebar's rows: the ones the person picked, and for other sessions what their setting gives. It
 // watches for rows and their names, and keeps one style sheet with a rule for each row that has an icon.
 
 import { IconSheet } from "../icons/icon-sheet.ts";
-import { MOST_PICTURES, type RowIcon } from "./contract.ts";
+import { setIcons } from "../icons/set-icons.ts";
+import { MOST_PICTURES, type RowIcon, type SessionIconsChoice } from "./contract.ts";
 import { type Look, ROW_DRAWING, rowRule } from "./css.ts";
+import { givenLook } from "./given.ts";
 import { keepRows, type KeptRows, keptRows } from "./kept.ts";
-import { suggestedIcon } from "./suggest.ts";
 
 const ROW = "[data-coding-row]";
 const NAME = "[data-coding-row-name]";
@@ -17,31 +18,33 @@ export class RowDrawer {
 	readonly #sheet = new IconSheet();
 	#icons: ReadonlyMap<string, RowIcon>;
 	readonly #pictures: Map<string, string>;
-	#suggest: boolean;
+	#sessions: SessionIconsChoice;
 	/** The rule each row has now, by its workspace. */
 	readonly #drawn = new Map<string, string>();
 	#ask: AskPictures | undefined;
 	#asking = false;
 	readonly #observer: MutationObserver;
+	readonly #unfollow: () => void;
 
 	constructor() {
 		const kept = keptRows();
 		this.#icons = byWorkspace(kept?.icons ?? []);
 		this.#pictures = new Map(kept?.pictures);
 		// Until it is known, no icon shows that the person may have turned off.
-		this.#suggest = kept?.suggest ?? false;
+		this.#sessions = kept?.sessions ?? "none";
 		this.#sheet.reset(ROW_DRAWING);
 		this.#observer = new MutationObserver((records) => {
 			if (records.some(changesRows)) this.#draw();
 		});
 		this.#observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+		this.#unfollow = setIcons.subscribe(() => this.#draw());
 		this.#draw();
 	}
 
 	/** What the server says now. */
-	show(icons: KeptRows["icons"], suggest: boolean): void {
+	show(icons: KeptRows["icons"], sessions: SessionIconsChoice): void {
 		this.#icons = byWorkspace(icons);
-		this.#suggest = suggest;
+		this.#sessions = sessions;
 		this.#draw();
 		this.#keep();
 	}
@@ -53,6 +56,7 @@ export class RowDrawer {
 
 	stop(): void {
 		this.#observer.disconnect();
+		this.#unfollow();
 		this.#sheet.remove();
 	}
 
@@ -75,14 +79,11 @@ export class RowDrawer {
 		if (missing.size > 0) void this.#load([...missing].slice(0, MOST_PICTURES));
 	}
 
-	/** `name`: a session's, which can say an icon. */
+	/** `name`: a session's; a project without a pick has Pi Roam's folder. */
 	#lookOf(workspace: string, name: string | undefined, missing: Set<string>): Look | undefined {
 		const icon = this.#icons.get(workspace);
-		if (icon === undefined) {
-			const id = this.#suggest && name !== undefined ? suggestedIcon(name) : undefined;
-			return id === undefined ? undefined : { kind: "line", id, color: "default" };
-		}
-		if (icon.kind !== "picture") return icon.kind === "line" ? icon : undefined;
+		if (icon === undefined) return name === undefined ? undefined : givenLook(this.#sessions, name);
+		if (icon.kind === "line") return icon;
 		const url = this.#pictures.get(icon.picture);
 		if (url !== undefined) return { kind: "picture", url };
 		missing.add(icon.picture);
@@ -108,7 +109,7 @@ export class RowDrawer {
 		keepRows({
 			icons: [...this.#icons].map(([workspace, icon]) => ({ workspace, icon })),
 			pictures: [...this.#pictures].filter(([id]) => used.has(id)),
-			suggest: this.#suggest,
+			sessions: this.#sessions,
 		});
 	}
 }

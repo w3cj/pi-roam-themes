@@ -4,7 +4,7 @@ import { useAction, useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useSaved } from "../library/use-saved.ts";
 import { askedRow } from "./action.ts";
-import { RowIcons, SuggestIcons } from "./contract.ts";
+import { RowIcons, SessionIcons } from "./contract.ts";
 import { RowDrawer } from "./drawer.ts";
 import { IconPicker } from "./picker.tsx";
 
@@ -14,7 +14,7 @@ export function RowIconHold() {
 	const hold = useHeld(RowIcons, {}, ICONS);
 	const held = hold.kind === "ready" ? hold.held : undefined;
 	const { overlap } = useAction(held);
-	const suggest = useSaved(SuggestIcons);
+	const sessions = useSaved(SessionIcons);
 	const icons = held?.data.icons;
 	const calls = held?.plain;
 	const drawer = useRef<RowDrawer>(undefined);
@@ -27,8 +27,8 @@ export function RowIconHold() {
 		};
 	}, []);
 	useLayoutEffect(() => {
-		if (icons !== undefined && suggest !== undefined) drawer.current?.show(icons, suggest);
-	}, [icons, suggest]);
+		if (icons !== undefined && sessions !== undefined) drawer.current?.show(icons, sessions);
+	}, [icons, sessions]);
 	useEffect(() => {
 		const drawing = drawer.current;
 		if (drawing === undefined || calls === undefined) return;
@@ -48,7 +48,7 @@ export function RowIconHold() {
 			key={asked.workspace}
 			onClose={() => askedRow.set(undefined)}
 			row={asked}
-			suggest={suggest === true}
+			sessions={sessions ?? "none"}
 		/>
 	);
 }

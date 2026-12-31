@@ -13,9 +13,8 @@ const SCREEN = "[data-terminal]>:has(>[data-terminal-screen])";
 /** Its color is always written on it, so one a program chose gives way too. */
 const CURSOR = "[data-terminal-screen]>[data-style]";
 
-/** The rules for the default colors, each after `root`, the mode's selector; none: the theme has no terminal colors. */
+/** The rules for the default colors, each after `root`, the mode's selector. */
 export function terminalPalette({ terminal, given }: DrawnColors, root: string): readonly string[] {
-	if (terminal === undefined) return [];
 	const { background, foreground, selection, cursor, ansi } = terminal;
 	const drawn = ansi.flatMap((color, index) => [
 		...(isFaint(color, background) && !given?.ansi?.has(index)
@@ -48,7 +47,7 @@ export function terminalRules(themes: readonly (DrawnColors | undefined)[]): str
 	const faint = new Set<number>();
 	const pale = new Set<number>();
 	for (const theme of themes) {
-		if (theme?.terminal === undefined) continue;
+		if (theme === undefined) continue;
 		const { ansi, background, foreground } = theme.terminal;
 		for (const [index, theirs] of piPalette(theme.palette).entries()) {
 			if ((found.get(theirs) ?? index) !== index) mixed.add(theirs);

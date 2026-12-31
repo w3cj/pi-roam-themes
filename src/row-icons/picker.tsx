@@ -17,35 +17,41 @@ import { fontFor, iconUrl } from "../icons/icon-url.ts";
 import { useIconSets } from "../icons/use-icon-sets.ts";
 import { messages } from "../messages.ts";
 import type { Asked } from "./action.ts";
-import { ICON_COLORS, type IconColor, type Picture, type RowIcon, RowIcons } from "./contract.ts";
+import {
+	ICON_COLORS,
+	type IconColor,
+	type Picture,
+	type RowIcon,
+	RowIcons,
+	type SessionIconsChoice,
+} from "./contract.ts";
 import { COLOR_CSS } from "./css.ts";
+import { LINE_DRAWINGS } from "./drawings.ts";
+import { givenLook } from "./given.ts";
 import { linesNamed } from "./search.ts";
-import { suggestedIcon } from "./suggest.ts";
 import styles from "./picker.module.css";
 
 type IconPickerProps = {
 	readonly row: Asked;
 	/** The icon the person picked, if any. */
 	readonly current: RowIcon | undefined;
-	/** Whether sessions get icons from their names. */
-	readonly suggest: boolean;
+	/** What sessions have without a pick. */
+	readonly sessions: SessionIconsChoice;
 	readonly onClose: () => void;
 };
 
 /** The calls are all the picker needs; the page's hold has the icons. */
 const NO_READ = [] as const;
 
-export function IconPicker({ row, current, suggest, onClose }: IconPickerProps) {
+export function IconPicker({ row, current, sessions, onClose }: IconPickerProps) {
 	const { t } = useMessages(messages);
 	const hold = useHeld(RowIcons, {}, NO_READ);
 	const held = hold.kind === "ready" ? hold.held : undefined;
 	const { overlap, error } = useAction(held);
 	const [text, setText] = useState("");
 	const body = useRef<HTMLDivElement>(null);
-	/** What its name says. */
-	const fromName = row.session && suggest ? suggestedIcon(row.name) : undefined;
-	const suggested = current === undefined ? fromName : undefined;
-	const shown = current?.kind === "line" ? current.id : suggested;
+	const look = current ?? (row.session ? givenLook(sessions, row.name) : undefined);
+	const shown = look?.kind === "line" ? look.id : undefined;
 	const [color, setColor] = useState<IconColor>(current?.kind === "line" ? current.color : "default");
 	const found = useMemo(() => linesNamed(text), [text]);
 
@@ -67,7 +73,6 @@ export function IconPicker({ row, current, suggest, onClose }: IconPickerProps) 
 		event.preventDefault();
 		to.focus();
 	};
-	const hasIcon = current === undefined ? suggested !== undefined : current.kind !== "none";
 
 	return (
 		<ListSheet onClose={onClose} title={t("iconTitle", row.name)}>
@@ -95,25 +100,15 @@ export function IconPicker({ row, current, suggest, onClose }: IconPickerProps) 
 							type="button"
 						/>
 					))}
-					{hasIcon ? (
-						<Button
-							className={styles.remove}
-							hierarchy="tertiary"
-							// A project has Pi Roam's folder again; a session none, also not from its name.
-							onClick={() => void pick({ kind: row.session ? "none" : "own" })}
-						>
+					{current === undefined ? null : (
+						<Button className={styles.remove} hierarchy="tertiary" onClick={() => void pick({ kind: "own" })}>
 							{t("removeIcon")}
 						</Button>
-					) : null}
-					{fromName !== undefined && current?.kind === "none" ? (
-						<Button className={styles.remove} hierarchy="tertiary" onClick={() => void pick({ kind: "own" })}>
-							{t("useSuggested")}
-						</Button>
-					) : null}
+					)}
 				</fieldset>
 				<ErrorLine text={error} />
 				<div className={styles.grid} style={{ color: COLOR_CSS[color] }}>
-					{found.map(({ id, title, path }) => (
+					{found.map(({ id, title }) => (
 						<button
 							aria-label={title}
 							aria-pressed={id === shown}
@@ -126,7 +121,7 @@ export function IconPicker({ row, current, suggest, onClose }: IconPickerProps) 
 						>
 							<svg aria-hidden="true" fill="currentColor" viewBox="0 -960 960 960">
 								{/* The space keeps it apart from Pi Roam's own icons, which another set of icons redraws by their start. */}
-								<path d={` ${path}`} />
+								<path d={` ${LINE_DRAWINGS[id]}`} />
 							</svg>
 						</button>
 					))}

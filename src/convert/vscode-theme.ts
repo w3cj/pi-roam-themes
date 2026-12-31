@@ -12,7 +12,7 @@ import { terminalColors } from "./terminal-colors.ts";
 export type ThemeProblem = "notJson" | "notTheme" | "needsInclude" | "needsTokenFile";
 
 export type ReadTheme =
-	| ({ readonly kind: "theme"; readonly name: string | undefined; readonly mode: Mode } & Required<ThemeColors>)
+	| ({ readonly kind: "theme"; readonly name: string | undefined; readonly mode: Mode } & ThemeColors)
 	| { readonly kind: "problem"; readonly problem: ThemeProblem };
 
 /** Reads one theme file's text on its own: a theme that needs a second file is refused. */

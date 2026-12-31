@@ -35,8 +35,7 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                                                                     |
 
 Themes are saved as JSON in the preferences of each person's account. A theme is saved as its colors, not as CSS, so a
-better `src/apply/css.ts` improves themes already added. The colors for terminals and for other plugins came later: themes
-saved before have none of them until they are added again, and work as they did.
+better `src/apply/css.ts` improves themes already added.
 
 Pi Roam's color tokens (`--semantic-color-*`) aren't a promised API. An update may rename some:
 `test/apply/css.test.ts` says which.
@@ -53,8 +52,7 @@ Pi Roam has fewer color tokens than a VS Code theme has colors. The others are o
 root element, in the same mode as the theme. Themes itself draws nothing with them, so they change nothing on their own.
 
 They are a promise to other plugins: a name is not taken away, and its meaning stays. Read each with a fallback, as in
-`var(--cj-themes-text, var(--semantic-color-text-primary))`: there is none with the plugin off, in a mode without a theme,
-or for a theme added before the plugin had them.
+`var(--cj-themes-text, var(--semantic-color-text-primary))`: there is none with the plugin off, or in a mode without a theme.
 
 | Property                                              | What it colors                                                              |
 | ----------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -90,7 +88,7 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 
 - They are the preference `cj.themes.color-overrides`, version 1: a text of at most 100,000 characters, empty at first.
   Read and write it through `MyPreferences` of `@earendil-works/pi-roam/v1/preferences`. Its `current.version` is 0 while
-  Themes is off or older than this.
+  Themes is off.
 - The text is a JSON object, in which comments and trailing commas are allowed, with the names
   `workbench.colorCustomizations` and `editor.tokenColorCustomizations`. Change only the value of the one you mean, and
   leave the rest of the text as it is: the comments are the person's.
@@ -101,7 +99,6 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
      (`undefined`: it can't be read).
    - `useShape()`, a hook: what the text can say, for an editor to offer and explain. Its form is `Group` in
      `src/json-editor/shape.ts`: plain data, with each name, what it is for, facts about it, and the values to offer.
-- `from`, `to` and `useShape` came later than the rest: use them only where they are there.
 
 `src/overrides/contract.ts` has both.
 
@@ -162,10 +159,15 @@ Safari. A message being written costs no more than before.
 - **Saved** in tables of their own (`store.ts`), by person and session or project, at most 1,000 for each person: the
   oldest goes, as Pi Roam tells plugins nothing of a deleted session. An icon from a set is saved as a picture, once for
   each content, so it stays when the set is removed.
-- **Built-in icons** (`line-icons.ts`) are drawings of Google's Material Symbols, the family Pi Roam's own are from. A
-  picked one is saved by its `id`: don't change or remove one.
-- **Suggestions** (`suggest.ts`) are a list of words. The first line with a word of the name wins, so a new line's place
-  matters. They are worked out on the page each time and never saved.
+- **Built-in icons** are drawings of Google's Material Symbols, the family Pi Roam's own are from. `icon-words.ts` lists
+  them with their words, for names and for the picker's search. `scripts/make-line-icons.ts` writes the drawings, and lists
+  Google's own words for each, to pick from. A picked one is saved by its `id`: don't change or remove one.
+- **Suggestions** (`suggest.ts`) go by whole words, their plurals and their forms in -ing and -ed. What a session is (a bug,
+  a release) wins over a technology, that over a topic, and that over what is done; else the first word does. A wrong
+  icon is worse than the bubble, so a word with two meanings isn't listed. They are worked out on the page each time and
+  never saved. `test/row-icons/suggest.test.ts` has names with what they get.
+- **Technologies** (`technologies.ts`) are drawn by the picked file icon set: each has files that sets know, and the set's
+  icon counts where it isn't the one of any file (`src/icons/own-icon.ts`). Else it is a built-in icon.
 - **Drawing** (`drawer.ts`, `css.ts`): one rule for each row, by its workspace's id. A session's icon stands in the empty
   column left of its name, a project's on its folder. A color is a mask's background, from Pi Roam's colors for people's
   names, which every theme sets.

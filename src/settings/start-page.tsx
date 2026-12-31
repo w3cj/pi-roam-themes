@@ -1,6 +1,6 @@
 // The first page: what is in use now, each with the way to change it. It asks no other site for anything.
 
-import { RowHeading, RowList, SwitchRow, useAction, useMessages, ValueRow } from "@earendil-works/pi-roam/v1/web";
+import { PickRow, RowHeading, RowList, useAction, useMessages, ValueRow } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { type ReactNode, useMemo } from "react";
 import type { IconKind } from "../icons/contract.ts";
@@ -12,7 +12,7 @@ import { messages } from "../messages.ts";
 import { Overrides } from "../overrides/contract.ts";
 import { readOverrides } from "../overrides/read.ts";
 import type { Mode } from "../palette.ts";
-import { SuggestIcons } from "../row-icons/contract.ts";
+import { SESSION_ICONS, SessionIcons } from "../row-icons/contract.ts";
 import { BesideRow } from "./beside-row.tsx";
 import { SetPreview, Swatch } from "./previews.tsx";
 import type { Go } from "./themes-section.tsx";
@@ -23,7 +23,7 @@ type StartPageProps = { readonly go: Go; readonly inDialog: boolean };
 
 export function StartPage({ go, inDialog }: StartPageProps) {
 	const { t } = useMessages(messages);
-	const [suggest, setSuggest] = usePreference(SuggestIcons);
+	const [sessions, setSessions] = usePreference(SessionIcons);
 	const { run } = useAction();
 	return (
 		<div>
@@ -41,12 +41,13 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 				<RowList>
 					<IconsRow go={go} kind="file" />
 					<IconsRow go={go} kind="interface" />
-					<SwitchRow
-						checked={suggest}
-						data={{ "data-suggest-icons": "" }}
-						description={t("suggestIconsHint")}
-						label={t("suggestIcons")}
-						onChange={(on) => void run((ctx) => setSuggest(on, ctx))}
+					<PickRow
+						data={{ "data-session-icons": "" }}
+						description={t("sessionIconsHint")}
+						label={t("sessionIcons")}
+						onPick={(choice) => void run((ctx) => setSessions(choice, ctx))}
+						options={SESSION_ICONS.map((value) => ({ value, label: t(`sessionIcons_${value}`) }))}
+						value={sessions}
 					/>
 				</RowList>
 			</section>

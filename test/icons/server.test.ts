@@ -159,11 +159,11 @@ it("keeps a person's own icons of rows, each picture once, and drops it with the
 	const image = { kind: "image", type: "image/png", data: "AAAA" } as const;
 	await one.set({ workspace: "a", icon: line }, context);
 	await one.set({ workspace: "b", icon: image }, context);
-	await one.set({ workspace: "c", icon: { kind: "none" } }, context);
+	await one.set({ workspace: "c", icon: { ...line, color: "blue" } }, context);
 	await two.set({ workspace: "b", icon: image }, context);
 	await until(one.icons, (icons) => icons.length === 3, context);
 	const icons = new Map(one.icons.value.map(({ workspace, icon }) => [workspace, icon]));
-	assert.deepEqual([icons.get("a"), icons.get("c")], [line, { kind: "none" }]);
+	assert.deepEqual([icons.get("a"), icons.get("c")], [line, { ...line, color: "blue" }]);
 	const picked = icons.get("b");
 	assert.ok(picked?.kind === "picture");
 	const ids = [picked.picture];

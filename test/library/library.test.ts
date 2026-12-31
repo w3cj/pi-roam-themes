@@ -11,7 +11,7 @@ const read = readTheme(JSON.stringify(ABYSS));
 assert.ok(read.kind === "theme");
 const { palette, editor, terminal } = read;
 const theme = (name: string, background = palette.background) =>
-	({ name, mode: "dark", palette: { ...palette, background } }) as const;
+	({ name, mode: "dark", palette: { ...palette, background }, editor, terminal }) as const;
 
 it("adds a theme, replacing the one of its name in place", () => {
 	const two = withTheme(withTheme([], theme("One")), theme("Two"));
@@ -42,15 +42,12 @@ it("shows Pi Roam's own look for a theme that is gone or of the other mode", () 
 	assert.ok(pickedTheme(library, "dark", "theme-1"));
 	assert.equal(pickedTheme(library, "light", "theme-1"), undefined);
 	assert.equal(pickedTheme([], "dark", "theme-1"), undefined);
-	// A theme the plugin once came with, still picked.
-	assert.equal(pickedTheme(library, "dark", "builtin:just-black"), undefined);
 	assert.deepEqual(offered([], "dark"), []);
 });
 
-it("keeps themes saved before the editor's and the terminal's colors, which adding them again brings", () => {
-	const old = withTheme([], { ...theme("One"), from: "a.one" });
-	assert.equal(checkValue(LibrarySchema, old), undefined);
-	const again = withTheme(old, { ...theme("One"), from: "a.one", editor, terminal });
-	assert.equal(checkValue(LibrarySchema, again), undefined);
-	assert.deepEqual(again, [{ ...old[0], editor, terminal }]);
+it("saves a theme with all its colors, and none without", () => {
+	const one = withTheme([], { ...theme("One"), from: "a.one" });
+	assert.equal(checkValue(LibrarySchema, one), undefined);
+	const { terminal: _, ...less } = one[0]!;
+	assert.notEqual(checkValue(LibrarySchema, [less]), undefined);
 });

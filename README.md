@@ -33,8 +33,9 @@ To see your chat while you try themes, press **Open beside chat** there, or add 
 
 ### Session and project icons
 
-In the coding app's sidebar, choose **Change icon…** in a session's or project's **⋯** menu. Sessions without an icon get
-one from their name: "Fix the login bug" gets a bug. You can turn that off with **Suggest session icons**.
+In the coding app's sidebar, choose **Change icon…** in a session's or project's **⋯** menu. Sessions you
+haven't picked one for get theirs from their name: "Fix the login bug" gets a bug, and "Docker setup" the whale of your file
+icon set. Under **Session icons** you can have a chat bubble for them all instead, or none.
 
 ## More
 

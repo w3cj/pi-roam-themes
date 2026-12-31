@@ -90,8 +90,9 @@ it("draws a set's icons beside files, and Pi Roam's own without one", async () =
 			const input = { folder: ids.folder(FOLDER) };
 			const pi = await things.pi({}, ctx);
 			const { workspace } = await makeWorkspace(things, Project, { workspace: pi, name: "Shapes", input, by }, ctx);
-			return (await makeWorkspace(things, SessionWorkspace, { workspace, name: "Icons", input: {}, by }, ctx))
-				.workspace;
+			return (
+				await makeWorkspace(things, SessionWorkspace, { workspace, name: "TypeScript setup", input: {}, by }, ctx)
+			).workspace;
 		}, context);
 		await page.open("/?modal=pi.chrome.me/themes/add");
 		await browser.click("[data-themes-field]");
@@ -117,6 +118,10 @@ it("draws a set's icons beside files, and Pi Roam's own without one", async () =
 			`getComputedStyle(document.querySelector('${tab}') ?? document.body).backgroundImage === ${JSON.stringify(urlOf("blue"))}`,
 		);
 
+		// A session named after a technology has the set's icon for it.
+		const own = `getComputedStyle(document.querySelector('[data-coding-row="${session}"]'), "::before")`;
+		await browser.wait(`${own}.backgroundImage === ${JSON.stringify(urlOf("blue"))}`);
+
 		// The next page has them from the browser: its first tab is drawn with its icon.
 		await browser.wait(`localStorage.getItem("cj.themes.icons")?.includes("main.ts") === true`);
 		await browser.reload();
@@ -133,6 +138,7 @@ it("draws a set's icons beside files, and Pi Roam's own without one", async () =
 		await page.open(`/at/w/${session}?app=pi.coding.app`);
 		await browser.wait(`document.querySelector('${tab}') !== null`);
 		await browser.wait(`getComputedStyle(document.querySelector('${tab}')).backgroundImage === "none"`);
+		await browser.wait(`${own}.backgroundImage === "none" && ${own}.maskImage !== "none"`);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
 	} finally {

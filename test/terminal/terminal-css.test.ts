@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readTheme } from "../../src/convert/vscode-theme.ts";
-import type { ThemeColors } from "../../src/palette.ts";
 import { piPalette } from "../../src/terminal/pi-palette.ts";
 import { terminalPalette, terminalRules } from "../../src/terminal/terminal-css.ts";
 import { ABYSS } from "../fixtures/abyss.ts";
@@ -14,7 +13,6 @@ function themeOf(colors: object) {
 }
 const dark = themeOf({ ...ABYSS.colors, "terminal.ansiBlack": "#000000" });
 const light = themeOf({ "editor.background": "#ffffff" });
-const old: ThemeColors = { palette: dark.palette };
 const found = (rules: string) =>
 	[...rules.matchAll(/span\[style\^="color: (rgb\([^)]*\))"\]\{/g)].map(([, rgb]) => rgb);
 
@@ -23,11 +21,6 @@ it("has a rule for each of the 16, in both modes", () => {
 	assert.equal(both.length, 32);
 	assert.equal(new Set(both).size, 32);
 	assert.equal(found(terminalRules([dark, undefined])).length, 16);
-});
-
-it("leaves terminals as they are for a theme saved without the colors", () => {
-	assert.equal(terminalRules([old, undefined]), "");
-	assert.deepEqual(terminalPalette(old, ":root"), []);
 });
 
 it("leaves the colors Pi Roam draws alike, on a mid-gray page, as they are", () => {

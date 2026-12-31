@@ -7,6 +7,7 @@ import { useSaved } from "../library/use-saved.ts";
 import { IconSets, PickedIcons } from "./contract.ts";
 import { type Ask, IconDrawer } from "./drawer.ts";
 import { keepIcons, keptIcons } from "./kept.ts";
+import { setIcons } from "./set-icons.ts";
 
 const SETS = ["sets"] as const;
 
@@ -25,9 +26,11 @@ export function IconHold() {
 	const drawer = useRef<IconDrawer>(undefined);
 	useLayoutEffect(() => {
 		if (rev === "") return;
-		const made = new IconDrawer(rev, light);
+		const made = new IconDrawer(rev, light, setIcons.changed);
 		drawer.current = made;
+		setIcons.use(made);
 		return () => {
+			setIcons.use(undefined);
 			made.stop();
 			drawer.current = undefined;
 		};

@@ -11,7 +11,7 @@ import { ABYSS } from "../fixtures/abyss.ts";
 
 const abyss = readTheme(JSON.stringify(ABYSS));
 assert.ok(abyss.kind === "theme");
-const { palette } = abyss;
+const { palette, editor, terminal } = abyss;
 
 const tokensFile = new URL("../../node_modules/@earendil-works/design-tokens/dist/pi/tokens.css", import.meta.url);
 
@@ -23,7 +23,7 @@ it("sets only tokens Pi Roam has", () => {
 
 it("covers the modes with a theme and leaves the other alone", () => {
 	assert.equal(sheetFor({ dark: undefined, light: undefined }), "");
-	const css = sheetFor({ dark: { palette }, light: undefined });
+	const css = sheetFor({ dark: { palette, editor, terminal }, light: undefined });
 	assert.match(css, /data-color-scheme="dark"/);
 	assert.doesNotMatch(css, /light/);
 });

@@ -19,7 +19,7 @@ import {
 import { themesPlugin } from "../plugin.ts";
 import { MOST_ROWS, RowIconSchema } from "./contract.ts";
 
-const Rows = themesPlugin.table("row-icons", {
+const Rows = themesPlugin.table("icon-picks", {
 	version: 1,
 	columns: {
 		person: PersonId,
@@ -33,7 +33,7 @@ const Rows = themesPlugin.table("row-icons", {
 	indexes: { by_age: ["person", "at"], by_picture: ["picture"] },
 });
 
-const Pictures = themesPlugin.table("row-pictures", {
+const Pictures = themesPlugin.table("icon-pictures", {
 	version: 1,
 	columns: { id: str(), type: str(), data: str() },
 	key: ["id"],

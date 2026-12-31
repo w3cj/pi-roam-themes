@@ -12,7 +12,7 @@ import { serveInstall } from "./install/server.ts";
 import { PickedInterface } from "./interface-icons/contract.ts";
 import { Library, Picked } from "./library/library.ts";
 import { Overrides } from "./overrides/contract.ts";
-import { SuggestIcons } from "./row-icons/contract.ts";
+import { SessionIcons } from "./row-icons/contract.ts";
 import { serveRowIcons } from "./row-icons/server.ts";
 
 export default defineFacet((host, self) => {
@@ -23,7 +23,7 @@ export default defineFacet((host, self) => {
 		Overrides,
 		PickedIcons,
 		PickedInterface,
-		SuggestIcons,
+		SessionIcons,
 	]);
 	self.contribute(PageHeadScripts, { source: HEAD_SCRIPT, when: "always" });
 	serveInstall(host);

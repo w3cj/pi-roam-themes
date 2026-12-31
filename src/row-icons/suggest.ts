@@ -1,71 +1,68 @@
-// The icon a session gets from its name, when it has none of its own: by whole words, from this list alone. A name no
-// word of which is here gets none.
+// The icon a session gets from its name: by whole words that are in the lists, and by no other. What makes it what it is
+// wins ("Fix the login bug" is a bug), then a technology, then its topic, then what is done. Of two alike, the first.
 
-/**
- * Icons with their words. The first icon with a word in the name is taken, so what a session is about stands before
- * what is done to it: "Fix the login bug" is a bug, "Fix the login" a lock, "Fix the header" a wrench.
- */
-export const SUGGESTED: readonly (readonly [icon: string, words: string])[] = [
-	["bug-report", "bug bugs bugfix bugfixes crash crashes crashing regression regressions hotfix hotfixes"],
-	["shield", "security vulnerability vulnerabilities cve exploit xss csrf"],
-	["rocket-launch", "release releases releasing deploy deploys deploying deployment deployments ship shipping launch"],
-	["science", "test tests testing e2e vitest jest playwright pytest flaky experiment experiments"],
-	["menu-book", "docs doc documentation readme guide guides tutorial tutorials manual wiki changelog"],
-	[
-		"lock",
-		"login logins logout signin signup auth authentication authorization oauth sso password passwords permissions",
-	],
-	["key", "secret secrets credentials"],
-	["speed", "performance perf slow slowness faster optimize optimization benchmark benchmarks latency"],
-	["database", "database databases db sql sqlite postgres postgresql mysql mongodb redis migration migrations"],
-	["terminal", "terminal terminals shell cli bash zsh tmux"],
-	["palette", "theme themes theming color colors css tailwind styling design redesign"],
-	["accessibility-new", "accessibility a11y"],
-	["translate", "translate translation translations i18n l10n localization"],
-	["mail", "email emails mail mails newsletter newsletters inbox"],
-	["notifications", "notification notifications alert alerts reminder reminders"],
-	["credit-card", "payment payments billing invoice invoices checkout stripe subscription subscriptions"],
-	["shopping-cart", "shop cart ecommerce"],
-	["movie", "video videos movie movies youtube gif gifs"],
-	["music-note", "music audio song songs playlist"],
-	["mic", "podcast podcasts voice microphone"],
-	["photo-camera", "photo photos camera"],
-	["image", "image images screenshot screenshots picture pictures icon icons logo logos"],
-	["videogame-asset", "game games gaming"],
-	["smart-toy", "agent agents bot bots chatbot robot"],
-	["neurology", "ai llm gpt claude embeddings"],
-	["extension", "plugin plugins extension extensions addon addons"],
-	["api", "api apis graphql webhook webhooks endpoint endpoints"],
-	["cloud", "cloud aws azure gcp kubernetes k8s terraform"],
-	["deployed-code", "docker container containers"],
-	["dns", "server servers backend"],
-	["smartphone", "mobile ios android phone"],
-	["web", "website frontend browser homepage"],
-	["dashboard", "dashboard dashboards"],
-	["bar-chart", "analytics chart charts statistics stats metrics report reports"],
-	["package-2", "dependency dependencies package packages npm upgrade upgrades"],
-	["merge", "merge rebase"],
-	["call-split", "git branch branches"],
-	["newspaper", "blog news article articles"],
-	["school", "learn learning course courses lesson lessons homework"],
-	["flight", "travel trip vacation flight flights"],
-	["calendar-month", "calendar schedule meeting meetings"],
-	["checklist", "todo todos checklist plan planning roadmap"],
-	["lightbulb", "idea ideas brainstorm brainstorming"],
-	["search", "search research investigate investigation"],
-	["visibility", "review reviews"],
-	["settings", "settings config configuration preferences"],
-	["brush", "refactor refactoring cleanup"],
-	["build", "fix fixes fixing repair setup install"],
-	["edit", "write writing draft rename"],
-];
+import { QUIET, RANKED } from "./icon-words.ts";
+import { AFTER, BEFORE, PLAIN, TECHNOLOGIES } from "./technologies.ts";
+import { formsOf, wordsOf } from "./words.ts";
 
-const ICONS = new Map(
-	SUGGESTED.flatMap(([icon, words], place) => words.split(" ").map((word) => [word, { icon, place }])),
-);
+export type Suggestion = {
+	/** A built-in icon's id. */
+	readonly icon: string;
+	/** Files whose icon in the person's set goes before it (`technologies.ts`). */
+	readonly files: readonly string[];
+};
 
-/** The icon for a session called `name`, by its id; `undefined`: nothing in the name says one. */
-export function suggestedIcon(name: string): string | undefined {
-	const found = (name.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).flatMap((word) => ICONS.get(word) ?? []);
-	return found.toSorted((a, b) => a.place - b.place)[0]?.icon;
+type Known = Suggestion & { readonly rank: number };
+
+const NO_FILES: readonly string[] = [];
+const [KIND, TECHNOLOGY, TOPIC, ACTION] = [0, 1, 2, 3];
+
+const listed = (icon: string, words: string, rank: number, files = NO_FILES) =>
+	words.split(" ").map((word): [string, Known] => [word, { icon, files, rank: QUIET.has(word) ? ACTION : rank }]);
+
+const KNOWN = new Map([
+	...RANKED.actions.flatMap(([icon, , words]) => listed(icon, words, ACTION)),
+	...RANKED.topics.flatMap(([icon, , words]) => listed(icon, words, TOPIC)),
+	...TECHNOLOGIES.flatMap(({ icon, words, files }) =>
+		listed(icon, words, TECHNOLOGY, files === "" ? NO_FILES : files.split(" ")),
+	),
+	...RANKED.kinds.flatMap(([icon, , words]) => listed(icon, words, KIND)),
+]);
+
+/** For a session called `name`; `undefined`: nothing in it says one. */
+export function suggestionFor(name: string): Suggestion | undefined {
+	const words = wordsOf(name);
+	const found = words.flatMap((word, at) => {
+		const next = words[at + 1];
+		// Two words that make one, such as "dark mode", say more than either.
+		const known =
+			(next === undefined ? undefined : KNOWN.get(word + next)) ?? technologyAt(words, at) ?? knownAs(word);
+		return known ?? [];
+	});
+	return found.toSorted((a, b) => a.rank - b.rank)[0];
+}
+
+function knownAs(word: string): Known | undefined {
+	for (const form of formsOf(word)) {
+		const known = KNOWN.get(form);
+		if (known !== undefined) return known;
+	}
+	return undefined;
+}
+
+/** The technology whose name is a plain word too, where those around it say it is meant. */
+function technologyAt(words: readonly string[], at: number): Known | undefined {
+	const word = words[at] ?? "";
+	const name = Object.hasOwn(PLAIN, word) ? PLAIN[word] : undefined;
+	if (name === undefined) return undefined;
+	const [before, after] = [words[at - 1] ?? "", words[at + 1] ?? ""];
+	const said =
+		// A version.
+		(/^\d+$/.test(after) && word.length > 1 && word !== "next") ||
+		formsOf(after).some((form) => AFTER.has(form)) ||
+		(before === "learn" && after === "") ||
+		(["in", "to", "with"].includes(before) &&
+			after === "" &&
+			words.some((each) => formsOf(each).some((form) => BEFORE.has(form))));
+	return said ? KNOWN.get(name) : undefined;
 }

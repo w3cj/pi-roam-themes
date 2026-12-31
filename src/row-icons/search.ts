@@ -1,18 +1,24 @@
 // Finding a built-in icon by name.
 
-import { LINE_ICONS, type LineIcon } from "./line-icons.ts";
+import { ICON_WORDS } from "./icon-words.ts";
+import { TECHNOLOGIES } from "./technologies.ts";
+
+export type LineIcon = { readonly id: string; readonly title: string };
+
+const ICONS = ICON_WORDS.map(([id, title, words]) => ({
+	id,
+	title,
+	names: title.toLowerCase().split(" "),
+	words: [words, ...TECHNOLOGIES.filter(({ icon }) => icon === id).map((each) => each.words)].join(" ").split(" "),
+}));
 
 /** The built-in icons with every word of `text` at the start of one of theirs. */
 export function linesNamed(text: string): readonly LineIcon[] {
 	const wanted = text.toLowerCase().split(/\s+/).filter(Boolean);
-	if (wanted.length === 0) return LINE_ICONS;
-	const starts = (words: string) => {
-		const own = words.toLowerCase().split(" ");
-		return wanted.every((word) => own.some((each) => each.startsWith(word)));
-	};
+	const starts = (own: readonly string[]) => wanted.every((word) => own.some((each) => each.startsWith(word)));
 	// Those of that name before those only like it.
 	return [
-		...LINE_ICONS.filter(({ title }) => starts(title)),
-		...LINE_ICONS.filter(({ title, words }) => !starts(title) && starts(`${title} ${words}`)),
+		...ICONS.filter(({ names }) => starts(names)),
+		...ICONS.filter(({ names, words }) => !starts(names) && starts([...names, ...words])),
 	];
 }

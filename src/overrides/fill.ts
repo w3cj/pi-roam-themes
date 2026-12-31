@@ -41,8 +41,8 @@ export function colorOf(sets: Sets, { palette, editor, terminal, given }: DrawnC
 	if (sets.given === "line") return given?.line ?? lineOf(palette);
 	if (sets.given === "action") return given?.action ?? actionOf(palette);
 	if (sets.palette !== undefined) return palette[sets.palette];
-	if (sets.editor !== undefined) return editor?.[sets.editor];
-	if (terminal === undefined || sets.terminal === undefined) return undefined;
+	if (sets.editor !== undefined) return editor[sets.editor];
+	if (sets.terminal === undefined) return undefined;
 	return typeof sets.terminal === "number" ? terminal.ansi[sets.terminal] : terminal[sets.terminal];
 }
 

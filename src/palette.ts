@@ -111,9 +111,8 @@ const THEME = {
 	/** The extension or repo it is from; none for a file or a paste. */
 	from: opt(str({ max: 300 })),
 	palette: PaletteSchema,
-	/** None in themes saved before the plugin read them: adding such a theme again adds them. */
-	editor: opt(obj(EDITOR)),
-	terminal: opt(obj(TERMINAL)),
+	editor: obj(EDITOR),
+	terminal: obj(TERMINAL),
 };
 
 /** A theme before it is in a library. */
@@ -124,8 +123,8 @@ export const ThemeSchema = obj({ id: str({ min: 1, max: 100 }), ...THEME });
 /** All the colors a theme is kept as. */
 export type ThemeColors = {
 	readonly palette: Palette;
-	readonly editor?: EditorColors;
-	readonly terminal?: TerminalColors;
+	readonly editor: EditorColors;
+	readonly terminal: TerminalColors;
 };
 
 /** What a person set that is drawn as it is, where it would be worked out from other colors. */
@@ -140,12 +139,7 @@ export type GivenColors = {
 };
 
 /** A theme's colors as they are drawn: with the person's own over them (`src/overrides/`). */
-export type DrawnColors = {
-	readonly palette: Palette;
-	readonly editor?: Partial<EditorColors>;
-	readonly terminal?: TerminalColors;
-	readonly given?: GivenColors;
-};
+export type DrawnColors = ThemeColors & { readonly given?: GivenColors };
 
 export type ThemeEntry = ThemeColors & {
 	readonly id: string;

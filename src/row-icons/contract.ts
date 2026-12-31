@@ -17,14 +17,12 @@ export const MOST_PICTURES = 100;
 
 const LineSchema = obj({
 	kind: lit("line"),
-	/** One of `LINE_ICONS`. */
+	/** One of `ICON_WORDS`. */
 	id: str({ max: 100 }),
 	color: oneOf(...ICON_COLORS),
 });
-/** Taken away: a session gets none from its name either. */
-const NoneSchema = obj({ kind: lit("none") });
 
-export const RowIconSchema = union([LineSchema, NoneSchema, obj({ kind: lit("picture"), picture: str() })]);
+export const RowIconSchema = union([LineSchema, obj({ kind: lit("picture"), picture: str() })]);
 export type RowIcon = Static<typeof RowIconSchema>;
 
 const RowSchema = obj({ workspace: str(), icon: RowIconSchema });
@@ -33,11 +31,17 @@ export type IconRow = Static<typeof RowSchema>;
 const PictureSchema = obj({ type: oneOf(...IMAGE_TYPES), data: str() });
 export type Picture = Static<typeof PictureSchema>;
 
-/** Whether sessions without an icon get one from their name. */
-export const SuggestIcons = themesPlugin.preference<boolean>("suggest-session-icons", {
+/**
+ * What sessions have that the person picked no icon for: one from their name, and a faint bubble where it says none; a
+ * bubble; or nothing.
+ */
+export const SESSION_ICONS = ["suggested", "bubble", "none"] as const;
+export type SessionIconsChoice = (typeof SESSION_ICONS)[number];
+
+export const SessionIcons = themesPlugin.preference<SessionIconsChoice>("session-icons", {
 	version: 1,
-	schema: union([lit(true), lit(false)]),
-	default: true,
+	schema: oneOf(...SESSION_ICONS),
+	default: "suggested",
 });
 
 export const RowIcons = themesPlugin.remote("row-icons", {
@@ -47,13 +51,12 @@ export const RowIcons = themesPlugin.remote("row-icons", {
 	admission: obj({ person: PersonId }),
 	state: { icons: arr(RowSchema) },
 	methods: {
-		/** `image`: a picture in base64. `own`: Pi Roam's own icon again. */
+		/** `image`: a picture in base64. `own`: what the row has without a pick. */
 		set: method(
 			obj({
 				workspace: str({ min: 1, max: 200 }),
 				icon: union([
 					LineSchema,
-					NoneSchema,
 					obj({
 						kind: lit("image"),
 						type: oneOf(...IMAGE_TYPES),

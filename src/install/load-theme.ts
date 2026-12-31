@@ -10,7 +10,7 @@ import { ProblemError } from "./problem.ts";
 /** A file's text by its path from the repo's root; `undefined`: there is none. */
 export type ReadFile = (path: string) => Promise<string | undefined>;
 
-export type LoadedTheme = { readonly name: string | undefined; readonly mode: Mode } & Required<ThemeColors>;
+export type LoadedTheme = { readonly name: string | undefined; readonly mode: Mode } & ThemeColors;
 
 /** The most files a theme builds on, one including the next. */
 const MOST_DEEP = 10;

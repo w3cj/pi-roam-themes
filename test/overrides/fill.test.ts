@@ -31,8 +31,6 @@ it("writes every color there is, and changes nothing by it", () => {
 	// One changed shows.
 	const changed = text.replace(`"editor.background": "${palette.background}"`, `"editor.background": "#123456"`);
 	assert.ok(look(changed).includes("--semantic-color-background-canvas:#123456"));
-	// A theme saved before terminals had colors.
-	assert.doesNotMatch(fill("", { palette }), /ansi|undefined/);
 });
 
 it("keeps what is written, and writes the rest as it looks now", () => {

@@ -9,14 +9,14 @@
 import { quoted } from "../icons/css.ts";
 import { MASKED } from "../interface-icons/css.ts";
 import type { IconColor } from "./contract.ts";
-import { LINE_ICONS } from "./line-icons.ts";
+import { LINE_DRAWINGS } from "./drawings.ts";
 
 /** Shown by the session's row, or the project's. */
 export type Row = { readonly workspace: string; readonly session: boolean };
 
-/** What a row shows: a drawing in a color, or a picture as it is. */
+/** What a row shows: a drawing in a color, or a picture as it is. `faint`: it only holds the place of one. */
 export type Look =
-	| { readonly kind: "line"; readonly id: string; readonly color: IconColor }
+	| { readonly kind: "line"; readonly id: string; readonly color: IconColor | "faint" }
 	| { readonly kind: "picture"; readonly url: string };
 
 const SENDER = (index: number) => `var(--semantic-color-text-message-sender-${index})`;
@@ -33,7 +33,8 @@ export const COLOR_CSS: Readonly<Record<IconColor, string>> = {
 	purple: SENDER(4),
 };
 
-const PATHS = new Map(LINE_ICONS.map(({ id, path }) => [id, path]));
+/** Seen, but less than an icon that says something. */
+const FAINT = "color-mix(in srgb, currentColor 45%, transparent)";
 
 const OWN = "--cj-themes-row";
 const SIZE = "var(--semantic-dimension-size-icon)";
@@ -65,11 +66,11 @@ export const ROW_DRAWING: readonly string[] = [
 
 /** The rule that gives `row` its icon; `undefined`: `look` is of an icon there is no drawing for. */
 export function rowRule({ workspace, session }: Row, look: Look): string | undefined {
-	const path = look.kind === "line" ? PATHS.get(look.id) : undefined;
+	const path = look.kind === "line" ? LINE_DRAWINGS[look.id] : undefined;
 	if (look.kind === "line" && path === undefined) return undefined;
 	const drawn =
 		look.kind === "line"
-			? `${OWN}-background:${COLOR_CSS[look.color]};${OWN}-mask:url("${lineUrl(path!)}") center/contain no-repeat`
+			? `${OWN}-background:${look.color === "faint" ? FAINT : COLOR_CSS[look.color]};${OWN}-mask:url("${lineUrl(path!)}") center/contain no-repeat`
 			: `${OWN}-background:url("${look.url}") center/contain no-repeat;${OWN}-mask:none`;
 	const link = `[data-coding-row=${quoted(workspace)}]`;
 	if (session) return `${link}{${drawn};${OWN}-session:"";${OWN}-indent:1}`;

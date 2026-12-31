@@ -1,5 +1,5 @@
 Material Symbols, copyright Google LLC, from https://github.com/google/material-design-icons,
-as packaged in @earendil-works/elanor-icons-react. The drawings in src/row-icons/line-icons.ts are a selection of
+as packaged in @earendil-works/elanor-icons-react. The drawings in src/row-icons/drawings.ts are a selection of
 them, unchanged.
 
 

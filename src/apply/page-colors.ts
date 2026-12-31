@@ -23,23 +23,16 @@ const EDITOR: Readonly<Record<keyof EditorColors, `--cj-themes-${string}`>> = {
 	line: "--cj-themes-line",
 };
 
-/** By the property's name; none for a theme saved before the plugin read them. */
-export function pageColors({ editor = {}, terminal }: DrawnColors): Readonly<Record<`--cj-themes-${string}`, string>> {
+/** By the property's name. */
+export function pageColors({ editor, terminal }: DrawnColors): Readonly<Record<`--cj-themes-${string}`, string>> {
 	return {
 		...Object.fromEntries(
-			Object.entries(EDITOR).flatMap(([name, property]) => {
-				const color = editor[name as keyof EditorColors];
-				return color === undefined ? [] : [[property, color]];
-			}),
+			Object.entries(EDITOR).map(([name, property]) => [property, editor[name as keyof EditorColors]]),
 		),
-		...(terminal === undefined
-			? {}
-			: {
-					"--cj-themes-terminal-background": terminal.background,
-					"--cj-themes-terminal-foreground": terminal.foreground,
-					"--cj-themes-terminal-cursor": terminal.cursor,
-					"--cj-themes-terminal-selection": terminal.selection,
-					...Object.fromEntries(terminal.ansi.map((color, index) => [`--cj-themes-terminal-${index}`, color])),
-				}),
+		"--cj-themes-terminal-background": terminal.background,
+		"--cj-themes-terminal-foreground": terminal.foreground,
+		"--cj-themes-terminal-cursor": terminal.cursor,
+		"--cj-themes-terminal-selection": terminal.selection,
+		...Object.fromEntries(terminal.ansi.map((color, index) => [`--cj-themes-terminal-${index}`, color])),
 	};
 }

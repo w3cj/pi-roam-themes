@@ -1,4 +1,4 @@
-// The contract other plugins read: its names, their documentation, and nothing for themes that lack the colors.
+// The contract other plugins read: its names, their documentation.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
@@ -20,20 +20,13 @@ it("documents each property, and has each it documents", () => {
 });
 
 it("puts them beside the tokens, in the theme's mode only", () => {
-	const css = sheetFor({ dark: { palette, editor, terminal }, light: { palette } });
-	const [dark = "", light = ""] = ["dark", "light"].map((mode) =>
-		css.split("\n").find((line) => line.startsWith(`:root:root[data-color-scheme="${mode}"]{`)),
-	);
+	const css = sheetFor({ dark: { palette, editor, terminal }, light: undefined });
+	const dark = css.split("\n").find((line) => line.startsWith(`:root:root[data-color-scheme="dark"]{`)) ?? "";
 	assert.ok(dark.includes(`--cj-themes-text:${editor.text}`));
 	assert.ok(dark.includes(`--cj-themes-terminal-1:${terminal.ansi[1]}`));
-	assert.ok(!light.includes("--cj-themes-"));
-	// The plugin's own look is the same with them and without.
+	assert.doesNotMatch(css, /light/);
+	// The plugin's own look uses none of them.
 	for (const [name, value] of Object.entries(tokensOf(palette)))
-		for (const mode of [dark, light]) assert.ok(mode.includes(`--semantic-color-${name}:${value}`), name);
+		assert.ok(dark.includes(`--semantic-color-${name}:${value}`), name);
 	assert.ok(!Object.values(tokensOf(palette)).some((value) => value.includes("--cj-themes-")));
-});
-
-it("gives none for a theme saved without them", () => {
-	assert.deepEqual(pageColors({ palette }), {});
-	assert.doesNotMatch(sheetFor({ dark: { palette }, light: undefined }), /cj-themes/);
 });

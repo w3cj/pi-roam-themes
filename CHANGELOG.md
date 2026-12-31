@@ -9,12 +9,13 @@
   Files, on tabs, in changes and on files mentioned in messages.
 - Interface icons: VS Code's own icons, included, or a VS Code product icon theme such as Fluent Icons, in place of Pi
   Roam's.
-- Icons for sessions and projects in the coding app's sidebar: pick one, with a color, from 94 built-in icons or your file
-  icon set. Sessions without one get an icon from their name, which can be turned off.
+- Icons for sessions and projects in the coding app's sidebar: pick one, with a color, from 248 built-in icons or your file
+  icon set. Sessions without one get an icon from their name, with technologies drawn by your file icon set, or a chat
+  bubble, or nothing.
 - My color changes: your own colors over a theme's, for all themes or one, as JSON in the form of VS Code's settings. See
   [Your own colors](docs/overrides.md).
 - The settings can be open beside a chat, to see changes as you make them.
-- Terminals take the theme's colors. Add a theme you already have again for that.
+- Terminals take the theme's colors.
 - More of a theme's colors for other plugins to use, as documented in [Development](docs/development.md#colors-for-other-plugins).
 
 ### Changed

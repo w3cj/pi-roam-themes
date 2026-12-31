@@ -6,6 +6,7 @@ import { DRAWING, rulesFor, type Shown, type Slot } from "./css.ts";
 import { IconSheet } from "./icon-sheet.ts";
 import { fontFor, iconUrl } from "./icon-url.ts";
 import { keepIcons, keptIcons } from "./kept.ts";
+import { ownIcon } from "./own-icon.ts";
 import type { Font } from "./pack.ts";
 import { shownFiles, watchFiles } from "./page-files.ts";
 
@@ -45,8 +46,13 @@ export class IconDrawer {
 	#stopped = false;
 	#keeping: ReturnType<typeof setTimeout> | undefined;
 	readonly #unwatch: () => void;
+	/** Files others asked the icons of, that aren't on the page. */
+	readonly #wanted = new Set<string>();
+	readonly #onLearned: () => void;
 
-	constructor(rev: string, light: boolean) {
+	/** `onLearned`: more icons are known. */
+	constructor(rev: string, light: boolean, onLearned: () => void) {
+		this.#onLearned = onLearned;
 		this.#rev = rev;
 		this.#light = light;
 		const kept = keptIcons();
@@ -63,6 +69,15 @@ export class IconDrawer {
 	connect(ask: Ask | undefined): void {
 		this.#ask = ask;
 		if (ask !== undefined) this.#draw();
+	}
+
+	/** The icon of the first of `files` that the set has its own for; `undefined`: of none, or it isn't known yet. */
+	iconOf(files: readonly string[]): string | undefined {
+		const { icon, unknown } = ownIcon(files, (name) => this.#names.get(keyOf({ name, folder: false }))?.icon);
+		const before = this.#wanted.size;
+		for (const name of unknown) this.#wanted.add(name);
+		if (this.#wanted.size > before) queueMicrotask(() => this.#draw());
+		return icon === undefined ? undefined : this.#icons.get(icon);
 	}
 
 	stop(): void {
@@ -101,6 +116,9 @@ export class IconDrawer {
 				added.set(rule, entry);
 			}
 		}
+		for (const name of this.#wanted)
+			if (!this.#names.has(keyOf({ name, folder: false })))
+				unknown.set(keyOf({ name, folder: false }), { name, folder: false });
 		for (const { slot, icon, selectors } of added.values()) {
 			const url = this.#icons.get(icon);
 			if (url !== undefined) this.#sheet.add(slot, url, selectors);
@@ -125,6 +143,7 @@ export class IconDrawer {
 			const name = names[index];
 			if (name !== undefined) this.#names.set(keyOf(name), found);
 		}
+		this.#onLearned();
 		this.#draw();
 		clearTimeout(this.#keeping);
 		this.#keeping = setTimeout(
