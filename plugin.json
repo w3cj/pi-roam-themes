@@ -4,5 +4,5 @@
 	"version": "0.1.0",
 	"title": "Themes",
 	"description": "Color themes and file icons for Pi Roam, from VS Code themes.",
-	"requires": ["pi.chrome", "pi.preferences"]
+	"requires": ["pi.chrome", "pi.preferences", "pi.transcript"]
 }

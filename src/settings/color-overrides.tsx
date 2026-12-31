@@ -1,16 +1,9 @@
 // The person's own colors over their themes, edited as the text they are kept as.
 
 import { Button, Text, TextArea } from "@earendil-works/elanor-react";
-import {
-	ConfirmPopover,
-	ErrorLine,
-	RowHeading,
-	useAction,
-	useMessages,
-	useMessageText,
-} from "@earendil-works/pi-roam/v1/web";
+import { ConfirmPopover, ErrorLine, useAction, useMessages, useMessageText } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { lineAt } from "../json/read.ts";
 import { messages } from "../messages.ts";
 import { Overrides } from "../overrides/contract.ts";
@@ -33,6 +26,9 @@ const EXAMPLE = `{
 }
 `;
 
+/** What was typed and not saved, for when the person comes back to it. */
+let unsaved: string | undefined;
+
 export function ColorOverrides() {
 	const { t } = useMessages(messages);
 	const messageText = useMessageText();
@@ -40,7 +36,10 @@ export function ColorOverrides() {
 	const saving = useAction();
 	const field = useRef<HTMLTextAreaElement>(null);
 	/** What is typed; `undefined`: what is saved, whoever changes it. */
-	const [typed, setTyped] = useState<string>();
+	const [typed, setTyped] = useState(unsaved);
+	useEffect(() => {
+		unsaved = typed;
+	}, [typed]);
 	const [broken, setBroken] = useState<string>();
 	const text = typed ?? saved;
 	const remarks = useMemo(() => remarksOn(text), [text]);
@@ -63,12 +62,11 @@ export function ColorOverrides() {
 	};
 
 	return (
-		<section className={styles.group} data-color-overrides="">
-			<RowHeading>{t("colors")}</RowHeading>
-			<Text>{t("colorsHint")}</Text>
+		<section className={`${styles.group} ${styles.changes}`} data-color-overrides="">
+			<Text>{t("changesHint")}</Text>
 			<TextArea
 				aria-invalid={broken !== undefined}
-				aria-label={t("colorsText")}
+				aria-label={t("changesText")}
 				autoCapitalize="off"
 				autoCorrect="off"
 				className={styles.json}
@@ -113,8 +111,8 @@ export function ColorOverrides() {
 							setTyped(undefined);
 							setBroken(undefined);
 						}}
-						text={t("resetColorsHint")}
-						title={t("resetColors")}
+						text={t("resetHint")}
+						title={t("resetTitle")}
 						trigger={<Button hierarchy="tertiary">{t("reset")}</Button>}
 					/>
 				)}

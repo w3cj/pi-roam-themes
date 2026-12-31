@@ -1,123 +1,73 @@
-// Your settings' Themes: the two picks, adding a VS Code theme (`add-theme.tsx`, or by browsing), the themes added and the file
-// icons.
-// Browsing is a view of its own, at `themes/browse` in the address.
+// The settings of Themes, as their section of the person's settings and as a tab beside the chat. The first page says
+// what is in use; each of its rows leads to a page of its own, with an address of its own.
 
-import { Button, Text } from "@earendil-works/elanor-react";
-import {
-	ErrorLine,
-	RowHeading,
-	RowList,
-	type RouteShape,
-	useHostedRoute,
-	useMessages,
-	ValueRow,
-} from "@earendil-works/pi-roam/v1/web";
+import { useHostedRoute, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
 import type { PreferenceSectionProps } from "@earendil-works/pi-roam/v1/web/preferences";
-import { useState } from "react";
-import { ThemeBrowser } from "../browse/browser.tsx";
-import { useInstall } from "../install/use-install.ts";
-import { messages } from "../messages.ts";
-import type { ThemeEntry } from "../palette.ts";
-import { AddTheme } from "./add-theme.tsx";
-import { ColorOverrides } from "./color-overrides.tsx";
-import { IconsPart } from "./icon-sets.tsx";
-import { SessionIcons } from "./session-icons.tsx";
-import { DarkThemePicker, LightThemePicker } from "./theme-pickers.tsx";
+import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
+import { useEffect, useRef } from "react";
+import { AddPage } from "./add-page.tsx";
+import { ColorsPage } from "./colors-page.tsx";
+import { IconsPage } from "./icons-page.tsx";
+import { StartPage } from "./start-page.tsx";
+import { ThemePage } from "./theme-page.tsx";
+import { type View, viewRoute } from "./view-route.ts";
 import styles from "./themes-section.module.css";
 
-type View = "start" | "browse";
-
-const viewRoute: RouteShape<View> = {
-	parse: ([view, ...rest]) => {
-		if (view === undefined) return { value: "start", inner: [] };
-		return view === "browse" && rest.length === 0 ? { value: "browse", inner: [] } : undefined;
-	},
-	format: (view) => (view === "start" ? [] : [view]),
-};
+export type Go = (view: View) => void;
 
 export function ThemesSection({ piece, onPiece }: PreferenceSectionProps) {
 	const route = useHostedRoute(viewRoute, piece, onPiece);
-	if (route.value === "browse") return <ThemeBrowser onBack={() => route.go("start")} />;
-	return <Start onBrowse={() => route.go("browse")} />;
+	return <Pages go={route.go} inDialog view={route.value} />;
 }
 
-function Start({ onBrowse }: { readonly onBrowse: () => void }) {
-	const { t } = useMessages(messages);
-	const installer = useInstall();
-	const { library, busy, replace } = installer;
-	const [problem, setProblem] = useState<string>();
-	const change = async (next: ThemeEntry[]) => {
-		setProblem(undefined);
-		const saved = await replace(next);
-		if (saved.kind === "failed") setProblem(saved.why);
-	};
-
+/** The same beside the chat, as a tab. */
+export function ThemesPaneView({ route }: SidePartProps<View>) {
 	return (
-		<div className={styles.section}>
-			<RowList>
-				<DarkThemePicker description={t("darkHint")} label={t("dark")} />
-				<LightThemePicker description={t("lightHint")} label={t("light")} />
-				<ValueRow
-					data={{ "data-themes-browse": "" }}
-					description={t("browseHint")}
-					label={t("browse")}
-					onChoose={onBrowse}
-				/>
-			</RowList>
-			<AddTheme installer={installer} />
-			<section className={styles.group}>
-				<RowHeading>{t("yours")}</RowHeading>
-				<ErrorLine text={problem} />
-				{library.length === 0 ? (
-					<div className={styles.acts}>
-						<Text>{t("none")}</Text>
-						<Button hierarchy="secondary" onClick={onBrowse}>
-							{t("browse")}
-						</Button>
-					</div>
-				) : (
-					<RowList>
-						{library.map((theme) => (
-							<ValueRow
-								control={
-									<span className={styles.acts}>
-										<Button
-											disabled={busy}
-											hierarchy="tertiary"
-											onClick={() =>
-												void change(
-													library.map((entry) =>
-														entry === theme
-															? { ...entry, mode: entry.mode === "dark" ? "light" : "dark" }
-															: entry,
-													),
-												)
-											}
-										>
-											{t(theme.mode === "dark" ? "makeLight" : "makeDark")}
-										</Button>
-										<Button
-											aria-label={t("removeNamed", theme.name)}
-											disabled={busy}
-											hierarchy="tertiary"
-											onClick={() => void change(library.filter((entry) => entry !== theme))}
-										>
-											{t("remove")}
-										</Button>
-									</span>
-								}
-								description={theme.from === undefined ? t(theme.mode) : `${t(theme.mode)} · ${theme.from}`}
-								key={theme.id}
-								label={theme.name}
-							/>
-						))}
-					</RowList>
-				)}
-			</section>
-			<IconsPart kind="file" />
-			<IconsPart kind="interface" />
-			<SessionIcons />
-			<ColorOverrides />
+		<div className={styles.pane} data-themes-pane="">
+			<Pages go={route.go} inDialog={false} view={route.value} />
 		</div>
 	);
+}
+
+type PagesProps = { readonly view: View; readonly go: Go; readonly inDialog: boolean };
+
+function Pages({ view, go, inDialog }: PagesProps) {
+	const root = useRef<HTMLDivElement>(null);
+	const narrow = useNarrowViewport();
+	const before = useRef(view);
+	useEffect(() => {
+		const from = before.current;
+		if (from === view) return;
+		before.current = view;
+		const find = (selector: string) => root.current?.querySelector<HTMLElement>(selector);
+		// Back to the row it came from, or to a page's start: its field, but for a phone, whose keyboard would cover it.
+		if (view === "start") return find(`[data-themes-row="${from}"]`)?.focus();
+		root.current?.scrollIntoView({ block: "start" });
+		((narrow ? undefined : find("[data-themes-field]")) ?? find("[data-themes-title]"))?.focus({
+			preventScroll: true,
+		});
+	}, [view, narrow]);
+	return (
+		<div data-themes-page={view} ref={root}>
+			<Page go={go} inDialog={inDialog} key={view} view={view} />
+		</div>
+	);
+}
+
+function Page({ view, go, inDialog }: PagesProps) {
+	switch (view) {
+		case "start":
+			return <StartPage go={go} inDialog={inDialog} />;
+		case "dark":
+		case "light":
+			return <ThemePage go={go} mode={view} />;
+		case "colors":
+			return <ColorsPage go={go} />;
+		case "file-icons":
+			return <IconsPage go={go} kind="file" />;
+		case "interface-icons":
+			return <IconsPage go={go} kind="interface" />;
+		case "add":
+			return <AddPage go={go} />;
+	}
 }

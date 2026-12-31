@@ -8,10 +8,16 @@
   Roam's.
 - Icons for sessions and projects in the coding app's sidebar: pick one, with a color, from 94 built-in icons or your file
   icon set. Sessions without one get an icon from their name, which can be turned off.
-- Your own colors over a theme's, for all themes or one, as JSON in the form of VS Code's settings. See
+- My color changes: your own colors over a theme's, for all themes or one, as JSON in the form of VS Code's settings. See
   [Your own colors](docs/overrides.md).
+- The settings can be open beside a chat, to see changes as you make them.
 - Terminals take the theme's colors. Add a theme you already have again for that.
 - More of a theme's colors for other plugins to use, as documented in [Development](docs/development.md#colors-for-other-plugins).
+
+### Changed
+
+- The settings start with what is in use, and each part has a page of its own, with what is installed and more to find.
+- A theme is in use as soon as it is installed.
 
 ## [0.1.0]
 

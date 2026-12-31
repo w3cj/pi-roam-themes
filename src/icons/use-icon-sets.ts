@@ -27,7 +27,7 @@ export function useIconSets(kind: IconKind) {
 		if (calls === undefined) return t("notReady");
 		const answer = await run((ctx) => calls.add({ kind, extension, ...(theme === undefined ? {} : { theme }) }, ctx));
 		if (answer.kind !== "done") return answer.kind === "failed" ? answer.error : undefined;
-		if (answer.value.kind === "tooMany") return t("fileIconsMost", MOST_SETS);
+		if (answer.value.kind === "tooMany") return t("iconsMost", MOST_SETS);
 		if (answer.value.kind === "problem") return t(answer.value.problem);
 		const [first] = answer.value.sets;
 		const saved = first === undefined ? undefined : await run((ctx) => setPicked(first, ctx));
@@ -36,9 +36,12 @@ export function useIconSets(kind: IconKind) {
 	const remove = async (set: string): Promise<string | undefined> => {
 		if (calls === undefined) return t("notReady");
 		const answer = await run((ctx) => calls.remove({ set }, ctx));
-		return answer.kind === "failed" ? answer.error : undefined;
+		if (answer.kind !== "done" || set !== picked) return answer.kind === "failed" ? answer.error : undefined;
+		const saved = await run((ctx) => setPicked("", ctx));
+		return saved.kind === "failed" ? saved.error : undefined;
 	};
 	const all = held?.data.sets;
 	const sets = useMemo(() => all?.filter(({ set }) => kindOf(set) === kind) ?? NONE, [all, kind]);
-	return { sets, picked, setPicked, calls, busy: pending, add, remove };
+	/** `known`: whether the server has said which there are. */
+	return { sets, known: all !== undefined, picked, setPicked, calls, busy: pending, add, remove };
 }

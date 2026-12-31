@@ -2,7 +2,7 @@
 
 import { useAction, useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { shownMode } from "../apply/sheet.ts";
+import { useMode } from "../apply/use-mode.ts";
 import { useSaved } from "../library/use-saved.ts";
 import { IconSets, PickedIcons } from "./contract.ts";
 import { type Ask, IconDrawer } from "./drawer.ts";
@@ -21,7 +21,7 @@ export function IconHold() {
 	const [known, setKnown] = useState(() => keptIcons()?.rev ?? "");
 	if (live !== undefined && live !== known) setKnown(live);
 	const rev = live ?? known;
-	const light = useLight();
+	const light = useMode() === "light";
 	const drawer = useRef<IconDrawer>(undefined);
 	useLayoutEffect(() => {
 		if (rev === "") return;
@@ -53,22 +53,4 @@ export function IconHold() {
 		// Another set or mode has another drawer.
 	}, [rev, light, calls, overlap]);
 	return null;
-}
-
-/** Whether the page is shown in light mode now. */
-function useLight(): boolean {
-	const [light, setLight] = useState(() => shownMode() === "light");
-	useEffect(() => {
-		const read = () => setLight(shownMode() === "light");
-		const system = matchMedia("(prefers-color-scheme: light)");
-		const chosen = new MutationObserver(read);
-		chosen.observe(document.documentElement, { attributeFilter: ["data-color-scheme"] });
-		system.addEventListener("change", read);
-		read();
-		return () => {
-			chosen.disconnect();
-			system.removeEventListener("change", read);
-		};
-	}, []);
-	return light;
 }

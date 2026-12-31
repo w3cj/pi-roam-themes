@@ -2,9 +2,10 @@
 
 import { useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { Library, withTheme } from "../library/library.ts";
+import { Library, NO_THEME, Picked, sameTheme, withTheme } from "../library/library.ts";
+import { useSaved } from "../library/use-saved.ts";
 import { messages } from "../messages.ts";
-import { MOST_THEMES, type ThemeEntry } from "../palette.ts";
+import { type Mode, MOST_THEMES, type ThemeEntry } from "../palette.ts";
 import { LONGEST_LINK, ThemeInstall } from "./contract.ts";
 import type { FoundTheme, Installed } from "./install.ts";
 
@@ -13,6 +14,10 @@ export type Found = Extract<Installed, { kind: "themes" }>;
 /** What went wrong, in the person's words. */
 export type Failed = { readonly kind: "failed"; readonly why: string };
 
+type Done = Failed | { readonly kind: "done" };
+
+const NONE: ThemeEntry[] = [];
+
 /** The installer holds no state: its call is all there is to it. */
 const NO_READ = [] as const;
 
@@ -20,10 +25,15 @@ export type Installer = ReturnType<typeof useInstall>;
 
 export function useInstall() {
 	const { t } = useMessages(messages);
-	const [library, setLibrary] = usePreference(Library);
+	const [, setLibrary] = usePreference(Library);
+	const known = useSaved(Library);
+	const library = known ?? NONE;
+	const [dark, setDark] = usePreference(Picked.dark);
+	const [light, setLight] = usePreference(Picked.light);
+	const picks = { dark: { picked: dark, pick: setDark }, light: { picked: light, pick: setLight } };
 	const saving = useAction();
-	const install = useHeld(ThemeInstall, {}, NO_READ);
-	const installer = install.kind === "ready" ? install.held : undefined;
+	const hold = useHeld(ThemeInstall, {}, NO_READ);
+	const installer = hold.kind === "ready" ? hold.held : undefined;
 	const reading = useAction(installer);
 	const failed = (why: string): Failed => ({ kind: "failed", why });
 
@@ -40,18 +50,61 @@ export function useInstall() {
 	};
 
 	/** Keeps `next` as the library. */
-	const replace = async (next: ThemeEntry[]): Promise<Failed | { readonly kind: "done" }> => {
+	const replace = async (next: ThemeEntry[]): Promise<Done> => {
+		// Nothing is written over themes that aren't here yet.
+		if (known === undefined) return failed(t("notReady"));
 		const saved = await saving.run((ctx) => setLibrary(next, ctx));
 		if (saved.kind === "done") return { kind: "done" };
 		return failed(saved.kind === "failed" ? saved.error : t("notReady"));
 	};
 
-	/** Adds `themes`, all or none. */
-	const add = async (themes: readonly FoundTheme[]): Promise<Failed | { readonly kind: "done" }> => {
+	const putToUse = async (mode: Mode, id: string): Promise<Done> => {
+		const saved = await saving.run((ctx) => picks[mode].pick(id, ctx));
+		return saved.kind === "failed" ? failed(saved.error) : { kind: "done" };
+	};
+
+	/** Adds `themes`, all or none, and puts none to use. */
+	const add = async (themes: readonly FoundTheme[]): Promise<Done> => {
 		const next = themes.reduce<ThemeEntry[]>(withTheme, library);
 		if (next.length > MOST_THEMES) return failed(t(themes.length === 1 ? "tooMany" : "tooManyAtOnce", MOST_THEMES));
 		return replace(next);
 	};
 
-	return { library, reading: reading.pending, busy: reading.pending || saving.pending, read, add, replace };
+	/** Adds `theme` and puts it to use for its mode. */
+	const install = async (theme: FoundTheme): Promise<Done> => {
+		const added = await add([theme]);
+		const entry = withTheme(library, theme).find((each) => sameTheme(each, theme));
+		return added.kind === "failed" || entry === undefined ? added : putToUse(entry.mode, entry.id);
+	};
+
+	/** Keeps `next` in place of the library without `theme` in its mode, which has Default again if that was in use. */
+	const without = async (theme: ThemeEntry, next: ThemeEntry[]): Promise<Done> => {
+		const saved = await replace(next);
+		// A theme added later may get the same id.
+		return saved.kind === "done" && picks[theme.mode].picked === theme.id ? putToUse(theme.mode, NO_THEME) : saved;
+	};
+	const remove = (theme: ThemeEntry) =>
+		without(
+			theme,
+			library.filter(({ id }) => id !== theme.id),
+		);
+	/** Has `theme` offered in the other mode. */
+	const move = (theme: ThemeEntry) => {
+		const mode = theme.mode === "dark" ? "light" : "dark";
+		return without(
+			theme,
+			library.map((entry) => (entry.id === theme.id ? { ...entry, mode } : entry)),
+		);
+	};
+
+	return {
+		library,
+		reading: reading.pending,
+		busy: reading.pending || saving.pending,
+		read,
+		add,
+		install,
+		remove,
+		move,
+	};
 }

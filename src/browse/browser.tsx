@@ -1,12 +1,12 @@
-// Browse themes: vscodethemes.com's themes as cards, one for each extension. Everything about an extension happens at
+// Find more: vscodethemes.com's themes of one mode as cards, one for each extension. Everything about an extension happens at
 // its card (`card.tsx`), so the place among the others is never lost.
 
 import { Button, Link, Text } from "@earendil-works/elanor-react";
-import { ArrowBackIcon, ErrorLine, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { ErrorLine, RowHeading, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useRef, useState } from "react";
-import { shownMode } from "../apply/sheet.ts";
-import { useInstall } from "../install/use-install.ts";
+import type { Installer } from "../install/use-install.ts";
 import { messages } from "../messages.ts";
+import type { Mode } from "../palette.ts";
 import { ThemeCard } from "./card.tsx";
 import { PAGE, type SiteExtension } from "./contract.ts";
 import { Filters, type Query } from "./filters.tsx";
@@ -15,11 +15,12 @@ import styles from "./browser.module.css";
 
 type Shown = { readonly extensions: readonly SiteExtension[]; readonly total: number; readonly pages: number };
 
-export function ThemeBrowser({ onBack }: { readonly onBack: () => void }) {
+type ThemeBrowserProps = { readonly mode: Mode; readonly installer: Installer };
+
+export function ThemeBrowser({ mode, installer }: ThemeBrowserProps) {
 	const { t } = useMessages(messages);
 	const { site, gone, overlap, pending } = useSite();
-	const installer = useInstall();
-	const [query, setQuery] = useState<Query>(() => ({ text: "", sort: "installs", tone: shownMode() }));
+	const [query, setQuery] = useState<Query>(() => ({ text: "", sort: "installs", tone: mode }));
 	const [shown, setShown] = useState<Shown>();
 	const [away, setAway] = useState(false);
 
@@ -52,17 +53,12 @@ export function ThemeBrowser({ onBack }: { readonly onBack: () => void }) {
 	}, [site, query]);
 
 	return (
-		<div className={styles.browser}>
+		<div className={styles.browser} data-themes-find="">
 			<div className={styles.head}>
-				<Button hierarchy="tertiary" iconStart={<ArrowBackIcon />} onClick={onBack}>
-					{t("back")}
-				</Button>
-				<Text>
-					{t("from")}{" "}
-					<Link href={SITE} rel="noopener noreferrer" target="_blank">
-						vscodethemes.com
-					</Link>
-				</Text>
+				<RowHeading>{t("findMore")}</RowHeading>
+				<Link href={SITE} rel="noopener noreferrer" target="_blank">
+					vscodethemes.com
+				</Link>
 			</div>
 			<Filters onQuery={setQuery} query={query} />
 			<ErrorLine text={away || gone ? t("siteAway") : undefined} />

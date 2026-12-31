@@ -27,12 +27,20 @@ export const MASKED = {
 /** Only what a path is written with: a set's drawings come from a stranger's font. */
 const PATH = /^[\dMLQZlq .-]+$/;
 
+/** What stands for Pi Roam's `icon` in a set; `undefined`: nothing that can be drawn. */
+export function drawingOf(icon: string, drawings: Drawings): string | undefined {
+	const names = MATCHES[icon];
+	if (names === undefined) return undefined;
+	const own = names.find((name) => Object.hasOwn(drawings, name));
+	const drawing = own === undefined ? CODICONS[names[0]] : drawings[own];
+	return drawing !== undefined && PATH.test(drawing) ? drawing : undefined;
+}
+
 export function interfaceCss(drawings: Drawings, way: Way): string {
-	const rules = Object.entries(MATCHES).flatMap(([icon, names]) => {
+	const rules = Object.keys(MATCHES).flatMap((icon) => {
 		const [start, box] = STARTS[icon] ?? [];
-		const own = names.find((name) => Object.hasOwn(drawings, name));
-		const drawing = own === undefined ? CODICONS[names[0]] : drawings[own];
-		if (start === undefined || box === undefined || drawing === undefined || !PATH.test(drawing)) return [];
+		const drawing = drawingOf(icon, drawings);
+		if (start === undefined || box === undefined || drawing === undefined) return [];
 		return [way === "path" ? pathRule(start, box, drawing) : maskRule(start, drawing)];
 	});
 	return `@media not (forced-colors:active){${rules.join("\n")}}`;

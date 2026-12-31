@@ -1,7 +1,7 @@
 # Your own colors
 
-Change single colors of a theme, in the form of VS Code's settings. Under **Settings → Preferences → Themes → Color
-overrides**, write for example:
+Change single colors of a theme, in the form of VS Code's settings. Under **Settings → Preferences → Themes → My
+color changes**, write for example:
 
 ```jsonc
 {
@@ -20,7 +20,7 @@ overrides**, write for example:
 ```
 
 - They need a theme in use: Pi Roam's own colors can't be changed this way.
-- A color for one theme wins over the same one for all. The name is the theme's, as **Your themes** lists it; capitals don't
+- A color for one theme wins over the same one for all. The name is the theme's, as the page of its mode lists it; capitals don't
   matter. `[Nord][Dracula Theme]` is for two.
 - Colors are `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`. They are used as you write them, also where that is hard to read.
   A see-through one is mixed with what lies behind it.

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FoundTheme } from "../install/install.ts";
 import type { Found, Installer } from "../install/use-install.ts";
 import { messages } from "../messages.ts";
-import { IconOffers } from "../settings/icon-sets.tsx";
+import { IconOffers } from "../settings/icon-offers.tsx";
 import type { SiteTheme } from "./contract.ts";
 import { ListSheet } from "./list-sheet.tsx";
 import { matchVariants, themeNamed } from "./match.ts";

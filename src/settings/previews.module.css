@@ -1,0 +1,26 @@
+.swatch {
+	display: inline-flex;
+	flex: none;
+	overflow: hidden;
+	/* A black theme on a black page has an edge too. */
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: 3px;
+}
+
+.swatch > span {
+	inline-size: 0.625rem;
+	block-size: 0.875rem;
+}
+
+.icons {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.icons > :is(img, svg) {
+	inline-size: 1rem;
+	block-size: 1rem;
+	object-fit: contain;
+}

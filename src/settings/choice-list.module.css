@@ -1,0 +1,92 @@
+/* As Pi Roam's own lists of rows, with a second button in a row. */
+.list {
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	border-block-end: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.row[data-current] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+@media (hover: hover) {
+	.row:not([data-current]):hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.row:has(.radio:focus-visible) {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
+}
+
+.choice {
+	position: relative;
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+	min-block-size: var(--semantic-dimension-size-large);
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	cursor: pointer;
+}
+
+/* Seen as the row it is in. */
+.radio {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.check {
+	display: inline-flex;
+	flex: none;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-text-information);
+}
+
+.check > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.name {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.more {
+	flex: none;
+}
+
+.all {
+	margin-block-start: var(--semantic-dimension-space-gap-x-small);
+}
+
+/* A finger's size. */
+@media (width < 48rem) {
+	.choice {
+		min-block-size: var(--semantic-dimension-size-x-large);
+	}
+
+	.act {
+		min-block-size: var(--semantic-dimension-size-x-large);
+	}
+
+	.more {
+		min-inline-size: var(--semantic-dimension-size-x-large);
+		min-block-size: var(--semantic-dimension-size-x-large);
+	}
+}

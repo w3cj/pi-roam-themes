@@ -96,12 +96,12 @@ it("draws a set's icons beside files, and Pi Roam's own without one", async () =
 			return (await makeWorkspace(things, SessionWorkspace, { workspace, name: "Icons", input: {}, by }, ctx))
 				.workspace;
 		}, context);
-		await page.open("/?modal=pi.chrome.me/themes");
-		await browser.click('textarea[aria-label="Link or theme JSON"]');
+		await page.open("/?modal=pi.chrome.me/themes/add");
+		await browser.click("[data-themes-field]");
 		await browser.call("Input.insertText", {
 			text: "https://marketplace.visualstudio.com/items?itemName=a.shapes",
 		});
-		await pressText("Preview");
+		await pressText("Find");
 		await press('button[aria-label="Install: Shapes"]');
 		await browser.wait(`document.querySelector('button[aria-label="In use: Shapes"]') !== null`);
 
@@ -129,11 +129,10 @@ it("draws a set's icons beside files, and Pi Roam's own without one", async () =
 			urlOf("blue"),
 		);
 
-		await page.open("/?modal=pi.chrome.me/themes");
-		await press('[data-icons-part="file"] button[aria-label="Remove Shapes"]');
-		await browser.wait(
-			`document.querySelector('[data-icons-part="file"] button[aria-label="Remove Shapes"]') === null`,
-		);
+		await page.open("/?modal=pi.chrome.me/themes/file-icons");
+		await press('button[aria-label="Actions for Shapes"]');
+		await pressText("Remove");
+		await browser.wait(`document.querySelector('[data-choice="Shapes"]') === null`);
 		await page.open(`/at/w/${session}?app=pi.coding.app`);
 		await browser.wait(`document.querySelector('${tab}') !== null`);
 		await browser.wait(`getComputedStyle(document.querySelector('${tab}')).backgroundImage === "none"`);

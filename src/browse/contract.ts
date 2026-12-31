@@ -1,15 +1,12 @@
 // Looking through vscodethemes.com, on the server: the page's CSP lets it reach no other site.
 
 import { arr, int, lit, method, obj, oneOf, opt, PersonId, Server, str, union } from "@earendil-works/pi-roam/v1";
+import type { Mode } from "../palette.ts";
 import { themesPlugin } from "../plugin.ts";
 
 /** The site's orders, by its own names. */
 export const SORTS = ["installs", "trendingWeekly", "updatedAt", "relevance"] as const;
 export type Sort = (typeof SORTS)[number];
-
-/** Which themes: dark, light or both. */
-export const TONES = ["any", "dark", "light"] as const;
-export type Tone = (typeof TONES)[number];
 
 /** How many extensions the site answers at a time. */
 export const PAGE = 36;
@@ -19,14 +16,14 @@ export const LONGEST_SEARCH = 100;
 const SearchSchema = obj({
 	text: str({ max: LONGEST_SEARCH }),
 	sort: oneOf(...SORTS),
-	tone: oneOf(...TONES),
+	tone: oneOf("dark", "light"),
 	/** From 1. */
 	page: int({ min: 1, max: 1000 }),
 });
 export type Search = {
 	readonly text: string;
 	readonly sort: Sort;
-	readonly tone: Tone;
+	readonly tone: Mode;
 	readonly page: number;
 };
 

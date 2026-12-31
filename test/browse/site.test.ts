@@ -6,7 +6,7 @@ import { pictureOf, searchSite, variantsOf } from "../../src/browse/site.ts";
 import type { Fetch } from "../../src/install/download.ts";
 import { fakeFetch, siteAnswer, siteExtension, sitePlace, siteSearch, siteThemes } from "../install/fake-fetch.ts";
 
-const SEARCH: Search = { text: "", sort: "installs", tone: "any", page: 1 };
+const SEARCH: Search = { text: "", sort: "installs", tone: "light", page: 1 };
 const { signal } = new AbortController();
 
 const search = (answer: unknown) =>

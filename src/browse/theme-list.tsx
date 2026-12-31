@@ -1,4 +1,4 @@
-// The themes found, to add one, several or all. Pointing at a row, with the mouse, the keyboard or a tap, shows its
+// The themes found, to install one, several or all. Pointing at a row, with the mouse, the keyboard or a tap, shows its
 // theme: on the browser's card, or where the list stands without one, above the rows. One theme there has no rows, only
 // its picture and its button.
 
@@ -49,24 +49,25 @@ type RowsProps = Omit<ThemeListProps, "found" | "why" | "onAgain"> & { readonly 
 
 function Rows({ found, matched, shown, onPoint, installer, preview }: RowsProps) {
 	const { t } = useMessages(messages);
-	const { library, busy, add } = installer;
+	const { library, busy, add, install } = installer;
 	const [adding, setAdding] = useState<readonly FoundTheme[]>([]);
 	const [problem, setProblem] = useState<string>();
 	const save = async (themes: readonly FoundTheme[]) => {
 		if (busy) return;
 		setProblem(undefined);
 		setAdding(themes);
-		const saved = await add(themes);
+		const [only] = themes;
+		// All at once put none to use: there can be only one.
+		const saved = await (themes.length === 1 && only !== undefined ? install(only) : add(themes));
 		setAdding([]);
 		if (saved.kind === "failed") setProblem(saved.why);
 	};
 
 	const buttonOf = (theme: FoundTheme) => (
 		<ThemeButton
-			add={{
-				label: t("addOne"),
-				name: t("addNamed", theme.name),
-				onAdd: () => void save([theme]),
+			install={{
+				name: theme.name,
+				onInstall: () => void save([theme]),
 				pending: adding.includes(theme),
 			}}
 			theme={library.find((entry) => sameTheme(entry, theme))}

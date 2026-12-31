@@ -2,17 +2,20 @@
 
 The ways to add a VS Code theme, and what carries over to Pi Roam.
 
-## Browse
+## Find more
 
-**Settings → Preferences → Themes → Browse themes** searches vscodethemes.com by name, or by a color such as `#1e1e1e`. The
-circles on a card are the extension's other themes. Where an extension has several, **Install** opens a list: point at a
-theme to see it, and add one, some or all.
+**Dark theme** and **Light theme** each have your themes of that mode on top, and vscodethemes.com's below. Search by name,
+or by a color such as `#1e1e1e`. The circles on a card are the extension's other themes. Where an extension has several,
+**Install** opens a list: point at a theme to see it, and install one, some or all.
+
+A theme you install is in use at once, in the mode it is made for. After **Add all**, pick one yourself. In the **⋯** menu
+of an installed theme you can remove it, or move it to the other mode.
 
 ![Choosing one of an extension's themes](images/choose.png)
 
-## Paste a link
+## Add from a link or file
 
-Paste one of these and press **Preview**:
+Paste one of these and press **Find**:
 
 | Link                                               | Example                                                                  |
 | -------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -20,15 +23,15 @@ Paste one of these and press **Preview**:
 | vscodethemes.com                                   | `https://vscodethemes.com/e/PawelBorkar.jellyfish/jellyfish`             |
 | GitHub: a repo, a folder or a theme's `.json` file | `https://github.com/azemoh/vscode-one-monokai`                           |
 
-You can also paste a theme's JSON, or choose its `.json` file.
+You can also paste a theme's JSON into the same field, or choose its `.json` file.
 
 Adding the same theme again replaces it. Themes with the same name from different extensions are both kept. Your themes
 are yours alone, and follow you to every browser you sign in on.
 
 ## File icons
 
-Paste the Marketplace link of a file icon theme the same way, or pick a popular one under **File icons**. Some extensions
-have color themes and file icons: you can add either.
+Install a popular set under **File icons**, or paste the Marketplace link of any other. Some extensions
+have color themes and file icons: you can install either.
 
 - Files and folders without an icon in the set keep Pi Roam's. So do links to other files.
 - A set doesn't update by itself. Install it again from its link to get its newest icons.

@@ -13,17 +13,19 @@
 }
 
 .head {
+	align-items: baseline;
 	justify-content: space-between;
+	padding-inline-end: var(--semantic-dimension-space-padding-small);
 }
 
 .search {
-	flex: 1 1 16rem;
+	flex: 1 1 9rem;
 	min-inline-size: 0;
 }
 
 .sort {
-	flex: 1 1 8rem;
-	max-inline-size: 12rem;
+	flex: 0 1 8rem;
+	min-inline-size: 0;
 }
 
 .cards {

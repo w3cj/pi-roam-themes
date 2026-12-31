@@ -1,13 +1,70 @@
-.section {
+/* Beside the chat: as narrow as the person makes it. */
+.pane {
+	block-size: 100%;
+	overflow-y: auto;
+	padding: 0 var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large);
+}
+
+/* What is in use, at the end of its row. */
+.now {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+}
+
+.name {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.page {
 	display: flex;
 	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-large);
+	min-inline-size: 0;
+}
+
+.head {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	padding-block: var(--semantic-dimension-space-padding-x-small);
+	background: var(--semantic-color-background-canvas);
+	/* What scrolls it by isn't seen above it either, where the scroller has some room. */
+	box-shadow: 0 calc(-1 * var(--semantic-dimension-space-padding-large)) var(--semantic-color-background-canvas);
+}
+
+.back {
+	flex: none;
+}
+
+.title {
+	min-inline-size: 0;
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* It has the focus to be read, not to be pressed. */
+.title:focus {
+	outline: none;
 }
 
 .group {
 	display: flex;
 	flex-direction: column;
 	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+}
+
+.changes {
+	padding: var(--semantic-dimension-space-padding-small);
 }
 
 .acts {
@@ -15,6 +72,27 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.note {
+	padding: var(--semantic-dimension-space-padding-small);
+}
+
+.add {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	padding: var(--semantic-dimension-space-padding-small);
+}
+
+.find {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.field {
+	flex: 1;
+	min-inline-size: 0;
 }
 
 /* Its button opens it. */
@@ -29,4 +107,12 @@
 
 .json {
 	tab-size: 2;
+}
+
+/* A finger's size. */
+@media (width < 48rem) {
+	.back {
+		min-inline-size: var(--semantic-dimension-size-x-large);
+		min-block-size: var(--semantic-dimension-size-x-large);
+	}
 }

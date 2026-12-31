@@ -1,0 +1,123 @@
+// The first page: what is in use now, each with the way to change it. It asks no other site for anything.
+
+import { RowHeading, RowList, SwitchRow, useAction, useMessages, ValueRow } from "@earendil-works/pi-roam/v1/web";
+import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
+import { type ReactNode, useMemo } from "react";
+import type { IconKind } from "../icons/contract.ts";
+import { PICKED, useIconSets } from "../icons/use-icon-sets.ts";
+import { CODICON_SET } from "../interface-icons/contract.ts";
+import { labelOf, Library, Picked, pickedTheme } from "../library/library.ts";
+import { useSaved } from "../library/use-saved.ts";
+import { messages } from "../messages.ts";
+import { Overrides } from "../overrides/contract.ts";
+import { readOverrides } from "../overrides/read.ts";
+import type { Mode } from "../palette.ts";
+import { SuggestIcons } from "../row-icons/contract.ts";
+import { BesideRow } from "./beside-row.tsx";
+import { SetPreview, Swatch } from "./previews.tsx";
+import type { Go } from "./themes-section.tsx";
+import type { View } from "./view-route.ts";
+import styles from "./themes-section.module.css";
+
+type StartPageProps = { readonly go: Go; readonly inDialog: boolean };
+
+export function StartPage({ go, inDialog }: StartPageProps) {
+	const { t } = useMessages(messages);
+	const [suggest, setSuggest] = usePreference(SuggestIcons);
+	const { run } = useAction();
+	return (
+		<div>
+			{inDialog ? <BesideRow /> : null}
+			<section>
+				<RowHeading>{t("colors")}</RowHeading>
+				<RowList>
+					<ThemeRow go={go} mode="dark" />
+					<ThemeRow go={go} mode="light" />
+					<ChangesRow go={go} />
+				</RowList>
+			</section>
+			<section>
+				<RowHeading>{t("icons")}</RowHeading>
+				<RowList>
+					<IconsRow go={go} kind="file" />
+					<IconsRow go={go} kind="interface" />
+					<SwitchRow
+						checked={suggest}
+						data={{ "data-suggest-icons": "" }}
+						description={t("suggestIconsHint")}
+						label={t("suggestIcons")}
+						onChange={(on) => void run((ctx) => setSuggest(on, ctx))}
+					/>
+				</RowList>
+			</section>
+			<section>
+				<RowHeading>{t("add")}</RowHeading>
+				<RowList>
+					<PageRow go={go} label={t("addFrom")} view="add" />
+				</RowList>
+			</section>
+		</div>
+	);
+}
+
+type PageRowProps = {
+	readonly view: View;
+	readonly go: Go;
+	readonly label: string;
+	/** What is in use. */
+	readonly children?: ReactNode;
+};
+
+export function PageRow({ view, go, label, children }: PageRowProps) {
+	return (
+		<ValueRow
+			control={<span className={styles.now}>{children}</span>}
+			data={{ "data-themes-row": view }}
+			label={label}
+			onChoose={() => go(view)}
+		/>
+	);
+}
+
+function ThemeRow({ mode, go }: { readonly mode: Mode; readonly go: Go }) {
+	const { t } = useMessages(messages);
+	const library = useSaved(Library);
+	const picked = useSaved(Picked[mode]);
+	const theme = library === undefined || picked === undefined ? undefined : pickedTheme(library, mode, picked);
+	return (
+		<PageRow go={go} label={t(mode)} view={mode}>
+			{theme === undefined ? null : <Swatch palette={theme.palette} />}
+			{/* Nothing until it is known. */}
+			{library === undefined || picked === undefined ? null : (
+				<span className={styles.name}>{theme === undefined ? t("noTheme") : labelOf(library, theme)}</span>
+			)}
+		</PageRow>
+	);
+}
+
+function ChangesRow({ go }: { readonly go: Go }) {
+	const { t } = useMessages(messages);
+	const text = useSaved(Overrides);
+	const count = useMemo(() => (text === undefined ? undefined : readOverrides(text).overrides.length), [text]);
+	return (
+		<PageRow go={go} label={t("changes")} view="colors">
+			{count === undefined ? null : <span className={styles.name}>{t("changesCount", count)}</span>}
+		</PageRow>
+	);
+}
+
+function IconsRow({ kind, go }: { readonly kind: IconKind; readonly go: Go }) {
+	const { t } = useMessages(messages);
+	const { sets, known } = useIconSets(kind);
+	const picked = useSaved(PICKED[kind]);
+	const set = sets.find((each) => each.set === picked);
+	const own = kind === "interface" && picked === CODICON_SET;
+	return (
+		<PageRow go={go} label={t(kind === "file" ? "fileIcons" : "interfaceIcons")} view={`${kind}-icons`}>
+			{set !== undefined || own ? <SetPreview kind={kind} most={3} rev={set?.rev ?? CODICON_SET} /> : null}
+			{picked === undefined || !known ? null : (
+				<span className={styles.name}>{own ? t("codicons") : (set?.name ?? t("noTheme"))}</span>
+			)}
+		</PageRow>
+	);
+}

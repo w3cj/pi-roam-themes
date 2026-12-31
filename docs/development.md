@@ -21,7 +21,7 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/convert/`                                                      | Reads a VS Code theme and makes a palette of 25 colors, and the colors for terminals and for other plugins. Each tries VS Code's keys in order, then is worked out from the others. Text too faint to read is moved toward black or white. |
 | `src/install/`                                                      | Reads the themes behind a link, on the server: the page may not reach other sites. It asks only the Marketplace and GitHub, with limits on time and size.                                                                                  |
-| `src/browse/`                                                       | Browse themes: the cards and their lists, and the server's side that asks vscodethemes.com and keeps its answers.                                                                                                                          |
+| `src/browse/`                                                       | Find more themes: the cards and their lists, and the server's side that asks vscodethemes.com and keeps its answers.                                                                                                                       |
 | `src/library/`                                                      | The themes a person has and the ones picked, saved as preferences.                                                                                                                                                                         |
 | `src/apply/`                                                        | Turns a palette into Pi Roam's color tokens and puts them on every page, before the first paint.                                                                                                                                           |
 | `src/terminal/`                                                     | Puts the theme's terminal colors in Pi Roam's terminals (below).                                                                                                                                                                           |
@@ -30,7 +30,7 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | `src/interface-icons/`                                              | Interface icons: another drawing for Pi Roam's own icons (below).                                                                                                                                                                          |
 | `src/row-icons/`                                                    | Icons of sessions and projects in the coding app's sidebar: the picker, the suggestions, and the drawing (below).                                                                                                                          |
 | `src/json/`                                                         | Reads JSON with comments, keeping where each value is.                                                                                                                                                                                     |
-| `src/settings/`                                                     | The Themes section, with its icons, and the two pickers in Your settings.                                                                                                                                                                  |
+| `src/settings/`                                                     | The settings, as a section and as a tab beside the chat: a page for each kind, by its address (below), and the two pickers in Preferences.                                                                                                 |
 | `src/palette.ts`, `src/color.ts`, `src/names.ts`, `src/messages.ts` | What the features share.                                                                                                                                                                                                                   |
 | `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                                                                     |
 
@@ -40,6 +40,12 @@ saved before have none of them until they are added again, and work as they did.
 
 Pi Roam's color tokens (`--semantic-color-*`) aren't a promised API. An update may rename some:
 `test/apply/css.test.ts` says which.
+
+## The settings' pages
+
+The section's address is `themes`, which other plugins may open. After it comes the page: `dark`, `light`, `colors`,
+`file-icons`, `interface-icons` or `add` (`src/settings/view-route.ts`). The tab beside a chat has the same pages. The first
+page only reads what is saved: nothing on it may ask another site.
 
 ## Colors for other plugins
 

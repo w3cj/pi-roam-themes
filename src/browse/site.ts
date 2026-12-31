@@ -36,7 +36,7 @@ export async function searchSite(
 ): Promise<Found> {
 	const query = new URLSearchParams({ q: text, sort, page: String(page), _data: "routes/_index" });
 	// How a browser tells it which themes to show.
-	const headers: Readonly<Record<string, string>> = tone === "any" ? {} : { "sec-ch-prefers-color-scheme": tone };
+	const headers = { "sec-ch-prefers-color-scheme": tone };
 	const results = await resultsOf(fetch, `${SITE}/?index&${query}`, signal, headers);
 	const listed = field(results, "extensions");
 	const total = field(results, "total");

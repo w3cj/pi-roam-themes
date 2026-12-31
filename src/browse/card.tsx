@@ -1,5 +1,5 @@
-// An extension's card: a theme's picture, circles for its first few, and Install. An extension of one theme is added at
-// once; one of several opens the list of them (`theme-list.tsx`). The card shows one of its themes at a time, whichever
+// An extension's card: a theme's picture, circles for its first few, and Install. An extension of one theme is installed
+// at once; one of several opens the list of them (`theme-list.tsx`). The card shows one of its themes at a time, whichever
 // a circle or the list last pointed at.
 
 import { Button, Link } from "@earendil-works/elanor-react";
@@ -29,7 +29,7 @@ export function ThemeCard({ extension, installer }: CardProps) {
 	const { t } = useMessages(messages);
 	const { id, total, themes: few } = extension;
 	const { site, overlap } = useSite();
-	const { library, busy, read, add } = installer;
+	const { library, busy, read, install } = installer;
 	const card = useRef<HTMLLIElement>(null);
 	const chooser = useChooser();
 	const [all, setAll] = useState<readonly SiteTheme[]>();
@@ -72,7 +72,7 @@ export function ThemeCard({ extension, installer }: CardProps) {
 		if (chooser.inSheet) chooser.open();
 		if (found === undefined && !working) void during(load);
 	};
-	const addOnly = () =>
+	const installOnly = () =>
 		during(async () => {
 			const answer = await load();
 			if (answer.kind === "failed") return;
@@ -80,7 +80,8 @@ export function ThemeCard({ extension, installer }: CardProps) {
 			if (answer.themes.length === 0) return setWhy(t("noThemes"));
 			// More than the site said.
 			if (answer.themes.length > 1) return chooser.open();
-			const saved = await add(answer.themes);
+			const [only] = answer.themes;
+			const saved = await install(only!);
 			if (saved.kind === "failed") setWhy(saved.why);
 		});
 
@@ -138,10 +139,9 @@ export function ThemeCard({ extension, installer }: CardProps) {
 							</Button>
 						) : (
 							<ThemeButton
-								add={{
-									label: t(working ? "installing" : "install"),
-									name: t("installNamed", name),
-									onAdd: () => void addOnly(),
+								install={{
+									name,
+									onInstall: () => void installOnly(),
 									pending: working,
 									disabled: busy,
 								}}
@@ -163,7 +163,6 @@ export function ThemeCard({ extension, installer }: CardProps) {
 				</Chooser>
 				{/* The list has the same button, for each. */}
 				{several && added !== undefined && !chooser.isOpen ? <ThemeButton theme={added} /> : null}
-				{added === undefined || several ? null : <span className={styles.by}>{t("installed")}</span>}
 			</div>
 			<ErrorLine text={several ? undefined : why} />
 		</li>

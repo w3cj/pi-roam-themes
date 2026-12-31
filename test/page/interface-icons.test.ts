@@ -68,29 +68,21 @@ it("draws VS Code's icons or a set's in place of Pi Roam's, until Default is pic
 		await browser.wait(`document.querySelector(${JSON.stringify(selector)}) !== null`);
 		await browser.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
 	};
-	const row = `[data-preference-choice="cj.themes.interface-icons"]`;
-	const pick = async (name: string) => {
-		await browser.wait(`document.querySelector('${row}') !== null`);
-		await browser.click(`${row} button, button${row}`);
-		const option = `[...document.querySelectorAll('[role^="menuitem"],[role="option"]')].find((e) => e.textContent.includes("${name}"))`;
-		await browser.wait(`${option} !== undefined`);
-		await browser.evaluate(`${option}.click()`);
-	};
+	const pick = (name: string) => press(`[data-choice="${name}"] input`);
 	try {
-		await page.open("/?modal=pi.chrome.me/themes");
+		await page.open("/?modal=pi.chrome.me/themes/interface-icons");
 		const own = [await line("settings"), await line("close")] as const;
 		await pick("Codicons");
 		await browser.wait(`${path("close")}.getTotalLength() !== ${own[1]}`);
 		const codicon = await line("close");
 
 		// Installed, it is in use at once; what it lacks is VS Code's.
-		await browser.click('textarea[aria-label="Link or theme JSON"]');
+		await press('[data-themes-row="add"]');
+		await browser.click("[data-themes-field]");
 		await browser.call("Input.insertText", {
 			text: "https://marketplace.visualstudio.com/items?itemName=a.lines",
 		});
-		await browser.evaluate(
-			`[...document.querySelectorAll("button")].find((e) => e.textContent === "Preview").click()`,
-		);
+		await browser.evaluate(`[...document.querySelectorAll("button")].find((e) => e.textContent === "Find").click()`);
 		await press('button[aria-label="Install: Lines"]');
 		await browser.wait(`document.querySelector('button[aria-label="In use: Lines"]') !== null`);
 		await browser.wait(`${path("settings")}.getTotalLength() === ${SQUARE}`);
@@ -98,6 +90,10 @@ it("draws VS Code's icons or a set's in place of Pi Roam's, until Default is pic
 		await press('button[aria-label="Install: Line Files"]');
 		await browser.wait(`document.querySelector('button[aria-label="In use: Line Files"]') !== null`);
 
+		await browser.click("[data-sheet-close]");
+		await press("[data-themes-back]");
+		await press('[data-themes-row="interface-icons"]');
+		await browser.wait(`document.querySelector('[data-set-preview] path[d^="M0 0l"]') !== null`);
 		await browser.wait(`localStorage.getItem("cj.themes.interface-icons")?.includes("settings-gear") === true`);
 		await browser.reload();
 		assert.equal(await line("settings"), SQUARE);
