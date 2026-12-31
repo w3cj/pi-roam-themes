@@ -1,6 +1,16 @@
 // The first page: what is in use now, each with the way to change it. It asks no other site for anything.
 
-import { PickRow, RowHeading, RowList, useAction, useMessages, ValueRow } from "@earendil-works/pi-roam/v1/web";
+import { SegmentedControl } from "@earendil-works/elanor-react";
+import {
+	ErrorLine,
+	PickRow,
+	RowHeading,
+	RowList,
+	useAction,
+	useMessages,
+	ValueRow,
+} from "@earendil-works/pi-roam/v1/web";
+import { Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { type ReactNode, useMemo } from "react";
 import type { IconKind } from "../icons/contract.ts";
@@ -19,6 +29,8 @@ import type { Go } from "./themes-section.tsx";
 import type { View } from "./view-route.ts";
 import styles from "./themes-section.module.css";
 
+const MODES = ["system", "light", "dark"] as const;
+
 type StartPageProps = { readonly go: Go; readonly inDialog: boolean };
 
 export function StartPage({ go, inDialog }: StartPageProps) {
@@ -31,6 +43,7 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 			<section>
 				<RowHeading>{t("colors")}</RowHeading>
 				<RowList>
+					<ModeRow />
 					<ThemeRow go={go} mode="dark" />
 					<ThemeRow go={go} mode="light" />
 					<ChangesRow go={go} />
@@ -58,6 +71,40 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 				</RowList>
 			</section>
 		</div>
+	);
+}
+
+/** Pi Roam's own setting, as in Preferences: which of the two themes shows. */
+function ModeRow() {
+	const { t } = useMessages(messages);
+	const saved = useSaved(Theme);
+	const [, setTheme] = usePreference(Theme);
+	const { run, error } = useAction();
+	return (
+		<ValueRow
+			control={
+				<SegmentedControl.Root
+					aria-label={t("mode")}
+					className={styles.modes}
+					disabled={saved === undefined}
+					// A press on the one chosen would leave none.
+					onValueChange={([next]) => {
+						const mode = MODES.find((each) => each === next);
+						if (mode !== undefined) void run((ctx) => setTheme(mode, ctx));
+					}}
+					value={saved === undefined ? [] : [saved]}
+				>
+					{MODES.map((mode) => (
+						<SegmentedControl.Item key={mode} value={mode}>
+							{t(`mode_${mode}`)}
+						</SegmentedControl.Item>
+					))}
+				</SegmentedControl.Root>
+			}
+			data={{ "data-themes-mode": "" }}
+			description={error === undefined ? undefined : <ErrorLine text={error} />}
+			label={t("mode")}
+		/>
 	);
 }
 

@@ -199,7 +199,7 @@ it("picks, adds, keeps and removes themes", async () => {
 		assert.deepEqual(SITES.asked, []);
 		await openRow(browser, "add");
 		await browser.wait(`document.activeElement?.matches("[data-themes-field]") === true`);
-		// JSON on the clipboard has lines and comments, which a field of one line would run together.
+		// JSON on the clipboard has lines and comments, which a field of one line would run together: it goes to the tab for it.
 		const night = '{\n// Mine\n"name": "Night", "colors": { "editor.background": "#000000" } }';
 		await browser.evaluate(`(() => {
 			const data = new DataTransfer();
@@ -207,6 +207,8 @@ it("picks, adds, keeps and removes themes", async () => {
 			const event = new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true });
 			document.activeElement.dispatchEvent(event);
 		})()`);
+		await browser.wait(`document.querySelector("[data-themes-show]:not(:disabled)") !== null`);
+		await press(browser, "Preview");
 		await installShown(browser, "Night");
 		await browser.wait(`${CANVAS} === "rgb(0, 0, 0)"`);
 		await back(browser);
@@ -226,6 +228,17 @@ it("picks, adds, keeps and removes themes", async () => {
 		await pick(browser, "Default");
 		await browser.wait(`${CANVAS} === ${JSON.stringify(own)}`);
 		await pick(browser, "Night");
+		await browser.wait(`${CANVAS} === "rgb(0, 0, 0)"`);
+
+		// The mode can be changed there too: it is Pi Roam's own setting.
+		await page.open("/?modal=pi.chrome.me/themes");
+		const mode = (name: string) =>
+			`[...document.querySelectorAll("[data-themes-mode] button")].find((e) => e.textContent === "${name}")`;
+		await browser.wait(`${mode("Light")}?.matches(":not(:disabled)") === true`);
+		await browser.evaluate(`${mode("Light")}.click()`);
+		await browser.wait(`document.documentElement.dataset.colorScheme === "light" && ${CANVAS} !== "rgb(0, 0, 0)"`);
+		await shot(browser, "mode");
+		await browser.evaluate(`${mode("System")}.click()`);
 		await browser.wait(`${CANVAS} === "rgb(0, 0, 0)"`);
 
 		// Light mode has a pick of its own.
@@ -613,7 +626,10 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 			type: "dark",
 			colors: { "editor.background": "#282a36", "editor.foreground": "#eee" },
 		};
-		await paste(browser, JSON.stringify(reef));
+		// In its own tab, where all of it can be seen.
+		await press(browser, "Paste JSON");
+		await write(browser, "[data-themes-add]", `// Mine\n${JSON.stringify(reef)}`);
+		await press(browser, "Preview");
 		await installShown(browser, "Reef");
 		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
 		await back(browser);

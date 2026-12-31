@@ -6,6 +6,10 @@ export const messages = themesPlugin.messages({
 	en: {
 		// The chrome's own heading over its Theme row: the same words put the plugin's rows beside it.
 		appearance: "Appearance",
+		mode: "Mode",
+		mode_system: "System",
+		mode_light: "Light",
+		mode_dark: "Dark",
 		dark: "Dark theme",
 		darkHint: "Used in dark mode",
 		light: "Light theme",
@@ -21,7 +25,8 @@ export const messages = themesPlugin.messages({
 		choose: "Choose a file…",
 		paste: "Paste a link",
 		find: "Find",
-		orJson: "Or paste a theme's JSON above.",
+		linkOrFile: "Link or file",
+		pasteJson: "Paste JSON",
 		preview: "Preview",
 		reading: "Reading the themes…",
 		addAll: "Add all",

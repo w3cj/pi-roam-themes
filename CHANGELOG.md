@@ -2,6 +2,7 @@
 
 ### Added
 
+- System, light or dark mode in the settings too.
 - With session icons, sessions stand in from their project.
 - Session icons follow the picked interface icons, where the set has them.
 - An editor for My color changes, with colored text, names, themes and colors as you type, a color picker, and mistakes
