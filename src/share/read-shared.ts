@@ -6,7 +6,7 @@ import type { FoundTheme } from "../install/install.ts";
 import { groupIn } from "../json/edit.ts";
 import { lineAt, membersOf } from "../json/read.ts";
 import { withOverrides } from "../overrides/apply.ts";
-import { NOTE, partIn } from "../overrides/fill.ts";
+import { NOTE } from "../overrides/fill.ts";
 import { COLOR_KEYS, TOKEN_KEYS } from "../overrides/keys.ts";
 import { COLORS, type OverrideProblem, readOverrides, type ReadOverrides, TOKENS } from "../overrides/read.ts";
 import { MOST_THEMES, type ThemeEntry } from "../palette.ts";
@@ -46,9 +46,12 @@ export type SharedThemes =
 export function readShared(text: string, library: readonly ThemeEntry[], fallback: string): SharedThemes {
 	const { overrides, problems, broken } = readOverrides(text);
 	if (broken !== undefined) return { kind: "broken", line: lineAt(text, broken.at), problem: broken.problem };
-	const names = themesNamed(text);
+	const all = themesNamed(text);
+	// Before they are made: a hostile text can name thousands.
+	const names = all.slice(0, MOST_THEMES);
 	const rest = names.length > 1 ? {} : colorsOfRest(text);
-	const made = (names.length === 0 ? [undefined] : names).flatMap((name) => {
+	const made = (names.length === 0 ? [undefined] : names).flatMap((named) => {
+		const name = named?.name;
 		const mine = overrides
 			.filter(({ themes }) => themes === undefined || (name !== undefined && themes.includes(name.toLowerCase())))
 			.map(({ sets, color }) => ({ sets, color }));
@@ -59,7 +62,7 @@ export function readShared(text: string, library: readonly ThemeEntry[], fallbac
 			}),
 		);
 		// A comment of the editor's own says what a color is, though not that it is to be set.
-		const noted = name === undefined ? {} : notesIn(text, name);
+		const noted = named?.notes ?? {};
 		if (mine.length === 0 && Object.keys(rest).length === 0) return [];
 		const said = { ...noted, ...given };
 		const base = library.find((theme) => theme.name.toLowerCase() === name?.toLowerCase());
@@ -96,38 +99,41 @@ export function readShared(text: string, library: readonly ThemeEntry[], fallbac
 		];
 	});
 	if (made.length === 0) return { kind: "empty" };
-	const themes = made.slice(0, MOST_THEMES);
 	return {
 		kind: "themes",
-		themes: themes.map(({ theme }) => theme),
-		more: made.length > themes.length,
-		workedOut: themes.some(({ workedOut }) => workedOut),
+		themes: made.map(({ theme }) => theme),
+		more: all.length > names.length,
+		workedOut: made.some(({ workedOut }) => workedOut),
 		// The names around it can be those of someone's whole settings.
 		problems: problems.filter(({ kind }) => kind !== "unknownName"),
 	};
 }
 
-/** The themes the text has a part for, as it writes them. */
-function themesNamed(text: string): readonly string[] {
-	const names = new Map<string, string>();
+type Named = { readonly name: string; readonly notes: Readonly<Record<string, Hex>> };
+
+/** The themes the text has a part for, as it writes them, each with the colors that the editor filled in as comments. */
+function themesNamed(text: string): readonly Named[] {
+	const names = new Map<string, Named>();
 	for (const { name: group, value } of groupIn(text)?.members ?? []) {
 		if (group !== COLORS && group !== TOKENS) continue;
-		for (const key of membersOf(value).keys())
-			if (/^(?:\[[^\]]+\])+$/.test(key))
-				for (const [, name = ""] of key.matchAll(/\[([^\]]+)\]/g))
-					if (name.trim() !== "" && !names.has(name.trim().toLowerCase()))
-						names.set(name.trim().toLowerCase(), name.trim());
+		for (const { name: key, value: part } of membersOf(value).values()) {
+			if (!/^(?:\[[^\]]+\])+$/.test(key)) continue;
+			const all = [...key.matchAll(/\[([^\]]+)\]/g)].map(([, name = ""]) => name.trim());
+			for (const name of all) {
+				const known = names.get(name.toLowerCase());
+				if (name === "" || (known !== undefined && all.length > 1)) continue;
+				const notes = all.length > 1 ? {} : notesIn(text.slice(part.start, part.end));
+				names.set(name.toLowerCase(), { name: known?.name ?? name, notes: { ...known?.notes, ...notes } });
+			}
+		}
 	}
 	return [...names.values()];
 }
 
-/** The colors that the editor filled in as comments for the theme `name`. */
-function notesIn(text: string, name: string): Readonly<Record<string, Hex>> {
-	const notes = [COLORS, TOKENS].flatMap((group) => {
-		const [, after] = partIn(text, group, `[${name}]`).split(NOTE);
-		return [...(after ?? "").matchAll(/^\s*\/\/ "([\w.]+)": ("#\w+"),$/gm)];
-	});
-	return colorsOf(notes.map(([, key = "", color = ""]) => [key, JSON.parse(color)]));
+function notesIn(part: string): Readonly<Record<string, Hex>> {
+	const [, after = ""] = part.split(NOTE, 2);
+	const notes = after.matchAll(/^[ \t]*\/\/ "([\w.]+)": "(#\w+)",$/gm);
+	return colorsOf([...notes].map(([, key = "", color = ""]) => [key, color]));
 }
 
 function colorsOfRest(text: string): Readonly<Record<string, Hex>> {

@@ -133,6 +133,21 @@ export function lineAt(text: string, at: number): number {
 	return text.slice(0, at).split("\n").length;
 }
 
+/** The same for many places in one text, which isn't gone through anew for each. */
+export function linesIn(text: string): (at: number) => number {
+	const ends: number[] = [];
+	for (let at = text.indexOf("\n"); at >= 0; at = text.indexOf("\n", at + 1)) ends.push(at);
+	return (at) => {
+		let [low, high] = [0, ends.length];
+		while (low < high) {
+			const middle = (low + high) >> 1;
+			if (ends[middle]! < at) low = middle + 1;
+			else high = middle;
+		}
+		return low + 1;
+	};
+}
+
 /** The members of an object by their names, where one is named twice the last, as `JSON.parse` has it. */
 export function membersOf(node: JsonNode): ReadonlyMap<string, Member> {
 	return new Map(node.kind === "object" ? node.members.map((member) => [member.name, member]) : []);

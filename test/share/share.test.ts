@@ -7,7 +7,7 @@ import { withOverrides } from "../../src/overrides/apply.ts";
 import { colorOf, filledIn } from "../../src/overrides/fill.ts";
 import { COLOR_KEYS, TOKEN_KEYS } from "../../src/overrides/keys.ts";
 import { readOverrides } from "../../src/overrides/read.ts";
-import type { DrawnColors, ThemeEntry } from "../../src/palette.ts";
+import { type DrawnColors, MOST_THEMES, type ThemeEntry } from "../../src/palette.ts";
 import { freeName, isShared, readShared } from "../../src/share/read-shared.ts";
 import { readFiles, readText } from "../../src/share/read-text.ts";
 import { fileOf, sharedText } from "../../src/share/shared-text.ts";
@@ -164,4 +164,29 @@ it("says where a theme's JSON is broken", () => {
 	assert.equal(read.kind === "failed" && read.why.line, 3);
 	const other = readText("PK not JSON", "x", []);
 	assert.equal(other.kind === "failed" && other.why.line, undefined);
+});
+
+it("reads a hostile text in no time", () => {
+	const many = (count: number, each: (index: number) => string) =>
+		Array.from({ length: count }, (_, i) => each(i)).join("");
+	const texts = [
+		many(4000, (i) => `"[T${i}]": { "foreground": "#ffffff" },\n`),
+		many(4000, (i) => `"[T${i}]": {},\n`),
+		many(40_000, (i) => `"wrong${i}": 1,\n`),
+		`"[T]": { "foreground": "#ffffff",\n// These also change other parts. Remove the slashes to use one.\n${"\n".repeat(200_000)} },`,
+		`"${"[a]".repeat(60_000)}": { "foreground": "#ffffff" },`,
+	];
+	const start = performance.now();
+	const [first, empty, wrong] = texts.map((each) =>
+		readText(`{ "workbench.colorCustomizations": {\n"foreground": "#eeeeee",\n${each}\n} }`, "x", []),
+	);
+	const took = performance.now() - start;
+	assert.ok(took < 3000, `${Math.round(took)} ms`);
+	assert.ok(first?.kind === "themes" && empty?.kind === "themes" && wrong?.kind === "themes");
+	assert.deepEqual([first.themes.length, first.more, empty.more], [MOST_THEMES, true, true]);
+	// What is wrong is counted, not listed whole.
+	assert.ok(wrong.notes.length < 30);
+	const files = Array.from({ length: 20 }, (_, i) => ({ name: `${i}.json`, text: sharedText(`T${i}`, abyss) }));
+	const all = readFiles([...files, ...files, ...files], "x", []);
+	assert.ok(all.kind === "themes" && all.themes.length === MOST_THEMES && all.more);
 });

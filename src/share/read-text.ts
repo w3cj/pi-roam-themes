@@ -7,7 +7,7 @@ import { lineAt } from "../json/read.ts";
 import { messages } from "../messages.ts";
 import { readOverrides } from "../overrides/read.ts";
 import { BROKEN, inWords } from "../overrides/remarks.ts";
-import type { ThemeEntry } from "../palette.ts";
+import { MOST_THEMES, type ThemeEntry } from "../palette.ts";
 import { freeName, isShared, readShared } from "./read-shared.ts";
 
 export type TextThemes =
@@ -24,6 +24,9 @@ export type TextThemes =
 
 /** `line`: of the text, where it is about one. */
 export type Note = { readonly text: MessageData; readonly line?: number };
+
+/** More of what isn't used is only counted. */
+const MOST_NOTES = 20;
 
 export function readText(text: string, name: string, library: readonly ThemeEntry[]): TextThemes {
 	const failed = (why: MessageData, line?: number): TextThemes => ({
@@ -57,7 +60,10 @@ export function readText(text: string, name: string, library: readonly ThemeEntr
 		own: true,
 		notes: [
 			...(read.workedOut ? [{ text: messages.message("workedOut") }] : []),
-			...inWords(read.problems).map(({ line, text: what }) => ({ line, text: what })),
+			...inWords(read.problems.slice(0, MOST_NOTES)).map(({ line, text: what }) => ({ line, text: what })),
+			...(read.problems.length > MOST_NOTES
+				? [{ text: messages.message("moreChanges", read.problems.length - MOST_NOTES) }]
+				: []),
 		],
 	};
 }
@@ -86,8 +92,8 @@ export function readFiles(
 	);
 	return {
 		kind: "themes",
-		themes,
-		more: read.some(({ more }) => more),
+		themes: themes.slice(0, MOST_THEMES),
+		more: themes.length > MOST_THEMES || read.some(({ more }) => more),
 		own: false,
 		notes: read
 			.flatMap(({ notes }) => notes)

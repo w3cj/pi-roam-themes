@@ -26,15 +26,19 @@ export function JsonText({ text, className = "" }: { readonly text: string; read
 function linesOf(text: string): readonly { readonly indent: number; readonly parts: readonly ReactNode[] }[] {
 	const tokens = tokensOf(text);
 	let end = -1;
+	/** The first that isn't wholly before the line. */
+	let next = 0;
 	return text.split("\n").map((line) => {
 		const start = end + 1;
 		end = start + line.length;
 		const [space = ""] = /^\s*/.exec(line) ?? [];
 		const parts: ReactNode[] = [];
 		let at = start + space.length;
-		for (const [index, { from, to }] of tokens.entries()) {
-			// A comment can go over several lines.
-			if (to <= at || from >= end) continue;
+		while ((tokens[next]?.to ?? Infinity) <= at) next += 1;
+		// A comment can go over several lines.
+		for (let index = next; index < tokens.length; index += 1) {
+			const { from, to } = tokens[index]!;
+			if (from >= end) break;
 			parts.push(
 				text.slice(at, Math.max(at, from)),
 				<span className={styles[lookOf(text, tokens, index)]} key={from}>

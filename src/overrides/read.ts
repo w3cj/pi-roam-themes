@@ -2,7 +2,7 @@
 // used is left out and told, and the rest still counts.
 
 import { opaque } from "../color.ts";
-import { type JsonNode, type JsonProblem, lineAt, membersOf, readJson } from "../json/read.ts";
+import { type JsonNode, type JsonProblem, linesIn, membersOf, readJson } from "../json/read.ts";
 import { COLOR_KEYS, type Sets, TOKEN_KEYS } from "./keys.ts";
 
 export const COLORS = "workbench.colorCustomizations";
@@ -37,8 +37,9 @@ export function readOverrides(text: string): ReadOverrides {
 	if (read.node.kind !== "object") return { ...NONE, broken: { problem: "notObject", at: read.node.start } };
 	const overrides: Override[] = [];
 	const problems: OverrideProblem[] = [];
+	const lineOf = linesIn(text);
 	const tell = (kind: OverrideProblem["kind"], name: string, from: number, to: number) => {
-		problems.push({ kind, name, from, to, line: lineAt(text, from) });
+		problems.push({ kind, name, from, to, line: lineOf(from) });
 	};
 	/** The colors in `node`; its parts for one theme come after those for all, to win over them. */
 	const group = (name: string, node: JsonNode, keys: Readonly<Record<string, Sets>>, themes?: readonly string[]) => {

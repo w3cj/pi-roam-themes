@@ -1,7 +1,7 @@
 // JSON with comments and trailing commas, where each value and each mistake is.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { type JsonNode, lineAt, membersOf, readJson } from "../../src/json/read.ts";
+import { type JsonNode, lineAt, linesIn, membersOf, readJson } from "../../src/json/read.ts";
 
 const plain = (node: JsonNode): unknown => {
 	if (node.kind === "plain") return node.value;
@@ -47,4 +47,11 @@ it("says what is wrong, and where", () => {
 	assert.deepEqual(wrong("{} /* no end"), ["comment", 1]);
 	assert.deepEqual(wrong("{} {}"), ["after", 1]);
 	assert.deepEqual(wrong(`${"[".repeat(100_000)}`), ["deep", 1]);
+});
+
+it("knows the line of each place", () => {
+	const text = "a\n\nbc\r\nd\n";
+	const lineOf = linesIn(text);
+	for (let at = 0; at <= text.length; at += 1) assert.equal(lineOf(at), lineAt(text, at), String(at));
+	assert.equal(linesIn("")(0), 1);
 });

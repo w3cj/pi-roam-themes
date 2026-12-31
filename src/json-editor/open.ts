@@ -74,6 +74,9 @@ export type Editor = {
 };
 
 /** Changes that aren't typed, and so aren't told. */
+/** More mistakes than this aren't underlined: no one reads them, and a hostile text could have thousands. */
+const MOST_MARKS = 200;
+
 const Shown = Annotation.define<true>();
 
 const JSON_RULES = [
@@ -185,7 +188,7 @@ export function openEditor(
 			waiting = setTimeout(
 				() => {
 					if (view.state.doc.toString() !== text) return;
-					const found = marks.map(({ from, to, text: message }) => ({
+					const found = marks.slice(0, MOST_MARKS).map(({ from, to, text: message }) => ({
 						from,
 						to,
 						message,
