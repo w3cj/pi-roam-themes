@@ -14,7 +14,8 @@ git:github.com/w3cj/pi-roam-themes
 
 Or from a terminal: `pi-roam plugin install git:github.com/w3cj/pi-roam-themes`
 
-Nothing changes until you pick something. To go back to how Pi Roam comes, pick **Pi Roam Default**.
+Your colors stay as they are until you pick a theme. Sessions get icons right away; turn them off under **Session icons**.
+To go back to how Pi Roam comes, pick **Pi Roam Default**.
 
 ## Use
 

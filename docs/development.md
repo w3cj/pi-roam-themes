@@ -42,8 +42,8 @@ Pi Roam's color tokens (`--semantic-color-*`) aren't a promised API. An update m
 
 ## The settings' pages
 
-The section's address is `themes`, which other plugins may open. After it comes the page: `dark`, `light`, `colors`,
-`share`, `file-icons`, `interface-icons`, `add` or `add-icons` (`src/settings/view-route.ts`). The tab beside a chat has the same pages. The first
+The section's address is `themes`, which other plugins may open. After it comes the page: `dark`, `light`, `create`,
+`colors`, `share`, `file-icons`, `interface-icons`, `add` or `add-icons` (`src/settings/view-route.ts`). The tab beside a chat has the same pages. The first
 page only reads what is saved: nothing on it may ask another site.
 
 ## Colors for other plugins

@@ -12,6 +12,8 @@ sessions and projects when you ask them to in a chat.
 
 Before anything is replaced it is kept: a new theme never replaces one of yours, and themes installed stay in your list. The last 20 states before an agent's change are kept to go back to.
 
+If a change would leave text hard to read, the card says so.
+
 ## Whose theme changes
 
 - Only yours, and only by your press. Themes are yours alone in Pi Roam: no agent can read or change them by itself. Your own
