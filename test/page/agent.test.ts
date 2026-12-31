@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_CONTEXT as context, Request, sessionOf } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, Request, sessionOf, until } from "@earendil-works/pi-roam/v1";
 import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { agentAsks, DESKTOP, openPage, owner } from "@earendil-works/pi-roam/v1/testing";
@@ -80,8 +80,12 @@ it("makes a theme and shows it when the person presses the card, and puts it bac
 		);
 		await browser.wait(`getComputedStyle(document.body).backgroundColor === ${JSON.stringify(before)}`);
 		await browser.wait(`document.querySelector("[data-themes-put-back]") === null`);
-		const back = await server.host.root(async (ctx) => ctx.get(RowIcons, {}), context, { principal: page.as });
-		assert.deepEqual(back.icons.value, []);
+		// They are given back last.
+		await server.host.root(
+			async (ctx) => until((await ctx.get(RowIcons, {})).icons, (icons) => icons.length === 0, ctx),
+			context,
+			{ principal: page.as },
+		);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(server.errors, []);
 	} finally {
