@@ -1,6 +1,6 @@
 # Themes
 
-Use VS Code color themes and file icons in [Pi Roam](https://pi.dev).
+Use VS Code's color themes and icons in [Pi Roam](https://pi.dev).
 
 ![Installing a VS Code theme in Pi Roam, then changing between 30 of them](docs/images/themes.gif)
 
@@ -14,32 +14,44 @@ git:github.com/w3cj/pi-roam-themes
 
 Or from a terminal: `pi-roam plugin install git:github.com/w3cj/pi-roam-themes`
 
+Nothing changes until you pick something.
+
 ## Use
 
-Open **Settings → Preferences → Themes**. The first page shows what you use now. Press a row to change it:
+1. Open a session and add **Themes** from the **+** menu next to its tabs.
+2. Press what you want to change: a color theme, or icons.
+3. Press **Install** on one you like. It's on right away.
 
-- **Dark theme** and **Light theme**: pick one of yours, or find more from [vscodethemes.com](https://vscodethemes.com).
-- **My color changes**: [change single colors](docs/overrides.md) of a theme.
-- **File icons**: install a set such as vscode-icons.
-- **Interface icons**: pick **Codicons** for VS Code's own icons in the sidebar, tabs, menus and buttons, or install a set
-  such as Fluent Icons.
-- **Add from a link or file**: anything else, by its link on the VS Code Marketplace, vscodethemes.com or GitHub.
+The same settings are under **Settings → Themes**. **Default** always brings Pi's own look back.
 
-What you install is in use at once. **Default** brings Pi Roam's own back.
+### Color themes
 
-To see your chat while you try themes, press **Open beside chat** there, or add **Themes** from a session's **+** menu.
+![The dark theme page: installed themes on top, and more to find below](docs/images/browse.png)
 
-![Browsing themes](docs/images/browse.png)
+Pick one for dark mode and one for light. Search thousands from [vscodethemes.com](https://vscodethemes.com) by name or
+color, or [add one from a link or file](docs/adding-themes.md). You can also [change single colors](docs/overrides.md).
 
-### Session and project icons
+### Icons
 
-In the coding app's sidebar, choose **Change icon…** in a session's or project's **⋯** menu. Sessions you
-haven't picked one for get theirs from their name: "Fix the login bug" gets a bug, and "Docker setup" the whale of your file
-icon set. Under **Session icons** you can have a chat bubble for them all instead, or none.
+![A session with file, interface and session icons](docs/images/icons.png)
+
+- **File icons** for your files and folders, such as vscode-icons or Material Icon Theme.
+- **Interface icons** for the sidebar, tabs, menus and buttons. VS Code's own, Codicons, are included.
+- **Session icons** in the sidebar, picked from the session's name. "Docker setup" gets a whale, "Fix the login bug" a bug.
+  To choose your own, open a session's **⋯** menu and press **Change icon…**.
+
+![The same session with four pairs of icon sets](docs/images/icon-sets.png)
+
+[More about icons](docs/icons.md)
+
+## Goes well with
+
+[Pi Roam Styles](https://github.com/w3cj/pi-roam-styles) changes fonts, sizes, spacing and shapes.
 
 ## More
 
 - [Adding themes](docs/adding-themes.md): the links that work, and the limits
+- [Icons](docs/icons.md): the three kinds, and where they show
 - [Your own colors](docs/overrides.md): changing single colors of a theme
 - [Privacy](docs/privacy.md): which sites it asks, and when
 - [Development](docs/development.md): how it works, and how to run the tests

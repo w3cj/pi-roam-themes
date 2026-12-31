@@ -23,25 +23,15 @@ Paste one of these and press **Find**:
 | vscodethemes.com                                   | `https://vscodethemes.com/e/PawelBorkar.jellyfish/jellyfish`             |
 | GitHub: a repo, a folder or a theme's `.json` file | `https://github.com/azemoh/vscode-one-monokai`                           |
 
-You can also paste a theme's JSON into the same field, or choose its `.json` file.
+You can also choose a theme's `.json` file, or paste its text under **Paste JSON**. Links to [icon sets](icons.md) work too.
 
 Adding the same theme again replaces it. Themes with the same name from different extensions are both kept. Your themes
 are yours alone, and follow you to every browser you sign in on.
 
-## File icons
-
-Install a popular set under **File icons**, or paste the Marketplace link of any other. Some extensions
-have color themes and file icons: you can install either.
-
-- Files and folders without an icon in the set keep Pi Roam's. So do links to other files.
-- A set doesn't update by itself. Install it again from its link to get its newest icons.
-- Interface icons ("product icon themes") work the same way. Icons a set lacks are VS Code's own.
-- You can keep 40 sets, of both kinds.
-
 ## What carries over
 
 - Only colors change, and Pi Roam has nine for code: a theme's finer rules, bold and italics are left out.
-- Terminals take the theme's colors too. A theme you added before they did needs adding again.
+- Terminals take the theme's colors too.
 - Colors too faint to read are made stronger.
 - Buttons that are only text take the theme's keyword color if it is blue, otherwise its color for information. Links do
   too, in themes without a link color.
