@@ -281,6 +281,7 @@ export const messages = themesPlugin.messages({
 		themesOwn: "the theme's own",
 		everyTheme: "In every theme",
 		moreChanges: (count: number) => `and ${count} more`,
+		hardToRead: "Some text will be hard to read.",
 		agentSees: "Your themes, icon sets, mode and the colors you see now.",
 		iconsFull: "You have as many icon sets as there can be. Remove one first.",
 

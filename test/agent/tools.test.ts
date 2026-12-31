@@ -105,7 +105,12 @@ it("tells every mistake without asking", async () => {
 	const faint = await run(
 		'return await tools.cj__themes__tools__create({ about: "x", name: "x", mode: "light", colors: { "editor.background": "#fff", foreground: "#999" } })',
 	);
-	assert.match(faint, /Hard to read:\nforeground #999999 on editor\.background #ffffff: 2\.8/);
+	const told = /Nothing was changed\.\nHard to read:\nforeground #999999 on editor\.background #ffffff: 2\.8/;
+	assert.match(faint, told);
+	const changed = await run(
+		'return await tools.cj__themes__tools__change({ about: "x", colors: { "editor.background": "#fff", foreground: "#999" } })',
+	);
+	assert.match(changed, told);
 });
 
 it("asks nobody where no person asked", async () => {

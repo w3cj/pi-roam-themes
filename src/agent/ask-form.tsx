@@ -33,6 +33,7 @@ import {
 	afterAsk,
 	type Around,
 	changeToUndo,
+	leavesFaint,
 	modeToShow,
 	notesOn,
 	nowOf,
@@ -73,6 +74,9 @@ export function AskForm(form: RequestFormProps<Ask, Answer>) {
 				lines={lines.slice(0, MOST_LINES)}
 				more={lines.length > MOST_LINES ? t("moreChanges", lines.length - MOST_LINES) : undefined}
 			/>
+			{form.canAnswer && themes !== undefined && leavesFaint(themes, ask, deviceMode()) ? (
+				<Text data-ask-faint="">{t("hardToRead")}</Text>
+			) : null}
 			{form.canAnswer && ask.kind === "show" ? <Text>{t("agentSees")}</Text> : null}
 		</AskCard>
 	);
@@ -124,6 +128,8 @@ function useAsk(session?: string, placed = false) {
 	const sessionIcons = useKept(SessionIcons);
 	const rowIcons = useHeld(RowIcons, {}, ICONS);
 	const rowCalls = rowIcons.kind === "ready" ? rowIcons.held : undefined;
+	/** Those there are, read as it is drawn: a hold that is only looked at after a press is told of as needless. */
+	const given = rowCalls?.data.icons;
 	const allPlaces = useHeld(RolePlaces, placed ? PLACES : undefined, LIST);
 	const places = allPlaces.kind === "ready" ? allPlaces.held.data.list.rows : undefined;
 	const sets = icons.kind === "ready" ? icons.held.data.sets : undefined;
@@ -189,23 +195,22 @@ function useAsk(session?: string, placed = false) {
 
 	/** The icons that the sessions and projects of `rows` have now, to give them again; `undefined`: they can't be had. */
 	const iconsNow = async (rows: readonly RowGiven[]): Promise<RowGiven[] | undefined> => {
-		if (rowCalls === undefined) return undefined;
-		const { icons: all } = rowCalls.data;
+		if (rowCalls === undefined || given === undefined) return undefined;
 		const now = rows.map(({ workspace }) => ({
 			workspace,
-			icon: all.find((each) => each.workspace === workspace)?.icon,
+			icon: given.find((each) => each.workspace === workspace)?.icon,
 		}));
 		const ids = now.flatMap(({ icon }) => (icon?.kind === "picture" ? [icon.picture] : []));
 		const answer = ids.length === 0 ? [] : await saving.run((ctx) => rowCalls.plain.pictures({ ids }, ctx));
 		const pictures = "kind" in answer ? (answer.kind === "done" ? answer.value : []) : answer;
-		const given = now.map(({ workspace, icon }): RowGiven | undefined => {
+		const kept = now.map(({ workspace, icon }): RowGiven | undefined => {
 			if (icon === undefined) return { workspace, icon: { kind: "own" } };
 			if (icon.kind === "line") return { workspace, icon };
 			const picture = pictures.find(({ id }) => id === icon.picture);
 			if (picture === undefined || picture.data.length > MOST_PICTURE) return undefined;
 			return { workspace, icon: { kind: "image", type: picture.type, data: picture.data } };
 		});
-		return given.includes(undefined) ? undefined : (given as RowGiven[]);
+		return kept.includes(undefined) ? undefined : (kept as RowGiven[]);
 	};
 
 	/** The icons `ask` gives, and those there are. A text: why it can't. */
@@ -237,13 +242,15 @@ function useAsk(session?: string, placed = false) {
 			const saved = await saving.run(async (ctx) => {
 				await before.keep([...next.before], ctx);
 				if (next.library !== themes.library) await library.keep([...next.library], ctx);
-				await dark.keep(picks.dark, ctx);
-				await light.keep(picks.light, ctx);
-				await overrides.keep(picks.overrides, ctx);
-				await fileIcons.keep(picks.fileIcons, ctx);
-				await interfaceIcons.keep(picks.interfaceIcons, ctx);
-				await mode.keep(picks.mode, ctx);
-				if (picks.sessionIcons !== undefined) await sessionIcons.keep(picks.sessionIcons, ctx);
+				// What was there may not have arrived yet where it is taken back at once: then all is written.
+				const always = ask.kind === "undo";
+				await dark.keep(picks.dark, ctx, always);
+				await light.keep(picks.light, ctx, always);
+				await overrides.keep(picks.overrides, ctx, always);
+				await fileIcons.keep(picks.fileIcons, ctx, always);
+				await interfaceIcons.keep(picks.interfaceIcons, ctx, always);
+				await mode.keep(picks.mode, ctx, always);
+				if (picks.sessionIcons !== undefined) await sessionIcons.keep(picks.sessionIcons, ctx, always);
 				for (const row of typeof rows === "string" ? [] : rows.next) await rowCalls.plain.set(row, ctx);
 			});
 			if (saved.kind !== "done") return saved.kind === "failed" ? saved.error : t("notKept");
@@ -263,8 +270,9 @@ function useKept<T extends JsonValue>(preference: Preference<T>) {
 	const [, set] = usePreference(preference);
 	return {
 		now,
-		keep: async (next: T, ctx: Parameters<typeof set>[1]) => {
-			if (next !== now) await set(next, ctx);
+		/** `always`: also what seems to be so already. */
+		keep: async (next: T, ctx: Parameters<typeof set>[1], always = false) => {
+			if (always || next !== now) await set(next, ctx);
 		},
 	};
 }

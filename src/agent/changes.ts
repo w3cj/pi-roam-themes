@@ -24,7 +24,7 @@ import {
 	type RowGiven,
 	THIS_SESSION,
 } from "./contract.ts";
-import { colorNamed, faintTexts } from "./contrast.ts";
+import { colorNamed, faintAmong, faintTexts } from "./contrast.ts";
 
 /** What a person has. */
 export type Themes = {
@@ -279,6 +279,24 @@ export function notesOn(themes: Themes, ask: Ask, { device, found }: Around): st
 			? faintTexts(shown.drawn, Object.keys(ask.colors)).map((each) => `Hard to read: ${each}.`)
 			: []),
 	];
+}
+
+/** Whether what `ask` changes leaves a text that is hard to read, as far as it can be told before the press. */
+export function leavesFaint(themes: Themes, ask: Ask, device: Mode): boolean {
+	if (ask.kind === "create") return faintTexts(ask.theme).length > 0;
+	if (ask.kind !== "change" || ask.colors === undefined) return false;
+	const { theme, mode, colors, over } = ask;
+	const change: Ask = {
+		kind: "change",
+		colors,
+		...(theme === undefined ? {} : { theme }),
+		...(mode === undefined ? {} : { mode }),
+		...(over === undefined ? {} : { over }),
+	};
+	const { themes: next, problem } = afterAsk(themes, change, "" as RequestId, { device, sets: [] });
+	// A theme that is still to be got: only the colors asked for are known.
+	const shown = problem === undefined ? shownTheme(next, device) : undefined;
+	return (shown === undefined ? faintAmong(colors) : faintTexts(shown.drawn, Object.keys(colors))).length > 0;
 }
 
 const ownOver = ({ picks }: Themes, theme: ThemeEntry) =>

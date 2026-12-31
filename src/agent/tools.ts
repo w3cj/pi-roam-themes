@@ -27,6 +27,7 @@ import { messages } from "../messages.ts";
 import { ICON_COLORS, SESSION_ICONS } from "../row-icons/contract.ts";
 import { lineCalled, linesNamed } from "../row-icons/search.ts";
 import { type Ask, type Change, MODES, type SWITCHES, ThemesAsk, ThemesToolsKind } from "./contract.ts";
+import { faintAmong } from "./contrast.ts";
 import { colorProblems, makeTheme } from "./make-theme.ts";
 import { mainColors } from "./picture-colors.ts";
 import { colorsText, GUIDE } from "./words.ts";
@@ -51,6 +52,9 @@ const Icons = obj(
 	},
 	{ title: "Icons" },
 );
+
+const AllowFaint = described(bool(), "Only when the person wants texts that are hard to read.");
+const HARD = "Hard to read:";
 
 /** The icons asked for, or what is wrong with them. */
 function iconsOf({ files, interface: own, sessions, rows }: Static<typeof Icons> = {}):
@@ -273,14 +277,17 @@ export const themesTools: readonly CodeModeTool[] = [
 			over: opt(
 				described(oneOf("this theme", "every theme"), "What `colors` are over; this theme if you don't say."),
 			),
+			allowFaint: opt(AllowFaint),
 		}),
-		ask: ({ about, icons, ...change }) => {
+		ask: ({ about, icons, allowFaint = false, ...change }) => {
 			const chosen = iconsOf(icons);
 			if ("length" in chosen) return chosen;
 			const given = Object.entries(change.colors ?? {});
 			// A name to take away is checked with any color.
 			const problems = colorProblems(Object.fromEntries(given.map(([name, color]) => [name, color ?? "#000000"])));
 			if (problems.length > 0) return problems;
+			const faint = faintAmong(change.colors ?? {});
+			if (faint.length > 0 && !allowFaint) return [HARD, ...faint];
 			const { over: _over, colors: _colors, ...picks } = change;
 			if (given.length === 0 && Object.keys({ ...picks, ...chosen.given }).length === 0)
 				return ["Say what to change: `mode`, `theme`, `colors` or icons."];
@@ -310,14 +317,14 @@ export const themesTools: readonly CodeModeTool[] = [
 				),
 			),
 			icons: opt(Icons),
-			allowFaint: opt(described(bool(), "Only when the person wants texts that are hard to read.")),
+			allowFaint: opt(AllowFaint),
 		}),
 		ask: ({ about, name, mode, colors, switchMode = false, allowFaint = false, icons }) => {
 			const chosen = iconsOf(icons);
 			if ("length" in chosen) return chosen;
 			const made = makeTheme(name, mode, colors);
 			if (made.kind === "problems") return made.problems;
-			if (made.faint.length > 0 && !allowFaint) return ["Hard to read:", ...made.faint];
+			if (made.faint.length > 0 && !allowFaint) return [HARD, ...made.faint];
 			return {
 				ask: { kind: "create", theme: made.theme, ...(switchMode ? { mode } : {}), ...chosen.given },
 				why: about,

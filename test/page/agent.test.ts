@@ -74,6 +74,17 @@ it("makes a theme and shows it when the person presses the card, and puts it bac
 		assert.ok(outcome?.kind === "resolved");
 		const answer = outcome.result as Answer;
 		assert.deepEqual([answer.now.light, answer.now.mode, answer.notes], ["Paper", "light", []]);
+		// A card that would leave a text hard to read says so before it is pressed.
+		await agentAsks(
+			server.host,
+			sessionOf(workspace),
+			ThemesAsk,
+			{ input: { kind: "change", colors: { foreground: "#f0e8dc" } }, why: "Paler text" },
+			context,
+		);
+		await browser.wait(
+			`document.querySelector("[data-ask-faint]")?.textContent === "Some text will be hard to read."`,
+		);
 		// Drawn anew once the request is read again: found and pressed in one.
 		await browser.wait(
 			`(() => { const back = document.querySelector("[data-themes-put-back]"); back?.click(); return back !== null; })()`,

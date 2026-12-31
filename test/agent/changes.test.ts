@@ -2,7 +2,16 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { RequestId } from "@earendil-works/pi-roam/v1";
-import { afterAsk, type Around, notesOn, nowOf, rowsAsked, rowsBack, type Themes } from "../../src/agent/changes.ts";
+import {
+	afterAsk,
+	type Around,
+	leavesFaint,
+	notesOn,
+	nowOf,
+	rowsAsked,
+	rowsBack,
+	type Themes,
+} from "../../src/agent/changes.ts";
 import type { Ask } from "../../src/agent/contract.ts";
 import { makeTheme } from "../../src/agent/make-theme.ts";
 import type { FoundTheme } from "../../src/install/install.ts";
@@ -149,4 +158,20 @@ it("gives sessions back the icons they had first, and icons with a new theme", (
 	assert.deepEqual(rowsBack(second.themes.before), [bug]);
 	assert.deepEqual(rowsBack(second.themes.before, first.card), [own]);
 	assert.equal(press(second.themes, { kind: "undo", card: second.card }).picks.sessionIcons, "none");
+});
+
+it("knows before the press whether a text will be hard to read", () => {
+	const faint = (ask: Ask) => leavesFaint(START, ask, "dark");
+	// Nearly the color of the theme in use.
+	assert.equal(faint(change({ colors: { foreground: "#3b4252" } })), true);
+	assert.equal(faint(change({ colors: { "editor.background": "#e0e0e0" }, over: "every theme" })), true);
+	assert.equal(faint(change({ colors: { foreground: "#ffffff" } })), false);
+	// Over another theme it can be read.
+	assert.equal(faint(change({ colors: { foreground: "#3b4252" }, theme: "Paper", mode: "light" })), false);
+	assert.equal(faint(change({ theme: "Paper", fileIcons: "none" })), false);
+	// Of a theme behind a link nothing is known yet, but of two colors that go together.
+	const link = "https://github.com/a/sea";
+	assert.equal(faint(change({ theme: link, colors: { foreground: "#3b4252" } })), false);
+	const both = { foreground: "#3b4252", "editor.background": "#2e3440" };
+	assert.equal(faint(change({ theme: link, colors: both })), true);
 });
