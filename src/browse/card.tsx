@@ -14,8 +14,9 @@ import { Chooser, useChooser } from "./chooser.tsx";
 import type { SiteExtension, SiteTheme } from "./contract.ts";
 import { matchVariants } from "./match.ts";
 import { Picture } from "./picture.tsx";
+import { SITE } from "./site-address.ts";
 import { ThemeList } from "./theme-list.tsx";
-import { SITE, useSite } from "./use-site.ts";
+import { useSite } from "./use-site.ts";
 import styles from "./card.module.css";
 
 type CardProps = { readonly extension: SiteExtension; readonly installer: Installer };

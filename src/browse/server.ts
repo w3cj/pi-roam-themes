@@ -1,4 +1,4 @@
-// Serves `ThemeSite` to people. The site is a small one, run by volunteers: what it answered is kept, for everyone here.
+// Serves `ThemeSite` to people, and to agents who look for a theme for them. The site is a small one, run by volunteers: what it answered is kept, for everyone here.
 
 import { allow, constant, deny, type FacetHost, type PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
 import type { Fetch } from "../install/download.ts";
@@ -14,7 +14,7 @@ const MOST_PICTURES = 500;
 /** Extensions of many themes, each some 20 KB at most. */
 const MOST_VARIANTS = 200;
 
-const NOT_PERSON = deny("themes: only a person looks for themes");
+const NOT_ALLOWED = deny("themes: only a person or a session's agents look for themes");
 
 export function serveSite(host: FacetHost<PiRoamPrincipal>): void {
 	const searches = keptAnswers<Found>(MOST_SEARCHES, HOUR);
@@ -39,7 +39,7 @@ export function serveSite(host: FacetHost<PiRoamPrincipal>): void {
 		}),
 		{
 			admit: (_params, principal) =>
-				constant(principal.kind === "person" ? allow({ person: principal.person }) : NOT_PERSON),
+				constant(principal.kind === "person" || principal.kind === "worker" ? allow({}) : NOT_ALLOWED),
 		},
 	);
 }

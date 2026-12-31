@@ -1,4 +1,4 @@
-// Pi Roam Styles and Themes have the same JSON editor and reader. Where both projects lie side by side, they are compared.
+// Pi Roam Styles and Themes have the same JSON editor and reader, and ask a person in the same way. Where both projects lie side by side, they are compared.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { it } from "node:test";
@@ -11,7 +11,7 @@ const OTHER = ["pi-roam-themes", "pi-roam-styles"]
 const HELPERS = ["json-field.ts", "plugin-copy.ts"];
 
 it("is the same in both plugins", { skip: OTHER === undefined }, () => {
-	for (const folder of ["src/json-editor/", "src/json/", "test/json-editor/", "test/page/"]) {
+	for (const folder of ["src/json-editor/", "src/json/", "src/agent-asks/", "test/json-editor/", "test/page/"]) {
 		const files = (root: URL) =>
 			readdirSync(new URL(folder, root))
 				.filter((name) => folder !== "test/page/" || HELPERS.includes(name))

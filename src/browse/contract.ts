@@ -1,6 +1,6 @@
 // Looking through vscodethemes.com, on the server: the page's CSP lets it reach no other site.
 
-import { arr, int, lit, method, obj, oneOf, opt, PersonId, Server, str, union } from "@earendil-works/pi-roam/v1";
+import { arr, int, lit, method, obj, oneOf, opt, Server, str, union } from "@earendil-works/pi-roam/v1";
 import type { Mode } from "../palette.ts";
 import { themesPlugin } from "../plugin.ts";
 
@@ -57,7 +57,7 @@ export const ThemeSite = themesPlugin.remote("site", {
 	version: 1,
 	params: {},
 	hostAddress: () => Server(),
-	admission: obj({ person: PersonId }),
+	admission: obj({}),
 	state: {},
 	methods: {
 		search: method(

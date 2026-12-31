@@ -10,7 +10,8 @@ import type { Mode } from "../palette.ts";
 import { ThemeCard } from "./card.tsx";
 import { PAGE, type SiteExtension } from "./contract.ts";
 import { Filters, type Query } from "./filters.tsx";
-import { SITE, useSite } from "./use-site.ts";
+import { SITE } from "./site-address.ts";
+import { useSite } from "./use-site.ts";
 import styles from "./browser.module.css";
 
 type Shown = { readonly extensions: readonly SiteExtension[]; readonly total: number; readonly pages: number };

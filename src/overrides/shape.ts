@@ -76,5 +76,5 @@ function offered(name: string, theme: ThemeColors): Option[] {
 	return color === undefined ? [] : [{ value: color, about: name }];
 }
 
-const needsStyles = ({ palette, terminal, given }: Sets) =>
+export const needsStyles = ({ palette, terminal, given }: Sets) =>
 	palette === undefined && terminal === undefined && given === undefined;

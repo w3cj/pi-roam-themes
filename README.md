@@ -32,6 +32,12 @@ Pick one for dark mode and one for light. Search thousands from [vscodethemes.co
 color, or [install one from a link, file or JSON](docs/adding-themes.md). You can also [change single colors](docs/overrides.md)
 and [share your theme](docs/overrides.md#share-your-theme).
 
+### Ask your agent
+
+Tell it in any session: "Find me a calm dark theme", "Make the sidebar a bit darker", or "Make it look like this" with a
+screenshot. It asks you with a card in the chat, and nothing changes until you press its button.
+[How it works](docs/agents.md)
+
 ### Icons
 
 ![A session with file, interface and session icons](docs/images/icons.png)
@@ -54,6 +60,7 @@ and [share your theme](docs/overrides.md#share-your-theme).
 - [Adding themes](docs/adding-themes.md): the links that work, and the limits
 - [Icons](docs/icons.md): the three kinds, and where they show
 - [Your own colors](docs/overrides.md): changing single colors of a theme
+- [Agents](docs/agents.md): what they can change, and what they can't
 - [Privacy](docs/privacy.md): which sites it asks, and when
 - [Development](docs/development.md): how it works, and how to run the tests
 

@@ -7,6 +7,7 @@ import { type Fetch, field, request, textOf } from "../install/download.ts";
 import { EXTENSION } from "../install/link.ts";
 import { ProblemError } from "../install/problem.ts";
 import type { Search, SiteExtension, SiteTheme } from "./contract.ts";
+import { SITE } from "./site-address.ts";
 
 const MOST_BYTES = 1_000_000;
 const MOST_PICTURE_BYTES = 100_000;
@@ -16,7 +17,6 @@ const MOST_THEMES = 20;
 /** Of an extension's themes, 16 at a time: as many as one install reads (`MOST_FOUND`). */
 const MOST_PAGES = 7;
 
-const SITE = "https://vscodethemes.com";
 /** A theme's name in the site's addresses. */
 const SLUG = /^[\w-]{1,200}$/;
 

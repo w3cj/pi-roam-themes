@@ -107,6 +107,19 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 of `src/overrides/keys.ts` that can be set without changing another color, and under `piRoamThemes.otherColors` each color
 those don't say. `test/share/share.test.ts` checks that nothing gets lost.
 
+## The agents' tools
+
+- `src/worker.ts` gives them, with a switch each (`src/agent/contract.ts`), in one namespace behind code mode. In every
+  request there is only its line (`DESCRIPTION` in `src/agent/words.ts`), and what the tools tell is made from the
+  settings' own tables and words.
+- A person's preferences can't be reached from a session. So a tool that changes something raises a request for the person
+  alone (`src/agent-asks/`), and its call sleeps until they answer. The card (`src/agent/ask-form.tsx`) is on their own page:
+  a press works out the change from what they have then (`src/agent/changes.ts`), saves it as them, and answers what they have.
+- The person is who wrote the newest message that isn't from this session's own agents. If that is no person, the tool
+  refuses.
+- After three minutes the call goes on without an answer. The card stays for a day.
+- `src/agent-asks/` is the same in Styles and Themes: change both.
+
 ## The JSON editor
 
 `src/json-editor/` is CodeMirror with what JSON with comments needs, for **Edit current theme** and Pi Roam Styles. It knows

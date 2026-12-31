@@ -127,7 +127,7 @@ export function partIn(text: string, group: string, part: string): string {
 }
 
 /** `text` with `written` as that part. One with nothing in it goes, and so does a group left with nothing. */
-function withPart(text: string, group: string, part: string, written: string): string {
+export function withPart(text: string, group: string, part: string, written: string): string {
 	const colors = writtenIn(text, group) ?? "{}";
 	const name = groupIn(colors)?.members.findLast((member) => isPart(member.name, part))?.name ?? part;
 	const next = isEmpty(written)
