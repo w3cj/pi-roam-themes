@@ -49,6 +49,7 @@ export const ThemeInstall = themesPlugin.remote("install", {
 					failed: arr(obj({ problem: oneOf(...PROBLEMS), names: arr(str()) })),
 					more: bool(),
 				}),
+				obj({ kind: lit("files"), files: arr(obj({ name: str(), text: str() })) }),
 				obj({ kind: lit("problem"), problem: oneOf(...PROBLEMS) }),
 			]),
 		),

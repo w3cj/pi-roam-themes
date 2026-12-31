@@ -2,17 +2,22 @@
 // what was found, to install from.
 
 import { Button, Input, Tabs, Text } from "@earendil-works/elanor-react";
-import { ErrorLine, useMessages, useSheet } from "@earendil-works/pi-roam/v1/web";
-import { type ChangeEvent, type ClipboardEvent, useRef, useState } from "react";
+import { ErrorLine, useMessages, useMessageText, useSheet } from "@earendil-works/pi-roam/v1/web";
+import { type ChangeEvent, type ClipboardEvent, useMemo, useRef, useState } from "react";
 import { FoundSheet } from "../browse/found-sheet.tsx";
-import { nameFromFile, readTheme } from "../convert/vscode-theme.ts";
 import { setOf } from "../icons/contract.ts";
 import { useIconSets } from "../icons/use-icon-sets.ts";
 import { parseLink } from "../install/link.ts";
 import { type Found, useInstall } from "../install/use-install.ts";
 import { JsonEditor } from "../json-editor/json-editor.tsx";
+import type { Name, Shape } from "../json-editor/shape.ts";
 import { sameTheme } from "../library/library.ts";
 import { messages } from "../messages.ts";
+import { readOverrides } from "../overrides/read.ts";
+import { inWords } from "../overrides/remarks.ts";
+import { useShape } from "../overrides/use-shape.ts";
+import { freeName, isShared } from "../share/read-shared.ts";
+import { type Note, readFiles, readText, type TextThemes } from "../share/read-text.ts";
 import { PageFrame } from "./page-frame.tsx";
 import type { Go } from "./themes-section.tsx";
 import styles from "./themes-section.module.css";
@@ -25,12 +30,32 @@ const JSON_START = /^\s*(\{|\/[/*])/;
 /** Where the theme is from: a link or a file, or pasted. */
 type Way = "link" | "json";
 
-/** A theme file has hundreds of names, most of them of no use here: none are offered. */
-const ANYTHING = { kind: "group", names: [] } as const;
-const NO_MARKS = [] as const;
+/** The names a VS Code theme's file begins with, beside those of a shared theme. */
+const VALUE = { kind: "value", options: [] } as const;
+const OF_THEMES: readonly Name[] = [
+	{ name: "name", shape: VALUE },
+	{ name: "type", shape: { kind: "value", options: [{ value: "dark" }, { value: "light" }] } },
+	{ name: "colors", shape: VALUE },
+	{ name: "tokenColors", shape: VALUE },
+];
 
-export function AddPage({ go }: { readonly go: Go }) {
+type AddPageProps = {
+	readonly go: Go;
+	/** Whether it is for icons: those come by a link or from a file. */
+	readonly icons?: boolean;
+};
+
+type Shown = {
+	readonly found: Found;
+	readonly named?: string | undefined;
+	readonly notes?: readonly Note[];
+	/** Whether its one theme can be called something else. */
+	readonly own?: boolean;
+};
+
+export function AddPage({ go, icons = false }: AddPageProps) {
 	const { t } = useMessages(messages);
+	const messageText = useMessageText();
 	const installer = useInstall();
 	const { library, reading, busy, read } = installer;
 	const { sets } = useIconSets("file");
@@ -41,10 +66,23 @@ export function AddPage({ go }: { readonly go: Go }) {
 	const [pasted, setPasted] = useState("");
 	const [json, setJson] = useState("");
 	const [problem, setProblem] = useState<string>();
-	const [shown, setShown] = useState<{ readonly found: Found; readonly named?: string | undefined }>();
+	const [shown, setShown] = useState<Shown>();
 
-	const show = (found: Found, named?: string) => {
-		setShown({ found, named });
+	const shape = useShape();
+	const names = useMemo((): Shape => ({ kind: "group", names: [...shape.names, ...OF_THEMES] }), [shape]);
+	/** Only a shared theme's names are all known. */
+	const marks = useMemo(
+		() =>
+			isShared(json)
+				? inWords(readOverrides(json).problems.filter(({ kind }) => kind !== "unknownName")).map(
+						({ from, to, text }) => ({ from, to, text: messageText(text) }),
+					)
+				: [],
+		[json, messageText],
+	);
+
+	const show = (next: Shown) => {
+		setShown(next);
 		sheet.open(SHEET);
 	};
 	const showLink = async (text: string) => {
@@ -52,15 +90,32 @@ export function AddPage({ go }: { readonly go: Go }) {
 		const answer = await read(text);
 		if (answer.kind === "failed") return setProblem(answer.why);
 		const link = parseLink(text);
-		show(answer, link?.kind === "extension" ? link.theme : undefined);
+		if (answer.kind === "files") return showTexts(readFiles(answer.files, t("untitled"), library));
+		const named = link?.kind === "extension" ? link.theme : undefined;
+		show({ found: answer, named });
 	};
 	const showJson = (text: string, fallbackName: string) => {
-		const theme = readTheme(text);
-		if (theme.kind === "problem") return setProblem(t(theme.problem));
-		setProblem(undefined);
-		const { name = fallbackName, mode, palette, editor, terminal } = theme;
-		show({ kind: "themes", themes: [{ name, mode, palette, editor, terminal }], icons: [], failed: [], more: false });
+		showTexts(readText(text, fallbackName, library));
 	};
+	const showTexts = (read: TextThemes) => {
+		if (read.kind === "failed") {
+			const { line, text } = read.why;
+			return setProblem(line === undefined ? messageText(text) : t("atLine", line, messageText(text)));
+		}
+		setProblem(undefined);
+		const { themes, more, notes, own } = read;
+		show({ found: { kind: "themes", themes: [...themes], icons: [], failed: [], more }, notes, own });
+	};
+	const rename = (name: string) =>
+		setShown((now) => {
+			const [theme] = now?.found.themes ?? [];
+			if (now === undefined || theme === undefined || name.trim() === "") return now;
+			const free = freeName(
+				name.trim(),
+				library.map((each) => each.name),
+			);
+			return { ...now, found: { ...now.found, themes: [{ ...theme, name: free }] } };
+		});
 	const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
 		const input = event.currentTarget;
 		const picked = input.files?.[0];
@@ -74,8 +129,7 @@ export function AddPage({ go }: { readonly go: Go }) {
 			// The same file can be chosen again, once it is mended.
 			input.value = "";
 		}
-		const name = nameFromFile(picked.name);
-		showJson(text, name === "" ? t("untitled") : name);
+		showTexts(readFiles([{ name: picked.name, text }], t("untitled"), library));
 	};
 	const close = () => {
 		sheet.close();
@@ -98,7 +152,7 @@ export function AddPage({ go }: { readonly go: Go }) {
 	/** JSON has no place in a field of one line: it goes where it can be seen. */
 	const onPaste = (event: ClipboardEvent) => {
 		const text = event.clipboardData.getData("text");
-		if (!JSON_START.test(text)) return;
+		if (icons || !JSON_START.test(text)) return;
 		event.preventDefault();
 		setJson(text);
 		turnTo("json");
@@ -109,14 +163,17 @@ export function AddPage({ go }: { readonly go: Go }) {
 		else void showLink(pasted.trim());
 	};
 
+	const title = t(icons ? "addIcons" : "addFrom");
 	return (
-		<PageFrame go={go} title={t("addFrom")}>
+		<PageFrame go={go} title={title}>
 			<Tabs.Root className={styles.add} data-themes-add="" onValueChange={(next: Way) => turnTo(next)} value={way}>
-				<Tabs.List aria-label={t("addFrom")}>
-					<Tabs.Tab value="link">{t("linkOrFile")}</Tabs.Tab>
-					<Tabs.Tab value="json">{t("pasteJson")}</Tabs.Tab>
-					<Tabs.Indicator />
-				</Tabs.List>
+				{icons ? null : (
+					<Tabs.List aria-label={title}>
+						<Tabs.Tab value="link">{t("linkOrFile")}</Tabs.Tab>
+						<Tabs.Tab value="json">{t("pasteJson")}</Tabs.Tab>
+						<Tabs.Indicator />
+					</Tabs.List>
+				)}
 				<Tabs.Panel className={styles.way} value="link">
 					<form
 						className={styles.find}
@@ -178,15 +235,16 @@ export function AddPage({ go }: { readonly go: Go }) {
 					<output>{reading ? <Text>{t("reading")}</Text> : null}</output>
 				</Tabs.Panel>
 				<Tabs.Panel className={styles.way} value="json">
+					<Text>{t("pasteHint")}</Text>
 					<JsonEditor
 						changed={json !== ""}
 						invalid={problem !== undefined}
-						marks={NO_MARKS}
+						marks={marks}
 						onText={(next) => {
 							setJson(next);
 							setProblem(undefined);
 						}}
-						shape={ANYTHING}
+						shape={names}
 						text={json}
 						words={{ label: t("pasteJson"), leave: t("editorLeave"), pick: t("editorPick") }}
 					/>
@@ -208,7 +266,14 @@ export function AddPage({ go }: { readonly go: Go }) {
 				</Tabs.Panel>
 			</Tabs.Root>
 			{shown !== undefined && sheet.isOpen(SHEET) ? (
-				<FoundSheet found={shown.found} installer={installer} named={shown.named} onClose={close} />
+				<FoundSheet
+					found={shown.found}
+					installer={installer}
+					named={shown.named}
+					notes={shown.notes ?? []}
+					onClose={close}
+					onName={shown.own === true ? rename : undefined}
+				/>
 			) : null}
 		</PageFrame>
 	);

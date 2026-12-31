@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { AddPage } from "./add-page.tsx";
 import { ColorsPage } from "./colors-page.tsx";
 import { IconsPage } from "./icons-page.tsx";
+import { SharePage } from "./share-page.tsx";
 import { StartPage } from "./start-page.tsx";
 import { ThemePage } from "./theme-page.tsx";
 import { type View, viewRoute } from "./view-route.ts";
@@ -21,7 +22,7 @@ export function ThemesSection({ piece, onPiece }: PreferenceSectionProps) {
 }
 
 /** Those with an editor: as high as what holds them, so its buttons stay in view. */
-const FULL: readonly View[] = ["colors", "add"];
+const FULL: readonly View[] = ["colors", "share", "add", "add-icons"];
 
 /** The same beside the chat, as a tab. */
 export function ThemesPaneView({ route }: SidePartProps<View>) {
@@ -66,11 +67,15 @@ function Page({ view, go, inDialog }: PagesProps) {
 			return <ThemePage go={go} mode={view} />;
 		case "colors":
 			return <ColorsPage go={go} />;
+		case "share":
+			return <SharePage go={go} />;
 		case "file-icons":
 			return <IconsPage go={go} kind="file" />;
 		case "interface-icons":
 			return <IconsPage go={go} kind="interface" />;
 		case "add":
 			return <AddPage go={go} />;
+		case "add-icons":
+			return <AddPage go={go} icons />;
 	}
 }

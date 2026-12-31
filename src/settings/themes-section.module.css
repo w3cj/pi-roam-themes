@@ -93,6 +93,14 @@
 	padding: 0 var(--semantic-dimension-space-padding-xx-small) var(--semantic-dimension-space-padding-xx-small);
 }
 
+/* A text to read and copy, in the height the page leaves. */
+.shared {
+	flex: 1 1 0;
+	min-block-size: 8rem;
+	overflow: auto;
+	tab-size: 2;
+}
+
 .acts {
 	display: flex;
 	flex-wrap: wrap;

@@ -16,6 +16,8 @@
   bubble, or nothing.
 - Edit current theme: all the colors of the theme in use, as JSON in the form of VS Code's settings. Only what you change
   is saved, and marked. See [Your own colors](docs/overrides.md).
+- Share theme: the theme in use with your changes as JSON, to copy or download. Installed from a GitHub gist, a file or
+  pasted, it is a theme like any other.
 - The settings can be open beside a chat, to see changes as you make them.
 - Terminals take the theme's colors.
 - More of a theme's colors for other plugins to use, as documented in [Development](docs/development.md#colors-for-other-plugins).

@@ -2,13 +2,13 @@
 // away brings its own back. They are used as given: only a see-through one is laid over what is behind it.
 
 import { type Hex, opaque, over } from "../color.ts";
-import type { DrawnColors, EditorColors, GivenColors, Palette, TerminalColors, ThemeColors } from "../palette.ts";
+import type { DrawnColors, EditorColors, GivenColors, Palette, TerminalColors } from "../palette.ts";
 import type { Sets } from "./keys.ts";
 import type { Override } from "./read.ts";
 
 /** `names`: what the theme is called, any of which an override may name. */
 export function withOverrides(
-	theme: ThemeColors,
+	theme: DrawnColors,
 	names: readonly string[],
 	overrides: readonly Override[],
 ): DrawnColors {
@@ -53,15 +53,16 @@ export function withOverrides(
 		selection: set("selection", base.selection),
 		ansi: base.ansi.map((color, index) => set(index, color)),
 	};
-	const ansi = new Set(mine.flatMap(({ sets }) => (typeof sets.terminal === "number" ? [sets.terminal] : [])));
+	const ansi = mine.flatMap(({ sets }) => (typeof sets.terminal === "number" ? [sets.terminal] : []));
 	const given: GivenColors = {
+		...theme.given,
 		...Object.fromEntries(
 			(["line", "action", "rowSelected", "rowHover"] as const).flatMap((name) => {
 				const color = find((sets) => sets.given === name, background);
 				return color === undefined ? [] : [[name, color]];
 			}),
 		),
-		ansi,
+		ansi: [...new Set([...(theme.given?.ansi ?? []), ...ansi])],
 	};
 	return { palette: { ...palette, background, foreground, surface }, editor, terminal, given };
 }

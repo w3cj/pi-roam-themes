@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { parseLink, pathIn } from "../../src/install/link.ts";
 
+const GIST = "0123456789abcdef0123456789abcdef";
 const folder = (path = "", ref = "HEAD") => ({ kind: "folder", repo: { owner: "a", name: "b.vsix", ref }, path });
 
 it("takes Marketplace and GitHub links apart", () => {
@@ -14,6 +15,9 @@ it("takes Marketplace and GitHub links apart", () => {
 		["https://vscodethemes.com/e/A.sea", { kind: "extension", id: "A.sea" }],
 		["https://vscodethemes.com/e/A.sea/deep-sea?x=1", { kind: "extension", id: "A.sea", theme: "deep-sea" }],
 		["https://github.com/a/b.vsix", folder()],
+		[`https://gist.github.com/ana/${GIST}`, { kind: "gist", id: GIST }],
+		[`https://gist.github.com/${GIST}#file-sea-json`, { kind: "gist", id: GIST, file: "sea-json" }],
+		[`https://gist.githubusercontent.com/ana/${GIST}/raw/x/sea.json`, { kind: "gist", id: GIST, file: "sea.json" }],
 		["http://www.github.com/a/b.vsix.git", folder()],
 		["https://github.com/a/b.vsix/?tab=readme#install", folder()],
 		["https://github.com/a/b.vsix/tree/main", folder("", "main")],

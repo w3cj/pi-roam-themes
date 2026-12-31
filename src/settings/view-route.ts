@@ -3,7 +3,7 @@
 import type { RouteShape } from "@earendil-works/pi-roam/v1/web";
 import { shownMode } from "../apply/sheet.ts";
 
-export const PAGES = ["dark", "light", "colors", "file-icons", "interface-icons", "add"] as const;
+export const PAGES = ["dark", "light", "colors", "share", "file-icons", "interface-icons", "add", "add-icons"] as const;
 export type View = "start" | (typeof PAGES)[number];
 
 export const viewRoute: RouteShape<View> = {

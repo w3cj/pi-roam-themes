@@ -29,7 +29,8 @@ The same settings are under **Settings → Themes**. **Default** always brings P
 ![The dark theme page: installed themes on top, and more to find below](docs/images/browse.png)
 
 Pick one for dark mode and one for light. Search thousands from [vscodethemes.com](https://vscodethemes.com) by name or
-color, or [add one from a link or file](docs/adding-themes.md). You can also [change single colors](docs/overrides.md).
+color, or [install one from a link, file or JSON](docs/adding-themes.md). You can also [change single colors](docs/overrides.md)
+and [share your theme](docs/overrides.md#share-your-theme).
 
 ### Icons
 

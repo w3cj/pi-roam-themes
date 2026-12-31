@@ -1,6 +1,6 @@
 # Adding themes
 
-The ways to add a VS Code theme, and what carries over to Pi Roam.
+The ways to add a theme, and what carries over to Pi Roam.
 
 ## Find more
 
@@ -13,7 +13,7 @@ of an installed theme you can remove it, or move it to the other mode.
 
 ![Choosing one of an extension's themes](images/choose.png)
 
-## Add from a link or file
+## Install from a link, file or JSON
 
 Paste one of these and press **Find**:
 
@@ -22,8 +22,13 @@ Paste one of these and press **Find**:
 | VS Code Marketplace                                | `https://marketplace.visualstudio.com/items?itemName=azemoh.one-monokai` |
 | vscodethemes.com                                   | `https://vscodethemes.com/e/PawelBorkar.jellyfish/jellyfish`             |
 | GitHub: a repo, a folder or a theme's `.json` file | `https://github.com/azemoh/vscode-one-monokai`                           |
+| A GitHub gist with a theme in it                   | `https://gist.github.com/ana/0123456789abcdef0123456789abcdef`           |
 
-You can also choose a theme's `.json` file, or paste its text under **Paste JSON**. Links to [icon sets](icons.md) work too.
+You can also choose a theme's `.json` file, or paste its text under **Paste JSON**. A [theme someone
+shared](overrides.md#share-your-theme) works in each of these ways too: you see it first, and can change its name. It never
+replaces a theme you have, nor your own colors.
+
+Links to [icon sets](icons.md) work too.
 
 Adding the same theme again replaces it. Themes with the same name from different extensions are both kept. Your themes
 are yours alone, and follow you to every browser you sign in on.
@@ -43,5 +48,6 @@ are yours alone, and follow you to every browser you sign in on.
 - Some themes are built when they are published, so their GitHub repo lacks them. Use the Marketplace link.
 - GitHub links to a branch with a `/` in its name don't work.
 - If a repo's `package.json` isn't where the link points, the repo has to be searched. GitHub allows 60 searches an hour.
+- A gist can have 20 files with themes, of 1 MB each.
 - A pasted or chosen file that needs a second one (`include`, or a `.tmTheme`) is refused. Use a link.
 - `.vsix` files and Open VSX links don't work.

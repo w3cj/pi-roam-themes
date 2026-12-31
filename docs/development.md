@@ -101,6 +101,12 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 
 `src/overrides/contract.ts` has both.
 
+## Sharing a theme
+
+`src/share/` writes a theme as a text (`shared-text.ts`) and makes a theme of one (`read-shared.ts`). The text has the names
+of `src/overrides/keys.ts` that can be set without changing another color, and under `piRoamThemes.otherColors` each color
+those don't say. `test/share/share.test.ts` checks that nothing gets lost.
+
 ## The JSON editor
 
 `src/json-editor/` is CodeMirror with what JSON with comments needs, for **Edit current theme** and Pi Roam Styles. It knows

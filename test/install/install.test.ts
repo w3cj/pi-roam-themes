@@ -38,10 +38,35 @@ async function problem(link: string, ...pages: readonly Pages[]) {
 /** The theme in `main.json` of a repo with `files`. */
 async function single(files: Pages) {
 	const { answer } = await read(`${REPO}/blob/HEAD/main.json`, repo("a/sea", files));
-	return answer.kind === "problem" ? answer.problem : answer.themes[0]!;
+	return answer.kind === "problem" ? answer.problem : themesOf(answer)[0]!;
 }
 
 describe("a link", () => {
+	it("to a gist, or to a shared theme's file, leads to the texts themselves", async () => {
+		const id = "0123456789abcdef0123456789abcdef";
+		const api = `https://api.github.com/gists/${id}`;
+		const own = '{ "workbench.colorCustomizations": { "foreground": "#eee" } }';
+		const file = (filename: string, content: string, more = {}) => ({ filename, content, ...more });
+		const files = {
+			a: file("tokyo-night.json", own),
+			b: file("README.md", "Hello"),
+			c: file("gistfile1.txt", own),
+			d: file("big.json", "{", { truncated: true }),
+		};
+		const names = async (link: string) => {
+			const { answer } = await read(link, { [api]: { files } });
+			return answer.kind === "files" ? answer.files.map(({ name }) => name) : answer;
+		};
+		assert.deepEqual(await names(`https://gist.github.com/ana/${id}`), ["tokyo-night.json", "gistfile1.txt"]);
+		assert.deepEqual(await names(`https://gist.github.com/${id}#file-tokyo-night-json`), ["tokyo-night.json"]);
+		assert.equal(await problem(`https://gist.github.com/${id}`), "noGist");
+		assert.equal(await problem(`https://gist.github.com/${id}`, { [api]: 403 }), "gistLimited");
+		assert.equal(await problem(`https://gist.github.com/${id}`, { [api]: { files: { d: files.d } } }), "tooBig");
+		assert.equal(await problem(`https://gist.github.com/${id}`, { [api]: { files: { b: files.b } } }), "noGist");
+		const { answer } = await read(`${REPO}/blob/HEAD/x/mine.json`, repo("a/sea", { "x/mine.json": own }));
+		assert.deepEqual(answer, { kind: "files", files: [{ name: "mine.json", text: own }] });
+	});
+
 	it("to the Marketplace leads to the repo, asking GitHub's limited list nothing", async () => {
 		const { answer, asked } = await read(
 			ITEM,

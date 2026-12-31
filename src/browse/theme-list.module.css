@@ -65,6 +65,16 @@
 	gap: var(--semantic-dimension-space-gap-small);
 }
 
+.called {
+	padding-block-end: var(--semantic-dimension-space-padding-small);
+}
+
+.notes {
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-small) 0 0;
+	list-style: none;
+}
+
 .rows {
 	min-block-size: 0;
 	margin: 0;

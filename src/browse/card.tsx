@@ -29,7 +29,7 @@ export function ThemeCard({ extension, installer }: CardProps) {
 	const { t } = useMessages(messages);
 	const { id, total, themes: few } = extension;
 	const { site, overlap } = useSite();
-	const { library, busy, read, install } = installer;
+	const { library, busy, readThemes, install } = installer;
 	const card = useRef<HTMLLIElement>(null);
 	const chooser = useChooser();
 	const [all, setAll] = useState<readonly SiteTheme[]>();
@@ -62,7 +62,7 @@ export function ThemeCard({ extension, installer }: CardProps) {
 			void overlap((ctx) => site.variants({ id, slug: first.slug }, ctx)).then((answer) => {
 				if (answer.kind === "done" && answer.value.kind === "found") setAll(answer.value.themes);
 			});
-		const answer = await read(`${SITE}/e/${id}`);
+		const answer = await readThemes(`${SITE}/e/${id}`);
 		if (answer.kind === "failed") setWhy(answer.why);
 		else setFound(answer);
 		return answer;

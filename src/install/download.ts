@@ -2,7 +2,7 @@
 // is followed; each answer has a time and a size it must keep to.
 
 import { isRecord, parseJson } from "../convert/vscode-theme.ts";
-import { type Repo } from "./link.ts";
+import { isFileOf, type Repo } from "./link.ts";
 import { type Problem, ProblemError } from "./problem.ts";
 import { zipReader } from "./zip.ts";
 
@@ -127,6 +127,39 @@ export function repoReader(fetch: Fetch, { owner, name, ref }: Repo, signal: Abo
 			return tree.map((entry) => field(entry, "path")).filter((path) => typeof path === "string");
 		},
 	};
+}
+
+/** A file's text, for the page to read. */
+export type TextFile = { readonly name: string; readonly text: string };
+
+/** Of one file. A gist's description has the start of all its files. */
+const MOST_TEXT = 1_000_000;
+const MOST_GIST_BYTES = 5_000_000;
+const MOST_GIST_FILES = 20;
+
+/** The JSON files of the gist `id`, or the one an address calls `file`. */
+export async function gistFiles(fetch: Fetch, id: string, file: string | undefined, signal: AbortSignal) {
+	const url = `https://api.github.com/gists/${id}`;
+	const { status, bytes } = await request(fetch, url, "githubAway", MOST_GIST_BYTES, signal);
+	if (status === 404) throw new ProblemError("noGist");
+	if (status === 403 || status === 429) throw new ProblemError("gistLimited");
+	const files = status === 200 ? field(parseJson(bytes.toString()), "files") : undefined;
+	if (!isRecord(files)) throw new ProblemError("githubAway");
+	const all = Object.values(files).flatMap((each): (TextFile & { readonly whole: boolean })[] => {
+		const [name, text] = [field(each, "filename"), field(each, "content")];
+		if (typeof name !== "string" || typeof text !== "string") return [];
+		const whole = field(each, "truncated") !== true && text.length <= MOST_TEXT;
+		return [{ name: name.slice(0, 300), text, whole }];
+	});
+	const named = file === undefined ? undefined : all.find(({ name }) => isFileOf(name, file));
+	// One pasted without a name is called `gistfile1.txt`.
+	const wanted =
+		named === undefined
+			? all.filter(({ name, text }) => /\.jsonc?$/i.test(name) || /^\s*(\{|\/[/*])/.test(text))
+			: [named];
+	const read = wanted.filter(({ whole }) => whole).slice(0, MOST_GIST_FILES);
+	if (read.length === 0) throw new ProblemError(wanted.length > 0 ? "tooBig" : "noGist");
+	return read.map(({ name, text }): TextFile => ({ name, text }));
 }
 
 type Answer = { readonly status: number; readonly location: string; readonly bytes: Buffer };

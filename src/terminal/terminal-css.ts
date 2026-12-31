@@ -17,7 +17,7 @@ const CURSOR = "[data-terminal-screen]>[data-style]";
 export function terminalPalette({ terminal, given }: DrawnColors, root: string): readonly string[] {
 	const { background, foreground, selection, cursor, ansi } = terminal;
 	const drawn = ansi.flatMap((color, index) => [
-		...(isFaint(color, background) && !given?.ansi?.has(index)
+		...(isFaint(color, background) && !given?.ansi?.includes(index)
 			? [`;${readable(index)}:${legible(color, [background], 4.5)}`]
 			: []),
 		...(isFaint(foreground, color) ? [`;${textOn(index)}:${legible(foreground, [color], 4.5)}`] : []),
@@ -53,7 +53,7 @@ export function terminalRules(themes: readonly (DrawnColors | undefined)[]): str
 			if ((found.get(theirs) ?? index) !== index) mixed.add(theirs);
 			else found.set(theirs, index);
 			const ours = ansi[index] ?? theirs;
-			if (isFaint(ours, background) && !theme.given?.ansi?.has(index)) faint.add(index);
+			if (isFaint(ours, background) && !theme.given?.ansi?.includes(index)) faint.add(index);
 			if (isFaint(foreground, ours)) pale.add(index);
 		}
 	}

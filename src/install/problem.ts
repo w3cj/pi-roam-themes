@@ -5,6 +5,8 @@ export const PROBLEMS = [
 	"notLink",
 	"noExtension",
 	"noRepo",
+	"noGist",
+	"gistLimited",
 	"noThemes",
 	"noIcons",
 	"noInterfaceIcons",

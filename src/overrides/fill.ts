@@ -6,19 +6,20 @@ import { sheetFor } from "../apply/css.ts";
 import type { Filled } from "../json-editor/use-filled.ts";
 import { groupIn, withLines, withMember, withoutMembers, writtenIn } from "../json/edit.ts";
 import type { Member } from "../json/read.ts";
-import { actionOf, type DrawnColors, lineOf, type ThemeColors } from "../palette.ts";
+import { actionOf, type DrawnColors, lineOf } from "../palette.ts";
 import { withOverrides } from "./apply.ts";
 import { COLOR_KEYS, type Sets, TOKEN_KEYS } from "./keys.ts";
 import { COLORS, type Override, readOverrides, TOKENS } from "./read.ts";
 
-const NOTE = "// These also change other parts. Remove the slashes to use one.";
+/** Before the colors filled in as comments. */
+export const NOTE = "// These also change other parts. Remove the slashes to use one.";
 const GROUPS = [
 	[COLORS, COLOR_KEYS],
 	[TOKENS, TOKEN_KEYS],
 ] as const;
 
 /** A theme with what it is called: the name its part of the text has first. */
-export type NamedTheme = { readonly colors: ThemeColors; readonly names: readonly [string, ...string[]] };
+export type NamedTheme = { readonly colors: DrawnColors; readonly names: readonly [string, ...string[]] };
 
 /** `saved` filled in with `theme`; as it is without one, or where it can't be read or the name can't be written. */
 export function filledIn(saved: string, theme: NamedTheme | undefined): Filled {
@@ -77,7 +78,7 @@ export function filledIn(saved: string, theme: NamedTheme | undefined): Filled {
 }
 
 /** Tells what color something has with `text`, and whether all stays the same when the theme's part says that color. */
-function drawing(text: string, { colors, names }: NamedTheme) {
+export function drawing(text: string, { colors, names }: NamedTheme) {
 	const { overrides } = readOverrides(text);
 	const drawn = withOverrides(colors, names, overrides);
 	const sheet = (more: readonly Override[]) =>
@@ -119,7 +120,7 @@ function placesIn(text: string): readonly Place[] {
 }
 
 /** The part called `part` of `group` as it is written; empty: there is none. */
-function partIn(text: string, group: string, part: string): string {
+export function partIn(text: string, group: string, part: string): string {
 	const colors = writtenIn(text, group) ?? "";
 	const own = groupIn(colors)?.members.findLast(({ name }) => isPart(name, part));
 	return own?.value.kind === "object" ? colors.slice(own.value.start, own.value.end) : "";

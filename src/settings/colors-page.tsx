@@ -10,7 +10,7 @@ export function ColorsPage({ go }: { readonly go: Go }) {
 	const { t } = useMessages(messages);
 	return (
 		<PageFrame go={go} title={t("changes")}>
-			<ColorOverrides />
+			<ColorOverrides onShare={() => go("share")} />
 		</PageFrame>
 	);
 }

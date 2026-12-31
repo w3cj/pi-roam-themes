@@ -15,6 +15,7 @@ import { Overrides } from "../overrides/contract.ts";
 import { readOverrides } from "../overrides/read.ts";
 import type { Mode } from "../palette.ts";
 import { SESSION_ICONS, SessionIcons } from "../row-icons/contract.ts";
+import { useChanged } from "../share/use-changed.ts";
 import { BesideRow } from "./beside-row.tsx";
 import { SetPreview, Swatch } from "./previews.tsx";
 import type { Go } from "./themes-section.tsx";
@@ -39,6 +40,7 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 					<ThemeRow go={go} mode="dark" />
 					<ThemeRow go={go} mode="light" />
 					<ChangesRow go={go} />
+					<ShareRow go={go} />
 					<PageRow go={go} label={t("addFrom")} view="add" />
 				</RowList>
 			</section>
@@ -148,6 +150,12 @@ function ChangesRow({ go }: { readonly go: Go }) {
 			{count === undefined || count === 0 ? null : <span className={styles.name}>{t("changesCount", count)}</span>}
 		</PageRow>
 	);
+}
+
+/** Once the theme in use is changed: before, there is nothing of the person's to share. */
+function ShareRow({ go }: { readonly go: Go }) {
+	const { t } = useMessages(messages);
+	return useChanged() === undefined ? null : <PageRow go={go} label={t("shareTheme")} view="share" />;
 }
 
 function IconsRow({ kind, go }: { readonly kind: IconKind; readonly go: Go }) {

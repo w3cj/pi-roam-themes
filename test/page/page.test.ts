@@ -378,7 +378,7 @@ it("browses vscodethemes.com, installs from it and uses what it installed", asyn
 		// The site away: said, with the way that still works.
 		await searchFor(browser, "storm");
 		await browser.wait(
-			`document.querySelector("[data-error-line]")?.textContent.includes("from a link or file") === true`,
+			`document.querySelector("[data-error-line]")?.textContent.includes("from a link, file or JSON") === true`,
 		);
 		assert.equal(await browser.evaluate(`${choice("High Tide")}.dataset.current`), "");
 		await back(browser);
@@ -649,6 +649,40 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 		await browser.reload();
 		assert.equal(await browser.evaluate(CANVAS), "rgb(16, 32, 48)");
 		await browser.wait(`${editor.text}.includes("// Mine") && ${editor.text}.includes("errorForeground")`);
+
+		// Shared as a text, and installed from it beside the theme it came from.
+		await press(browser, "Share theme");
+		const shared = `document.querySelector("[data-themes-share]")?.textContent`;
+		await browser.wait(`${shared}?.includes("// Pi Roam theme: Reef") && ${shared}.includes("#102030")`);
+		await browser.evaluate(
+			`navigator.clipboard.writeText = async (text) => { if (window.copied !== undefined) throw new Error("no"); window.copied = text; }`,
+		);
+		await press(browser, "Copy");
+		await browser.wait(`document.querySelector("[data-themes-copy]").textContent === "Copied"`);
+		const text = String(await browser.evaluate(`window.copied`));
+		await press(browser, "Copied");
+		await browser.wait(`${shared}.includes("didn't allow copying")`);
+		await back(browser);
+		await browser.wait(`document.querySelector('[data-themes-row="share"]') !== null`);
+		await openRow(browser, "add");
+		await press(browser, "Paste JSON");
+		await write(browser, "[data-themes-add]", text);
+		await press(browser, "Preview");
+		await browser.wait(`document.querySelector("[data-theme-name]")?.value === "Reef (edited)"`);
+		await browser.evaluate(`document.querySelector("[data-theme-name]").focus()`);
+		await browser.evaluate(`document.querySelector("[data-theme-name]").select()`);
+		await browser.call("Input.insertText", { text: "Night Reef" });
+		await installShown(browser, "Night Reef");
+		// The person's own colors for every theme are over this one too.
+		await browser.wait(`${CANVAS} === "rgb(255, 255, 255)"`);
+		await back(browser);
+		await openRow(browser, "dark");
+		await browser.wait(`${choice("Reef")} !== null`);
+		await browser.evaluate(`document.querySelector('[data-choice="Reef"] input').click()`);
+		await browser.wait(`document.querySelector('[data-choice="Reef"]').dataset.current === ""`);
+		await back(browser);
+		await openRow(browser, "colors");
+
 		await press(browser, "Reset");
 		await browser.wait(
 			`document.querySelectorAll("button").length > 0 && document.body.textContent.includes("Remove your color changes?")`,

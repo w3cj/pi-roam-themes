@@ -3,10 +3,12 @@
 import type { JsonProblem } from "../json/read.ts";
 import { messages } from "../messages.ts";
 import type { Remark } from "./contract.ts";
-import { readOverrides } from "./read.ts";
+import { type OverrideProblem, readOverrides } from "./read.ts";
 
-export function remarksOn(text: string): readonly Remark[] {
-	return readOverrides(text).problems.map(({ line, from, to, kind, name }) => ({
+export const remarksOn = (text: string): readonly Remark[] => inWords(readOverrides(text).problems);
+
+export function inWords(problems: readonly OverrideProblem[]): readonly Remark[] {
+	return problems.map(({ line, from, to, kind, name }) => ({
 		line,
 		from,
 		to,

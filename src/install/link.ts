@@ -6,11 +6,24 @@ export type Repo = { readonly owner: string; readonly name: string; readonly ref
 export type Link =
 	/** `theme`: the one of its themes the link is to, as the address writes its name. */
 	| { readonly kind: "extension"; readonly id: string; readonly theme?: string }
+	/** `file`: the one of the gist's files the link is to, as the address writes its name. */
+	| { readonly kind: "gist"; readonly id: string; readonly file?: string }
 	/** `path` is from the repo's root, which is empty. */
 	| { readonly kind: "folder" | "file"; readonly repo: Repo; readonly path: string };
 
 /** An extension's full name: its publisher's, a dot and its own. */
 export const EXTENSION = /^[\w-]+\.[\w-]+$/;
+
+const GIST = /^[0-9a-f]{20,40}$/;
+const gist = (id: string, file: string | undefined): Link => ({
+	kind: "gist",
+	id,
+	...(file === undefined ? {} : { file }),
+});
+
+/** Whether the gist's file called `name` is the one an address calls `file`, which it writes with dashes. */
+export const isFileOf = (name: string, file: string) =>
+	name === file || name.toLowerCase().replace(/[^a-z0-9_]+/g, "-") === file.toLowerCase();
 
 /** What `text` links to; `undefined`: nothing that can be used. */
 export function parseLink(text: string): Link | undefined {
@@ -31,6 +44,15 @@ export function parseLink(text: string): Link | undefined {
 		const [e, id = "", theme, ...rest] = parts;
 		if (e !== "e" || !EXTENSION.test(id) || rest.length > 0) return undefined;
 		return theme === undefined ? { kind: "extension", id } : { kind: "extension", id, theme };
+	}
+	if (host === "gist.github.com") {
+		// With its maker's name before it, or without.
+		const id = parts.slice(0, 2).find((part) => GIST.test(part));
+		return id === undefined ? undefined : gist(id, /^#file-(.+)$/.exec(url.hash)?.[1]);
+	}
+	if (host === "gist.githubusercontent.com") {
+		const [, id = "", raw] = parts;
+		return GIST.test(id) && raw === "raw" ? gist(id, parts.length > 3 ? parts.at(-1) : undefined) : undefined;
 	}
 	if (host !== "github.com") return undefined;
 	// A branch with a "/" in its name can't be told from the path after it: the first part is taken as the branch.

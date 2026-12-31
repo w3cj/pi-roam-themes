@@ -37,6 +37,21 @@ theme**. All the colors of the theme in use are there. Change one and press **Sa
   text color follow those two.
 - Names and values that can't be used are underlined, and listed under the text. The rest still works.
 
+## Share your theme
+
+Once you have changed the theme in use, **Share theme** is under **Edit current theme**, and on that page. It has the whole
+theme with your changes as JSON, to copy or download. Send that to someone, or put it in a
+[GitHub gist](https://gist.github.com) and send the link.
+
+They add it with [**Install theme from link, file or JSON**](adding-themes.md#install-from-a-link-file-or-json), and see the
+same colors as you.
+
+- Colors for every theme are in it. Your changes to other themes aren't.
+- The last part of the JSON, `piRoamThemes.otherColors`, has the few colors without a name in the tables below. It is only
+  for installing a theme, and does nothing in **Edit current theme**.
+- The text of **Edit current theme** can be installed the same way. Each `[theme]` in it becomes a theme. It lacks those few
+  colors, so they come from your theme of that name, or are worked out from the others. So are any you leave out.
+
 ## Colors of the page
 
 In `workbench.colorCustomizations`. The names are VS Code's, but for the three marked with a star, which it has no single

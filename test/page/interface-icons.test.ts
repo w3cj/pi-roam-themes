@@ -74,7 +74,7 @@ it("draws VS Code's icons or a set's in place of Pi Roam's, until Default is pic
 		const codicon = await line("close");
 
 		// Installed, it is in use at once; what it lacks is VS Code's.
-		await press('[data-themes-row="add"]');
+		await press('[data-themes-row="add-icons"]');
 		await browser.click("[data-themes-field]");
 		await browser.call("Input.insertText", {
 			text: "https://marketplace.visualstudio.com/items?itemName=a.lines",

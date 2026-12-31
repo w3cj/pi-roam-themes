@@ -11,6 +11,9 @@ import type { FoundTheme, Installed } from "./install.ts";
 
 export type Found = Extract<Installed, { kind: "themes" }>;
 
+/** Texts with themes, not read yet. */
+export type FoundFiles = Extract<Installed, { kind: "files" }>;
+
 /** What went wrong, in the person's words. */
 export type Failed = { readonly kind: "failed"; readonly why: string };
 
@@ -37,16 +40,23 @@ export function useInstall() {
 	const reading = useAction(installer);
 	const failed = (why: string): Failed => ({ kind: "failed", why });
 
-	/** The themes behind `link`. */
-	const read = async (link: string): Promise<Found | Failed> => {
+	/** What is behind `link`. */
+	const read = async (link: string): Promise<Found | FoundFiles | Failed> => {
 		// Longer than the server takes: some other text.
 		if (link.length > LONGEST_LINK) return failed(t("notLink"));
 		if (installer === undefined) return failed(t("notReady"));
 		const answer = await reading.run((ctx) => installer.plain.read({ link }, ctx));
 		if (answer.kind !== "done") return failed(answer.kind === "failed" ? answer.error : t("notReady"));
 		if (answer.value.kind === "problem") return failed(t(answer.value.problem));
+		if (answer.value.kind === "files") return answer.value;
 		// The schema checked each color's form, which its own type can't say.
 		return { ...answer.value, themes: answer.value.themes as FoundTheme[] };
+	};
+
+	/** The themes behind `link`, one of an extension: that leads to nothing else. */
+	const readThemes = async (link: string): Promise<Found | Failed> => {
+		const answer = await read(link);
+		return answer.kind === "files" ? failed(t("badFile")) : answer;
 	};
 
 	/** Keeps `next` as the library. */
@@ -102,6 +112,7 @@ export function useInstall() {
 		reading: reading.pending,
 		busy: reading.pending || saving.pending,
 		read,
+		readThemes,
 		add,
 		install,
 		remove,

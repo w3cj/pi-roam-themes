@@ -8,7 +8,7 @@ pages that find or add something. The first page of the Themes settings asks non
 | vscodethemes.com    | Searches, an extension's list of themes, screenshots                                      | You open Dark theme or Light theme, or look at a link |
 | VS Code Marketplace | Where an extension's GitHub repo is; the published extension if the repo lacks its themes | You install an extension, or look at its link         |
 | VS Code Marketplace | The list of popular icon sets                                                             | You open File icons or Interface icons                |
-| GitHub              | Theme files                                                                               | You install a theme, or look at its link              |
+| GitHub              | Theme files, and gists                                                                    | You install a theme, or look at its link              |
 
 - Nothing in an extension is ever run. Icons are only drawn as pictures.
 - Your Pi's server keeps the icons of the sets you have, and removes them with the set.

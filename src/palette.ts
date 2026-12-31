@@ -1,6 +1,6 @@
 // A theme as the plugin keeps it: the few colors Pi Roam's look is made from (`src/apply/css.ts` makes the rest from them).
 
-import { arr, obj, oneOf, opt, str } from "@earendil-works/pi-roam/v1";
+import { arr, int, obj, oneOf, opt, str } from "@earendil-works/pi-roam/v1";
 import { colorfulness, type Hex, isBlue, legible, mix } from "./color.ts";
 
 const color = () => str({ pattern: "^#[0-9a-f]{6}$" });
@@ -102,6 +102,17 @@ export type TerminalColors = { readonly [K in Exclude<keyof typeof TERMINAL, "an
 	readonly ansi: Hex[];
 };
 
+/** What a person set that is drawn as it is, where it would be worked out from other colors. */
+const GIVEN = {
+	line: opt(color()),
+	/** Buttons that are only text. */
+	action: opt(color()),
+	rowSelected: opt(color()),
+	rowHover: opt(color()),
+	/** Which of the terminal's 16. */
+	ansi: opt(arr(int({ min: 0, max: 15 }), { max: 16 })),
+};
+
 /** When a theme is offered: while Pi Roam is dark, or while it is light. */
 export type Mode = "dark" | "light";
 
@@ -113,6 +124,7 @@ const THEME = {
 	palette: PaletteSchema,
 	editor: obj(EDITOR),
 	terminal: obj(TERMINAL),
+	given: opt(obj(GIVEN)),
 };
 
 /** A theme before it is in a library. */
@@ -127,21 +139,14 @@ export type ThemeColors = {
 	readonly terminal: TerminalColors;
 };
 
-/** What a person set that is drawn as it is, where it would be worked out from other colors. */
-export type GivenColors = {
-	readonly line?: Hex;
-	/** Buttons that are only text. */
-	readonly action?: Hex;
-	readonly rowSelected?: Hex;
-	readonly rowHover?: Hex;
-	/** Which of the terminal's 16. */
-	readonly ansi?: ReadonlySet<number>;
+export type GivenColors = { readonly [K in Exclude<keyof typeof GIVEN, "ansi">]?: Hex } & {
+	readonly ansi?: number[];
 };
 
-/** A theme's colors as they are drawn: with the person's own over them (`src/overrides/`). */
+/** A theme's colors as they are drawn: with a person's own over them (`src/overrides/`), or those of who shared it. */
 export type DrawnColors = ThemeColors & { readonly given?: GivenColors };
 
-export type ThemeEntry = ThemeColors & {
+export type ThemeEntry = DrawnColors & {
 	readonly id: string;
 	readonly name: string;
 	readonly mode: Mode;

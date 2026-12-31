@@ -58,7 +58,7 @@ export function IconsPage({ kind, go }: IconsPageProps) {
 			</section>
 			{/* The Marketplace has more than the popular ones. */}
 			<RowList>
-				<PageRow go={go} label={t("addFrom")} view="add" />
+				<PageRow go={go} label={t("addIcons")} view="add-icons" />
 			</RowList>
 		</PageFrame>
 	);

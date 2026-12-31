@@ -17,6 +17,7 @@ import { readOverrides } from "../overrides/read.ts";
 import { BROKEN, remarksOn } from "../overrides/remarks.ts";
 import { useNamedTheme } from "../overrides/theme-in-use.ts";
 import { useShape } from "../overrides/use-shape.ts";
+import { useChanged } from "../share/use-changed.ts";
 import styles from "./themes-section.module.css";
 
 const EXAMPLE = `{
@@ -37,7 +38,7 @@ const EXAMPLE = `{
 /** What was typed and not saved, for when the person comes back to it. */
 const left = leftText();
 
-export function ColorOverrides() {
+export function ColorOverrides({ onShare }: { readonly onShare: () => void }) {
 	const { t } = useMessages(messages);
 	const messageText = useMessageText();
 	const saved = useSaved(Overrides);
@@ -58,9 +59,14 @@ export function ColorOverrides() {
 		[text, wrong, remarks, messageText, t],
 	);
 	const [broken, setBroken] = useState<string>();
+	const [done, setDone] = useState(false);
+	const changed = useChanged();
 
 	const onSave = async () => {
-		if (wrong === undefined) return void (await saving.run((ctx) => save(own.kept, ctx)));
+		if (wrong === undefined) {
+			const kept = await saving.run((ctx) => save(own.kept, ctx));
+			return setDone(kept.kind === "done");
+		}
 		setBroken(t("atLine", lineAt(text, wrong.at), t(BROKEN[wrong.problem])));
 		const { from, to } = rangeAt(text, wrong.at);
 		field.current?.select(from, to);
@@ -68,6 +74,7 @@ export function ColorOverrides() {
 	const start = (next: string) => {
 		type(next);
 		setBroken(undefined);
+		setDone(false);
 	};
 
 	return (
@@ -104,6 +111,29 @@ export function ColorOverrides() {
 				>
 					{t("save")}
 				</Button>
+				{changed === undefined ? null : (
+					<Button
+						// It shares what is saved.
+						disabled={unsaved}
+						focusableWhenDisabled
+						hierarchy="secondary"
+						onClick={onShare}
+						title={unsaved ? t("saveFirst") : undefined}
+					>
+						{t("shareTheme")}
+					</Button>
+				)}
+				{unsaved ? (
+					<Button
+						hierarchy="tertiary"
+						onClick={() => {
+							startOver();
+							setBroken(undefined);
+						}}
+					>
+						{t("discard")}
+					</Button>
+				) : null}
 				{text.trim() === "" ? (
 					<Button hierarchy="tertiary" onClick={() => start(EXAMPLE)}>
 						{t("example")}
@@ -121,6 +151,7 @@ export function ColorOverrides() {
 						trigger={<Button hierarchy="tertiary">{t("reset")}</Button>}
 					/>
 				)}
+				<output>{done && !unsaved ? <Text>{t("saved")}</Text> : null}</output>
 			</div>
 		</section>
 	);

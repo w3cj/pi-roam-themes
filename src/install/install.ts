@@ -5,8 +5,19 @@
 
 import { isRecord, nameFromFile, parseJson } from "../convert/vscode-theme.ts";
 import { type Mode, type ThemeEntry } from "../palette.ts";
+import { isShared } from "../share/read-shared.ts";
 import type { IconOffer } from "./contract.ts";
-import { type About, type Fetch, type Files, listingOf, packageReader, repoReader, textOf } from "./download.ts";
+import {
+	type About,
+	type Fetch,
+	type Files,
+	gistFiles,
+	listingOf,
+	packageReader,
+	repoReader,
+	type TextFile,
+	textOf,
+} from "./download.ts";
 import { EXTENSION, folderOf, type Link, parseLink, pathIn } from "./link.ts";
 import { loadTheme } from "./load-theme.ts";
 import { type Problem, ProblemError } from "./problem.ts";
@@ -25,6 +36,8 @@ export type Installed =
 			/** Whether the link has more themes than one install reads. */
 			readonly more: boolean;
 	  }
+	/** For the page to read: what is in them can build on the person's own themes. */
+	| { readonly kind: "files"; readonly files: TextFile[] }
 	| { readonly kind: "problem"; readonly problem: Problem };
 
 export type Package = { readonly folder: string; readonly json: Readonly<Record<string, unknown>> };
@@ -41,17 +54,23 @@ export const MOST_FOUND = 100;
 export async function installFrom(fetch: Fetch, text: string, signal: AbortSignal): Promise<Installed> {
 	const link = parseLink(text);
 	if (link === undefined) return { kind: "problem", problem: "notLink" };
-	return answered(() =>
-		link.kind === "extension" ? fromExtension(fetch, link.id, signal) : fromRepo(fetch, link, signal),
-	);
+	return answered(async () => {
+		if (link.kind === "extension") return fromExtension(fetch, link.id, signal);
+		if (link.kind === "gist") return { kind: "files", files: await gistFiles(fetch, link.id, link.file, signal) };
+		return fromRepo(fetch, link, signal);
+	});
 }
 
-type RepoLink = Exclude<Link, { kind: "extension" }>;
+type RepoLink = Extract<Link, { repo: unknown }>;
 
 async function fromRepo(fetch: Fetch, link: RepoLink, signal: AbortSignal): Promise<Installed> {
 	const files = repoReader(fetch, link.repo, signal);
 	const from = `${link.repo.owner}/${link.repo.name}`;
-	if (link.kind === "file") return themesIn(files, [{ name: undefined, path: link.path, mode: undefined }], [], from);
+	if (link.kind === "file") {
+		const text = await files.file(link.path);
+		if (text !== undefined && isShared(text)) return { kind: "files", files: [{ name: baseName(link.path), text }] };
+		return themesIn(files, [{ name: undefined, path: link.path, mode: undefined }], [], from);
+	}
 	const packages = await packagesIn(files, link.path);
 	const [first, ...others] = packages;
 	const about = first === undefined || others.length > 0 ? undefined : aboutOf(first.json);
@@ -81,6 +100,7 @@ async function fromExtension(fetch: Fetch, id: string, signal: AbortSignal): Pro
 
 /** A theme's file missing from a whole extension: no other link would have it. */
 function ofExtension(installed: Installed): Installed {
+	if (installed.kind === "files") return installed;
 	const said = (problem: Problem) => (problem === "missingFile" ? "notInExtension" : problem);
 	if (installed.kind === "problem") return { kind: "problem", problem: said(installed.problem) };
 	return { ...installed, failed: installed.failed.map(({ problem, names }) => ({ problem: said(problem), names })) };
@@ -252,5 +272,7 @@ function modeOf(uiTheme: unknown): Mode | undefined {
 }
 
 function fileName(path: string): string {
-	return nameFromFile(path.slice(path.lastIndexOf("/") + 1)) || "?";
+	return nameFromFile(baseName(path)) || "?";
 }
+
+const baseName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
