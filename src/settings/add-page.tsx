@@ -181,7 +181,6 @@ export function AddPage({ go }: { readonly go: Go }) {
 					<JsonEditor
 						changed={json !== ""}
 						invalid={problem !== undefined}
-						lines={{ least: 12, most: 20 }}
 						marks={NO_MARKS}
 						onText={(next) => {
 							setJson(next);

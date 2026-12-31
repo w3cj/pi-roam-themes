@@ -63,15 +63,18 @@ function look(state: EditorState, tokens: readonly Token[], index: number): keyo
 class Swatch extends WidgetType {
 	readonly color: string;
 	readonly label: string;
+	readonly fixed: boolean;
 
-	constructor(color: string, label: string) {
+	/** `fixed`: the text can't be changed. */
+	constructor(color: string, label: string, fixed: boolean) {
 		super();
 		this.color = color;
 		this.label = label;
+		this.fixed = fixed;
 	}
 
 	override eq(other: Swatch): boolean {
-		return other.color === this.color && other.label === this.label;
+		return other.color === this.color && other.label === this.label && other.fixed === this.fixed;
 	}
 
 	toDOM(view: EditorView): HTMLElement {
@@ -80,7 +83,7 @@ class Swatch extends WidgetType {
 		square.className = "cm-swatch";
 		square.dataset.color = this.color;
 		square.style.setProperty("--color", this.color);
-		if (view.state.readOnly) return square;
+		if (this.fixed) return square;
 		const input = square.appendChild(document.createElement("input"));
 		input.type = "color";
 		input.value = solid;
@@ -129,7 +132,7 @@ function squares({ state, viewport }: EditorView, label: string): DecorationSet 
 		found
 			.filter(({ token }) => token.to > viewport.from && token.from < viewport.to)
 			.map(({ token, color }): Range<Decoration> =>
-				Decoration.widget({ widget: new Swatch(color, label), side: -1 }).range(token.from),
+				Decoration.widget({ widget: new Swatch(color, label, state.readOnly), side: -1 }).range(token.from),
 			),
 	);
 }

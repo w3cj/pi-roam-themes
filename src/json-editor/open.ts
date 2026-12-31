@@ -40,6 +40,7 @@ import {
 import { completionOf, explained, type Offered } from "./completion.ts";
 import { drawnIn } from "./look.ts";
 import type { Mark } from "./marks.ts";
+import { ownLines, setOwn } from "./own-lines.ts";
 import { paintedIn, tokensIn } from "./paint.ts";
 import { placeIn } from "./place.ts";
 import { nameAt, type Shape } from "./shape.ts";
@@ -64,6 +65,8 @@ export type Editor = {
 	/** Shows `text`. `undoable`: the person asked for the change, so they can take it back. */
 	readonly show: (text: string, undoable: boolean) => void;
 	readonly mark: (text: string, marks: readonly Mark[]) => void;
+	/** Marks the lines with these places of `text`. */
+	readonly tell: (text: string, own: readonly number[]) => void;
 	/** Goes there. */
 	readonly select: (from: number, to: number) => void;
 	readonly close: () => void;
@@ -121,6 +124,7 @@ export function openEditor(
 					addToOptions: [{ render: (option) => square((option as Offered).color), position: 20 }],
 				}),
 				linter(null),
+				ownLines,
 				changedMarks,
 				explaining(start.shape),
 				tooltips({ parent: layer, position: "fixed", tooltipSpace: shownSpace }),
@@ -190,6 +194,9 @@ export function openEditor(
 				},
 				marks.length === 0 ? 0 : 400,
 			);
+		},
+		tell: (text, own) => {
+			if (view.state.doc.toString() === text) view.dispatch({ effects: setOwn.of(own) });
 		},
 		select: (from, to) => {
 			view.focus();

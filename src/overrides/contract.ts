@@ -21,14 +21,11 @@ export type Remark = {
 	readonly to: number;
 };
 
-/** The theme in use, and writing its colors into a text; `undefined`: the text can't be read. */
-export type Fill = { readonly name: string; readonly fill: (text: string) => string | undefined };
-
 export type OverrideChecks = {
 	/** What a text says that isn't used. For one that can't be read at all, nothing: its reader has told that. */
 	readonly check: (text: string) => readonly Remark[];
-	/** A hook; `undefined`: no theme is in use. */
-	readonly useFill: () => Fill | undefined;
+	/** A hook: the name of the theme in use; `undefined`: there is none. */
+	readonly useThemeName: () => string | undefined;
 	/** A hook: the two groups with every name they can have, for an editor to offer and explain. */
 	readonly useShape: () => Group;
 };

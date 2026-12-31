@@ -1,4 +1,4 @@
-// The theme's colors written into the text: nothing looks different, and what was there stays.
+// The theme's colors filled into the person's text: nothing looks different, and only what they change is kept.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { sheetFor } from "../../src/apply/css.ts";
@@ -11,52 +11,94 @@ import { ABYSS } from "../fixtures/abyss.ts";
 
 const read = readTheme(JSON.stringify(ABYSS));
 assert.ok(read.kind === "theme");
-const { palette, editor, terminal } = read;
-const theme = { palette, editor, terminal };
-const fill = (text: string, from: Parameters<typeof filledIn>[1] = theme) =>
-	filledIn(text, from, "Abyss", ["Abyss"]) ?? assert.fail();
-const look = (text: string, from = theme) => {
+const { palette } = read;
+const fill = (saved: string) => filledIn(saved, { colors: read, names: ["Abyss"] });
+const look = (text: string) => {
 	const { overrides, problems, broken } = readOverrides(text);
 	assert.deepEqual([problems, broken], [[], undefined], text);
-	return sheetFor({ dark: withOverrides(from, ["Abyss"], overrides), light: undefined });
+	return sheetFor({ dark: withOverrides(read, ["Abyss"], overrides), light: undefined });
 };
+const NAMES = [...Object.keys(COLOR_KEYS), ...Object.keys(TOKEN_KEYS)];
 
-it("writes every color there is, and changes nothing by it", () => {
-	const text = fill("");
-	assert.equal(look(text), look(""));
-	for (const name of [...Object.keys(COLOR_KEYS), ...Object.keys(TOKEN_KEYS)])
-		assert.ok(text.includes(`"${name}": "#`));
-	assert.ok(readOverrides(text).overrides.length > 35, text);
-	assert.equal(fill(text), text);
-	// One changed shows.
-	const changed = text.replace(`"editor.background": "${palette.background}"`, `"editor.background": "#123456"`);
-	assert.ok(look(changed).includes("--semantic-color-background-canvas:#123456"));
-});
-
-it("keeps what is written, and writes the rest as it looks now", () => {
-	const text = `{
+const MINE = `{
 	// Mine
-	"chat.fontSize": 14,
 	"workbench.colorCustomizations": {
 		"editor.background": "#101010", // everywhere
 		"[ABYSS]": {
-			"focusBorder": "#ff0000"
+			// Warmer
+			"focusBorder": "#ff0000",
 		},
+		"[Other]": { "foreground": "#eeeeee" },
 	},
 }
 `;
-	const next = fill(text);
-	for (const kept of ["// Mine", '"chat.fontSize": 14', "// everywhere", '"focusBorder": "#ff0000"'])
-		assert.ok(next.includes(kept), next);
-	assert.equal(next.split('"focusBorder"').length, 2);
-	assert.match(next, /"\[ABYSS\]": \{[^}]*"editor.background": "#101010"/);
-	assert.ok(next.includes('"[Abyss]": {\n\t\t\t"comments"'), next);
-	const drawn = (each: string) =>
-		sheetFor({ dark: withOverrides(theme, ["Abyss"], readOverrides(each).overrides), light: undefined });
-	assert.equal(drawn(next), drawn(text));
+
+it("fills in every color there is, and changes nothing by it", () => {
+	for (const saved of ["", MINE]) {
+		const { text, own } = fill(saved);
+		assert.equal(look(text), look(saved));
+		for (const name of NAMES) assert.ok(text.includes(`"${name}": "#`), name);
+		assert.equal(own(text).kept, saved);
+	}
+	assert.deepEqual(fill("").own(fill("").text).at, []);
+	// What was there stays, with its comments, and nothing is there twice.
+	const { text, own } = fill(MINE);
+	for (const part of ["// Mine", "// everywhere", "// Warmer", '"[Other]"']) assert.ok(text.includes(part), text);
+	assert.equal(text.split('"focusBorder"').length, 2);
+	const lines = own(text).at?.map((at) => text.slice(at, text.indexOf(":", at)));
+	assert.deepEqual(lines, ['"editor.background"', '"focusBorder"', '"foreground"']);
 });
 
-it("leaves a text alone that can't be read", () => {
-	assert.equal(filledIn("{ no", theme, "Abyss", ["Abyss"]), undefined);
-	assert.equal(filledIn("", theme, "A [b]", ["A [b]"]), undefined);
+it("keeps the one color that is changed, and none once it is changed back", () => {
+	const { text, own } = fill("");
+	const line = `"editor.background": "${palette.background}"`;
+	const changed = text.replace(line, '"editor.background": "#123456"');
+	assert.equal(
+		own(changed).kept,
+		'{\n\t"workbench.colorCustomizations": {\n\t\t"[Abyss]": {\n\t\t\t"editor.background": "#123456",\n\t\t},\n\t}\n}\n',
+	);
+	assert.deepEqual(own(changed).at, [changed.indexOf('"editor.background"')]);
+	assert.ok(look(own(changed).kept).includes("--semantic-color-background-canvas:#123456"));
+	assert.equal(own(changed.replace("#123456", palette.background.toUpperCase())).kept, "");
+	// Taken out, or a comment added and taken out again.
+	assert.equal(own(text.replace(`${line},`, "")).kept, "");
+	// Filled in anew, the parts that follow the page's color are not changes either, but one changed from that is.
+	const again = fill(own(changed).kept);
+	assert.equal(again.own(`${again.text}\n`).kept.trim(), own(changed).kept.trim());
+	const apart = again.text.replace(/"terminal.background": "#\w+"/, '"terminal.background": "#000001"');
+	assert.ok(again.own(apart).kept.includes('"terminal.background": "#000001"'));
+	assert.equal(again.own(apart).at?.length, 2);
+	// Put back to the theme's own.
+	assert.equal(again.own(again.text.replace("#123456", palette.background)).kept, "");
+});
+
+it("keeps what the person wrote themselves", () => {
+	const { text, own } = fill(MINE);
+	const next = own(text.replace("#ff0000", "#00ff00")).kept;
+	assert.equal(next, MINE.replace("#ff0000", "#00ff00"));
+	assert.equal(own(text.replace('"focusBorder": "#ff0000",', "")).kept.replace(/\s/g, "").includes("//Warmer"), true);
+	// A mistake, a comment and a color for every theme, written among the filled-in ones.
+	const more = text.replace(
+		'"[Other]"',
+		'// All\n\t\t"foreground": "#abcdef",\n\t\t"foregroun": "#fff",\n\t\t"[Other]"',
+	);
+	for (const part of ["// All", '"foreground": "#abcdef"', '"foregroun"']) assert.ok(own(more).kept.includes(part));
+	// A color that also changes others, without its slashes.
+	const [, both = ""] = /\t\/\/ ("[\w.]+": "#\w+",)/.exec(text) ?? [];
+	assert.notEqual(both, "");
+	assert.ok(own(text.replace(`// ${both}`, both)).kept.includes(both));
+});
+
+it("leaves a text alone that can't be filled in", () => {
+	for (const [saved, theme] of [
+		["{ no", { colors: read, names: ["Abyss"] }],
+		["", { colors: read, names: ["A [b]"] }],
+		[MINE, undefined],
+	] as const) {
+		const { text, own } = filledIn(saved, theme);
+		assert.equal(text, saved);
+		assert.equal(own("{ x").kept, "{ x");
+	}
+	// Broken while it is written.
+	assert.equal(fill("").own("{ x").kept, "{ x");
 });

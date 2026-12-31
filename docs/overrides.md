@@ -1,7 +1,14 @@
 # Your own colors
 
-Change single colors of a theme, in the form of VS Code's settings. Under **Settings → Preferences → Themes → Edit
-current theme**, write for example:
+Change single colors of a theme, in the form of VS Code's settings: **Settings → Preferences → Themes → Edit current
+theme**. All the colors of the theme in use are there. Change one and press **Save**.
+
+![Changing a theme's colors as JSON beside a session, with color names suggested](images/colors.png)
+
+- Only what you change is saved, marked by a line before it. Put the old color back or delete the line, and the theme's own
+  is back. **Reset** takes all your changes away.
+- A color that would change others too is a comment: remove its slashes to use it.
+- You can also write colors for every theme, or for another by its name:
 
 ```jsonc
 {
@@ -19,12 +26,6 @@ current theme**, write for example:
 }
 ```
 
-![Changing a theme's colors as JSON beside a session, with color names suggested](images/colors.png)
-
-**Load Current Theme JSON** writes all the colors of the theme in use, for that theme alone, to change from there. What you
-wrote stays. Nothing looks different until you change one and press **Save**. A color that would change something just by
-being written is a comment: remove its slashes to use it.
-
 - The editor offers names, your themes and colors as you type, or with Control+Space, and says what each is for. The square
   before a color opens a color picker. Tab indents: to leave with Tab, press Control+M first.
 - They need a theme in use: Pi Roam's own colors can't be changed this way.
@@ -32,7 +33,6 @@ being written is a comment: remove its slashes to use it.
   matter. `[Nord][Dracula Theme]` is for two.
 - Colors are `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`. They are used as you write them, also where that is hard to read.
   A see-through one is mixed with what lies behind it.
-- The theme itself isn't changed. Take a color away, and the theme's own is back.
 - What is worked out from a color follows it, such as a button under the pointer. Parts that have the page's background or
   text color follow those two.
 - Names and values that can't be used are underlined, and listed under the text. The rest still works.

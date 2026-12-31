@@ -20,6 +20,9 @@ export function ThemesSection({ piece, onPiece }: PreferenceSectionProps) {
 	return <Pages go={route.go} inDialog view={route.value} />;
 }
 
+/** Those with an editor: as high as what holds them, so its buttons stay in view. */
+const FULL: readonly View[] = ["colors", "add"];
+
 /** The same beside the chat, as a tab. */
 export function ThemesPaneView({ route }: SidePartProps<View>) {
 	return (
@@ -48,7 +51,7 @@ function Pages({ view, go, inDialog }: PagesProps) {
 		});
 	}, [view, narrow]);
 	return (
-		<div data-themes-page={view} ref={root}>
+		<div className={FULL.includes(view) ? styles.full : undefined} data-themes-page={view} ref={root}>
 			<Page go={go} inDialog={inDialog} key={view} view={view} />
 		</div>
 	);

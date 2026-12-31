@@ -1,15 +1,7 @@
 // The first page: what is in use now, each with the way to change it. It asks no other site for anything.
 
-import { SegmentedControl } from "@earendil-works/elanor-react";
-import {
-	ErrorLine,
-	PickRow,
-	RowHeading,
-	RowList,
-	useAction,
-	useMessages,
-	ValueRow,
-} from "@earendil-works/pi-roam/v1/web";
+import { Heading, SegmentedControl } from "@earendil-works/elanor-react";
+import { ErrorLine, PickRow, RowList, useAction, useMessages, ValueRow } from "@earendil-works/pi-roam/v1/web";
 import { Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { type ReactNode, useMemo } from "react";
@@ -41,7 +33,7 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 		<div>
 			{inDialog ? <BesideRow /> : null}
 			<section>
-				<RowHeading>{t("colors")}</RowHeading>
+				<PartTitle>{t("colors")}</PartTitle>
 				<RowList>
 					<ModeRow />
 					<ThemeRow go={go} mode="dark" />
@@ -51,7 +43,7 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 				</RowList>
 			</section>
 			<section>
-				<RowHeading>{t("icons")}</RowHeading>
+				<PartTitle>{t("icons")}</PartTitle>
 				<RowList>
 					<IconsRow go={go} kind="file" />
 					<IconsRow go={go} kind="interface" />
@@ -66,6 +58,15 @@ export function StartPage({ go, inDialog }: StartPageProps) {
 				</RowList>
 			</section>
 		</div>
+	);
+}
+
+/** As in Pi Roam Styles: below the settings' own title. */
+function PartTitle({ children }: { readonly children: string }) {
+	return (
+		<Heading className={styles.partTitle} level={4} size={5}>
+			{children}
+		</Heading>
 	);
 }
 

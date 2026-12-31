@@ -95,8 +95,7 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 - On the page, the registry `cj.themes.override-checker`, version 1, has the following. It has no value while Themes is off.
    - `check(text)`: what in a text isn't used. Each has its `line`, `from` and `to` (its place in the text), and a `text` as
      message data.
-   - `useFill()`, a hook: the `name` of the theme in use, and `fill(text)`, the text with its colors written in
-     (`undefined`: it can't be read).
+   - `useThemeName()`, a hook: the name of the theme in use (`undefined`: there is none).
    - `useShape()`, a hook: what the text can say, for an editor to offer and explain. Its form is `Group` in
      `src/json-editor/shape.ts`: plain data, with each name, what it is for, facts about it, and the values to offer.
 
@@ -114,6 +113,10 @@ nothing of either: it gets a text, its mistakes and a shape (`shape.ts`).
 - It reads the text with a few lines of its own (`tokens.ts`), as CodeMirror's JSON has no comments or trailing commas.
 - A plugin can't load code later: Pi Roam's build refuses `import()`. So the editor is in the page from the start, with
   about 377 KB (123 KB compressed).
+- It is as high as its column leaves it, and scrolls. A page with one is as high as what holds it (`full` in
+  `themes-section.module.css`), so its buttons stay in view.
+- `use-filled.ts` shows more than is saved: the theme's colors are filled in, and only what the person changes is kept
+  (`src/overrides/fill.ts`). Their lines are marked (`own-lines.ts`).
 - What each color is for is in `src/messages.ts` and `docs/overrides.md`, which a test compares.
 
 ## File icons

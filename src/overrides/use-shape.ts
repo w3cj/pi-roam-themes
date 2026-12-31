@@ -8,7 +8,7 @@ import { useSaved } from "../library/use-saved.ts";
 import { messages } from "../messages.ts";
 import type { ThemeEntry } from "../palette.ts";
 import { shapeOf } from "./shape.ts";
-import { useThemeInUse } from "./use-fill.ts";
+import { useThemeInUse } from "./theme-in-use.ts";
 
 const NONE: readonly ThemeEntry[] = [];
 

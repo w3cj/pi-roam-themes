@@ -1,40 +1,93 @@
-// The colors of a theme written into the person's text, to change from there. What is written looks as it did: a color
-// that would change something by being set, such as one name for two colors, is written as a comment.
+// The person's text of colors with those of a theme filled in, and what of it is their own again. A color is filled in as
+// it is drawn, so nothing looks different by it; one that would change something by being set, such as one name for two
+// colors, is filled in as a comment.
 
 import { sheetFor } from "../apply/css.ts";
-import { groupIn, withMember, writtenIn } from "../json/edit.ts";
-import { membersOf } from "../json/read.ts";
+import type { Filled } from "../json-editor/use-filled.ts";
+import { groupIn, withLines, withMember, withoutMembers, writtenIn } from "../json/edit.ts";
+import type { Member } from "../json/read.ts";
 import { actionOf, type DrawnColors, lineOf, type ThemeColors } from "../palette.ts";
 import { withOverrides } from "./apply.ts";
 import { COLOR_KEYS, type Sets, TOKEN_KEYS } from "./keys.ts";
 import { COLORS, type Override, readOverrides, TOKENS } from "./read.ts";
 
 const NOTE = "// These also change other parts. Remove the slashes to use one.";
+const GROUPS = [
+	[COLORS, COLOR_KEYS],
+	[TOKENS, TOKEN_KEYS],
+] as const;
 
-/**
- * `text` with the colors of `theme` in its groups for the one called `name`, those there left as they are; `names`: all
- * it is called. `undefined`: the text can't be read, or the name can't be written.
- */
-export function filledIn(text: string, theme: ThemeColors, name: string, names: readonly string[]): string | undefined {
-	const { overrides, broken } = readOverrides(text);
-	if (broken !== undefined || /[[\]]/.test(name)) return undefined;
-	const look = (more: readonly Override[]) =>
-		sheetFor({ dark: withOverrides(theme, names, [...overrides, ...more]), light: undefined });
-	const drawn = withOverrides(theme, names, overrides);
-	const now = look([]);
-	return [
-		{ group: COLORS, keys: COLOR_KEYS },
-		{ group: TOKENS, keys: TOKEN_KEYS },
-	].reduce((all, { group, keys }) => {
-		const colors = Object.entries(keys).flatMap(([key, sets]) => {
-			const color = colorOf(sets, drawn);
-			return color === undefined ? [] : [{ key, color, same: look([{ sets, color }]) === now }];
-		});
-		return withGroup(all, group, name, colors);
-	}, text);
+/** A theme with what it is called: the name its part of the text has first. */
+export type NamedTheme = { readonly colors: ThemeColors; readonly names: readonly [string, ...string[]] };
+
+/** `saved` filled in with `theme`; as it is without one, or where it can't be read or the name can't be written. */
+export function filledIn(saved: string, theme: NamedTheme | undefined): Filled {
+	if (theme === undefined || /[[\]]/.test(theme.names[0]) || readOverrides(saved).broken !== undefined)
+		return { text: saved, own: (text) => ({ kept: text, at: [] }) };
+	const part = `[${theme.names[0]}]`;
+	/** By group and name, the color there is without the theme's own part saying one. */
+	const standard = new Map<string, string>();
+	const comments = new Set([NOTE]);
+	const text = GROUPS.reduce((all, [group, keys]) => {
+		const there = partIn(all, group, part);
+		const known = new Set(groupIn(there)?.members.map(({ name }) => name));
+		const plain = drawing(all, theme);
+		const lines: string[] = [];
+		const notes: string[] = [];
+		for (const [name, sets] of Object.entries(keys)) {
+			const { color, same } = known.has(name)
+				? drawing(withPart(all, group, part, withoutNames(there, [name])), theme)(sets)
+				: plain(sets);
+			if (color === undefined) continue;
+			const line = `${JSON.stringify(name)}: ${JSON.stringify(color)},`;
+			if (same) standard.set(`${group} ${name}`, color.toLowerCase());
+			else comments.add(`// ${line}`);
+			if (!known.has(name)) (same ? lines : notes).push(same ? line : `// ${line}`);
+		}
+		const more = notes.length === 0 ? lines : [...lines, NOTE, ...notes];
+		return withPart(all, group, part, there === "" || isEmpty(there) ? newPart(more) : withLines(there, more));
+	}, saved);
+
+	/** Whether `member` of the theme's part of `group` is as it was filled in. */
+	const isFilled = (group: string, { name, value }: Member) =>
+		value.kind === "plain" && String(value.value).toLowerCase() === standard.get(`${group} ${name}`);
+	const own = (now: string) => {
+		if (readOverrides(now).broken !== undefined) return { kept: now, at: undefined };
+		const at = placesIn(now).flatMap(({ group, block, member }) =>
+			isPart(block, part) && isFilled(group, member) ? [] : [member.start],
+		);
+		if (now === text) return { kept: saved, at };
+		const kept = GROUPS.reduce((all, [group]) => {
+			const there = partIn(all, group, part);
+			if (there === "") return all;
+			const uncommented = there
+				.split("\n")
+				.filter((line) => !comments.has(line.trim()))
+				.join("\n");
+			return withPart(
+				all,
+				group,
+				part,
+				withoutMembers(uncommented, (member) => isFilled(group, member)),
+			);
+		}, now);
+		return { kept: isEmpty(kept) || kept.trim() === "" ? "" : kept, at };
+	};
+	return { text, own };
 }
 
-type Written = { readonly key: string; readonly color: string; readonly same: boolean };
+/** Tells what color something has with `text`, and whether all stays the same when the theme's part says that color. */
+function drawing(text: string, { colors, names }: NamedTheme) {
+	const { overrides } = readOverrides(text);
+	const drawn = withOverrides(colors, names, overrides);
+	const sheet = (more: readonly Override[]) =>
+		sheetFor({ dark: withOverrides(colors, names, [...overrides, ...more]), light: undefined });
+	const now = sheet([]);
+	return (sets: Sets) => {
+		const color = colorOf(sets, drawn);
+		return { color, same: color !== undefined && sheet([{ sets, color }]) === now };
+	};
+}
 
 /** The color a theme has for what `sets` says. */
 export function colorOf(sets: Sets, { palette, editor, terminal, given }: DrawnColors): string | undefined {
@@ -46,29 +99,45 @@ export function colorOf(sets: Sets, { palette, editor, terminal, given }: DrawnC
 	return typeof sets.terminal === "number" ? terminal.ansi[sets.terminal] : terminal[sets.terminal];
 }
 
-function withGroup(text: string, group: string, name: string, colors: readonly Written[]): string {
-	const all = writtenIn(text, group) ?? "";
-	const members = groupIn(all)?.members ?? [];
-	const own = members.findLast((member) => member.name.toLowerCase() === `[${name}]`.toLowerCase());
-	const block = own === undefined ? "" : all.slice(own.value.start, own.value.end);
-	const there = groupIn(block);
-	if (own !== undefined && there !== undefined && there.members.length > 0) {
-		const known = membersOf(there);
-		const more = colors.filter(({ key, same }) => same && !known.has(key));
-		const next = more.reduce((written, { key, color }) => withMember(written, key, JSON.stringify(color)), block);
-		return withMember(text, group, withMember(all, own.name, next));
-	}
-	const line = ({ key, color }: Written) => `${JSON.stringify(key)}: ${JSON.stringify(color)},`;
-	const others = colors.filter(({ same }) => !same);
-	const lines = [
-		...colors.filter(({ same }) => same).map(line),
-		...(others.length === 0 ? [] : [NOTE, ...others.map((each) => `// ${line(each)}`)]),
-	];
-	const written = `{\n${lines.map((each) => `\t\t\t${each}\n`).join("")}\t\t}`;
-	const key = own?.name ?? `[${name}]`;
-	return withMember(
-		text,
-		group,
-		members.length === 0 ? `{\n\t\t${JSON.stringify(key)}: ${written},\n\t}` : withMember(all, key, written),
-	);
+/** Capitals don't matter in a theme's name. */
+const isPart = (name: string | undefined, part: string) => name?.toLowerCase() === part.toLowerCase();
+const isEmpty = (text: string) => /^\s*\{\s*\}\s*$/.test(text);
+
+type Place = { readonly group: string; readonly block?: string; readonly member: Member };
+
+/** Every color in `text`, with the theme's part it is in, if any. */
+function placesIn(text: string): readonly Place[] {
+	const { members } = groupIn(text) ?? { members: [] };
+	return members.flatMap(({ name: group, value }) => {
+		if (value.kind !== "object" || !GROUPS.some(([each]) => each === group)) return [];
+		return value.members.flatMap((member): Place[] =>
+			member.name.startsWith("[") && member.value.kind === "object"
+				? member.value.members.map((inside) => ({ group, block: member.name, member: inside }))
+				: [{ group, member }],
+		);
+	});
 }
+
+/** The part called `part` of `group` as it is written; empty: there is none. */
+function partIn(text: string, group: string, part: string): string {
+	const colors = writtenIn(text, group) ?? "";
+	const own = groupIn(colors)?.members.findLast(({ name }) => isPart(name, part));
+	return own?.value.kind === "object" ? colors.slice(own.value.start, own.value.end) : "";
+}
+
+/** `text` with `written` as that part. One with nothing in it goes, and so does a group left with nothing. */
+function withPart(text: string, group: string, part: string, written: string): string {
+	const colors = writtenIn(text, group) ?? "{}";
+	const name = groupIn(colors)?.members.findLast((member) => isPart(member.name, part))?.name ?? part;
+	const next = isEmpty(written)
+		? withoutNames(colors, [name])
+		: isEmpty(colors)
+			? `{\n\t\t${JSON.stringify(part)}: ${written},\n\t}`
+			: withMember(colors, name, written);
+	return isEmpty(next) ? withoutNames(text, [group]) : withMember(text, group, next);
+}
+
+const withoutNames = (text: string, names: readonly string[]) =>
+	withoutMembers(text, ({ name }) => names.includes(name));
+
+const newPart = (lines: readonly string[]) => `{\n${lines.map((line) => `\t\t\t${line}\n`).join("")}\t\t}`;

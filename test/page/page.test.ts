@@ -643,10 +643,12 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 		await says("Line 6: “focusBorder” must be a color");
 		await press(browser, "Save");
 		await browser.wait(`${CANVAS} === "rgb(16, 32, 48)"`);
+		// The text stays as it was, and is filled in when it is opened again.
+		assert.equal(await browser.evaluate(`${editor.text}.includes("errorForeground")`), false);
 		await shot(browser, "overrides");
 		await browser.reload();
 		assert.equal(await browser.evaluate(CANVAS), "rgb(16, 32, 48)");
-		await browser.wait(`${editor.text}.includes("// Mine")`);
+		await browser.wait(`${editor.text}.includes("// Mine") && ${editor.text}.includes("errorForeground")`);
 		await press(browser, "Reset");
 		await browser.wait(
 			`document.querySelectorAll("button").length > 0 && document.body.textContent.includes("Remove your color changes?")`,
@@ -655,7 +657,7 @@ it("lays the person's own colors over the theme, says what is wrong, and takes t
 			`[...document.querySelectorAll("button")].filter((e) => e.textContent === "Reset").at(-1).click()`,
 		);
 		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
-		await browser.wait(`${editor.text} === ""`);
+		await browser.wait(`!${editor.text}.includes("// Mine") && ${editor.text}.includes('"[Reef]"')`);
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
 	} finally {
@@ -681,9 +683,26 @@ it("offers colors and themes while typing, and changes a color with the picker",
 		await browser.wait(`${CANVAS} === "rgb(40, 42, 54)"`);
 		await back(browser);
 		await openRow(browser, "colors");
+		// The theme's colors are there. One changed is marked and saved, and the page doesn't scroll for the rest.
+		await browser.wait(`${editor.text}.includes('"[Reef]"')`);
+		const own = `[...${editor.root}.querySelectorAll(".cm-own")].map((line) => line.textContent.trim()).join()`;
+		assert.equal(await browser.evaluate(own), "");
+		const pick = async (color: string) =>
+			browser.evaluate(
+				`((input) => { input.value = "${color}"; input.dispatchEvent(new Event("change")); })(${editor.root}.querySelector(".cm-swatch input"))`,
+			);
+		await pick("#102030");
+		await browser.wait(`${own} === '"editor.background": "#102030",'`);
+		await press(browser, "Save");
+		await browser.wait(`${CANVAS} === "rgb(16, 32, 48)"`);
+		assert.equal(await browser.evaluate(own), '"editor.background": "#102030",');
+		const save = `[...document.querySelectorAll("[data-color-overrides] button")].find((e) => e.textContent === "Save").getBoundingClientRect()`;
+		assert.ok(await browser.evaluate(`${save}.bottom <= innerHeight && ${save}.top > innerHeight / 2`));
+
 		// The brace is closed, and the line under it stands in.
-		await browser.wait(`${editor.content}?.isContentEditable === true`);
-		await browser.evaluate(`${editor.content}.focus()`);
+		await write(browser, "[data-color-overrides]", " ");
+		await pressKey(browser, "Backspace", 8);
+		await reads("");
 		await typeKeys(browser, "{");
 		await browser.enter();
 		await reads("{\n\t\n}");
@@ -708,23 +727,13 @@ it("offers colors and themes while typing, and changes a color with the picker",
 			`{\n\t"workbench.colorCustomizations": {\n\t\t"editor.background": "${color}",\n\t},\n}`;
 		await reads(text("#282a36"));
 
-		const input = `${editor.root}.querySelector(".cm-swatch input")`;
-		await browser.evaluate(
-			`((input) => { input.value = "#102030"; input.dispatchEvent(new Event("change")); })(${input})`,
-		);
+		await pick("#102030");
 		await reads(text("#102030"));
 		await browser.evaluate(`${editor.content}.focus()`);
 		await pressKey(browser, "z", 90, { modifiers: process.platform === "darwin" ? 4 : 2 });
 		await reads(text("#282a36"));
 
-		// A theme's colors are one step to take back.
 		await write(browser, "[data-color-overrides]", "{}");
-		await browser.wait(`${editor.text} === "{}"`);
-		await browser.click("[data-fill-colors]");
-		await browser.wait(`${editor.text}.includes('"[Reef]"')`);
-		await browser.evaluate(`${editor.content}.focus()`);
-		await pressKey(browser, "z", 90, { modifiers: process.platform === "darwin" ? 4 : 2 });
-		await reads("{}");
 		// Tab indents, and leaves after Control+M.
 		await pressKey(browser, "Tab", 9);
 		await reads("\t{}");

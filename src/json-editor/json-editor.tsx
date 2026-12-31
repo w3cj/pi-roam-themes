@@ -3,7 +3,7 @@
 //
 // Pi Roam Styles and Themes each have this same folder.
 
-import { type CSSProperties, type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
+import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { Mark } from "./marks.ts";
 import { type Editor, openEditor, type Words } from "./open.ts";
 import type { Shape } from "./shape.ts";
@@ -13,6 +13,7 @@ export type JsonEditorHandle = {
 	readonly select: (from: number, to: number) => void;
 };
 
+/** It takes the height there is in the column it stands in, and scrolls. */
 export function JsonEditor({
 	ref,
 	text,
@@ -23,7 +24,7 @@ export function JsonEditor({
 	words,
 	disabled = false,
 	invalid,
-	lines,
+	own,
 }: {
 	readonly ref?: Ref<JsonEditorHandle>;
 	readonly text: string;
@@ -37,8 +38,8 @@ export function JsonEditor({
 	readonly words: Words;
 	readonly disabled?: boolean;
 	readonly invalid: boolean;
-	/** How many lines it is high: at least, and before it scrolls. */
-	readonly lines: { readonly least: number; readonly most: number };
+	/** Places in `text` that are the person's own, among more that was filled in, to mark; `undefined`: the marks stay. */
+	readonly own?: readonly number[] | undefined;
 }) {
 	const host = useRef<HTMLDivElement>(null);
 	const editor = useRef<Editor>(undefined);
@@ -66,6 +67,9 @@ export function JsonEditor({
 		[label, leave, pick, disabled, invalid],
 	);
 	useLayoutEffect(() => editor.current?.mark(text, marks), [text, marks]);
+	useLayoutEffect(() => {
+		if (own !== undefined) editor.current?.tell(text, own);
+	}, [text, own]);
 	useImperativeHandle(ref, () => ({ select: (from, to) => editor.current?.select(from, to) }), []);
 	return (
 		<div
@@ -73,7 +77,6 @@ export function JsonEditor({
 			data-invalid={invalid ? "" : undefined}
 			data-json-editor=""
 			ref={host}
-			style={{ "--least": lines.least, "--most": lines.most } as CSSProperties}
 		/>
 	);
 }

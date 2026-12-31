@@ -3,10 +3,13 @@
 
 const CSS = `
 :host {
+	/* As high as the column it stands in leaves it, whatever is in it. */
+	flex: 1 1 0;
+	contain: size;
+	min-block-size: 10rem;
 	display: block;
 	box-sizing: border-box;
 	inline-size: 100%;
-	min-inline-size: 0;
 	overflow: hidden;
 	color: var(--semantic-color-text-primary);
 	background: var(--semantic-color-background-fill-secondary);
@@ -21,21 +24,21 @@ const CSS = `
 :host([data-invalid]:focus-within) { outline-color: var(--semantic-color-focus-halo-negative); }
 :host([data-disabled]) { opacity: var(--semantic-number-opacity-disabled); }
 
-:host .cm-editor { background: transparent; outline: none; }
-:host .cm-editor .cm-scroller {
-	max-block-size: min(calc(var(--most) * 1lh + 1rem), 70dvh);
-	overflow: auto;
-}
+:host .cm-editor { block-size: 100%; background: transparent; outline: none; }
+:host .cm-editor .cm-scroller { overflow: auto; overscroll-behavior: contain; }
 :host .cm-editor .cm-scroller, :host .cm-editor .cm-content, :host .cm-editor .cm-line, .layer .cm-completionLabel {
 	font: var(--semantic-typography-code-primary);
 }
 :host .cm-editor .cm-content {
-	min-block-size: calc(var(--least) * 1lh + 1rem);
+	min-block-size: 100%;
+	box-sizing: border-box;
 	padding-block: 0.5rem;
 	caret-color: var(--semantic-color-text-primary);
 }
 /* A long name breaks at the line's end, and not after its indent. */
 :host .cm-editor .cm-line { padding-inline: 0.25rem 0.5rem; word-break: break-all; }
+/* The person's own lines, among those filled in. */
+:host .cm-editor .cm-own { box-shadow: inset 2px 0 var(--semantic-color-text-link); }
 :host .cm-editor .cm-gutters {
 	color: var(--semantic-color-text-secondary);
 	background: transparent;

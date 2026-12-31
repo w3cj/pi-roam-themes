@@ -13,7 +13,7 @@ import { Picked } from "./library/library.ts";
 import { messages } from "./messages.ts";
 import { OverrideChecker } from "./overrides/contract.ts";
 import { remarksOn } from "./overrides/remarks.ts";
-import { useFill } from "./overrides/use-fill.ts";
+import { useThemeName } from "./overrides/theme-in-use.ts";
 import { useShape } from "./overrides/use-shape.ts";
 import { changeIcon } from "./row-icons/action.ts";
 import { RowIconHold } from "./row-icons/row-icon-hold.tsx";
@@ -63,6 +63,6 @@ export default defineFacet((host, self) => {
 	]);
 	command(self, OpenBeside);
 	host.serve(OverrideChecker, { compose: (table) => table[0]?.value });
-	self.contribute(OverrideChecker, { check: remarksOn, useFill, useShape });
+	self.contribute(OverrideChecker, { check: remarksOn, useThemeName, useShape });
 	self.contribute(Translations, messages.translations);
 });
