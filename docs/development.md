@@ -115,6 +115,8 @@ nothing of either: it gets a text, its mistakes and a shape (`shape.ts`).
   about 377 KB (123 KB compressed).
 - It is as high as its column leaves it, and scrolls. A page with one is as high as what holds it (`full` in
   `themes-section.module.css`), so its buttons stay in view.
+- A long line goes on under its own indent and a little further in (`wrap.ts`). It breaks after spaces only, unless a word
+  is longer than the line.
 - `use-filled.ts` shows more than is saved: the theme's colors are filled in, and only what the person changes is kept
   (`src/overrides/fill.ts`). Their lines are marked (`own-lines.ts`).
 - What each color is for is in `src/messages.ts` and `docs/overrides.md`, which a test compares.

@@ -46,6 +46,7 @@ import { placeIn } from "./place.ts";
 import { nameAt, type Shape } from "./shape.ts";
 import { structure } from "./structure.ts";
 import { saidBy } from "./tokens.ts";
+import { wrapping } from "./wrap.ts";
 
 /** The editor's own words, in the reader's language. */
 export type Words = {
@@ -111,7 +112,7 @@ export function openEditor(
 				history(),
 				lineNumbers(),
 				foldGutter({ markerDOM: foldMark }),
-				EditorView.lineWrapping,
+				wrapping,
 				structure,
 				indentOnInput(),
 				bracketMatching(),

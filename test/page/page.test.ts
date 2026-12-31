@@ -699,6 +699,15 @@ it("offers colors and themes while typing, and changes a color with the picker",
 		const save = `[...document.querySelectorAll("[data-color-overrides] button")].find((e) => e.textContent === "Save").getBoundingClientRect()`;
 		assert.ok(await browser.evaluate(`${save}.bottom <= innerHeight && ${save}.top > innerHeight / 2`));
 
+		// In little room a color goes on the next row as a whole, with its square, further in than its name.
+		await browser.evaluate(`document.querySelector("[data-color-overrides]").style.inlineSize = "16rem"`);
+		await browser.wait(`(() => {
+			const line = [...${editor.root}.querySelectorAll(".cm-line")].find((e) => e.textContent.includes('"editor.background"'));
+			const [name, square, color] = [".cm-name", ".cm-swatch", ".cm-string"].map((each) => line.querySelector(each).getClientRects());
+			return color.length === 1 && square[0].top > name[0].bottom && color[0].left > square[0].left && square[0].left > name[0].left && square[0].bottom > color[0].top;
+		})()`);
+		await browser.evaluate(`document.querySelector("[data-color-overrides]").style.inlineSize = ""`);
+
 		// The brace is closed, and the line under it stands in.
 		await write(browser, "[data-color-overrides]", " ");
 		await pressKey(browser, "Backspace", 8);

@@ -35,8 +35,19 @@ const CSS = `
 	padding-block: 0.5rem;
 	caret-color: var(--semantic-color-text-primary);
 }
-/* A long name breaks at the line's end, and not after its indent. */
-:host .cm-editor .cm-line { padding-inline: 0.25rem 0.5rem; word-break: break-all; }
+/* A line goes on further in (wrap.ts). It breaks after spaces, and inside a word only where that is longer than the line;
+ * never before or after its square, which is no text. */
+:host .cm-editor .cm-line {
+	padding-inline: calc(0.25rem + var(--hang, 0ch)) 0.5rem;
+	text-indent: calc(-1 * var(--hang, 0ch));
+	word-break: normal;
+	overflow-wrap: anywhere;
+	white-space: pre;
+}
+.cm-line :is(.cm-gap, .cm-name, .cm-string, .cm-number, .cm-keyword, .cm-comment) { white-space: break-spaces; }
+/* A place to break that is still inside. */
+.cm-gap::after { content: "\\200b\\2060"; }
+.cm-joined::after { content: "\\2060"; }
 /* The person's own lines, among those filled in. */
 :host .cm-editor .cm-own { box-shadow: inset 2px 0 var(--semantic-color-text-link); }
 :host .cm-editor .cm-gutters {
