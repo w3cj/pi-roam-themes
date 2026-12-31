@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import { bundledThemes } from "shiki/themes";
-import { sheetFor, tokensOf } from "../../src/apply/css.ts";
+import { CHOSEN, sheetFor, tokensOf } from "../../src/apply/css.ts";
 import { contrast, type Hex } from "../../src/color.ts";
 import { readTheme } from "../../src/convert/vscode-theme.ts";
 import { lineOf } from "../../src/palette.ts";
@@ -19,6 +19,12 @@ it("sets only tokens Pi Roam has", () => {
 	const theirs = new Set(readFileSync(tokensFile, "utf8").match(/--semantic-color-[a-z0-9-]+/g));
 	const unknown = Object.keys(tokensOf(palette)).filter((name) => !theirs.has(`--semantic-color-${name}`));
 	assert.deepEqual(unknown, []);
+});
+
+it("knows what Pi Roam calls the one chosen of a few", () => {
+	const elanor = new URL("../../node_modules/@earendil-works/elanor-react/dist/elanor.min.css", import.meta.url);
+	const [, name = ""] = /"([^"]+)"/.exec(CHOSEN) ?? [];
+	assert.ok(readFileSync(elanor, "utf8").includes(`.${name}`));
 });
 
 it("covers the modes with a theme and leaves the other alone", () => {
@@ -58,6 +64,10 @@ it("keeps text readable on its fills, with every theme Shiki bundles", async () 
 			const ratio = contrast(tokens[text] as Hex, tokens[fill] as Hex);
 			assert.ok(ratio >= 4.4, `${name}: ${text} on ${fill}: ${ratio.toFixed(2)}`);
 		};
+		const sheet = sheetFor({ dark: theme, light: undefined });
+		const line = /segmented[^{]*\{[^}]*(#\w{6})\}/.exec(sheet)?.[1] as Hex;
+		for (const ground of [theme.palette.background, theme.palette.raised])
+			assert.ok(contrast(line, ground) >= 3, `${name}: ${line} on ${ground}`);
 		reads("text-on-inverse-fill", "background-fill-inverse");
 		reads("text-on-primary-fill", "background-fill-primary");
 		reads("icon-on-selected-fill", "background-checkbox-selected");

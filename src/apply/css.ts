@@ -19,7 +19,8 @@ export function sheetFor(picked: Readonly<Record<Mode, DrawnColors | undefined>>
 			...Object.entries(pageColors(theme)).map(([name, value]) => `${name}:${value}`),
 		].join(";");
 		// Pi Roam's own two selectors, each with a second `:root` to win over them.
-		const rules = (root: string) => [`${root}{${body}}`, ...terminalPalette(theme, root)].join("\n");
+		const rules = (root: string) =>
+			[`${root}{${body}}`, chosenRule(root, theme.palette), ...terminalPalette(theme, root)].join("\n");
 		return [
 			rules(`:root:root[data-color-scheme="${mode}"]`),
 			`@media (prefers-color-scheme:${mode}){${rules(":root:root:not([data-color-scheme])")}}`,
@@ -27,6 +28,14 @@ export function sheetFor(picked: Readonly<Record<Mode, DrawnColors | undefined>>
 	});
 	return [...modes, terminalRules([picked.dark, picked.light])].filter((rule) => rule !== "").join("\n");
 }
+
+/**
+ * The one chosen of a few beside each other, such as the mode in Themes: Pi Roam only gives it the page's color, which in
+ * many themes is about that of the others. A line in the theme's accent, or near it, shows on both.
+ */
+export const CHOSEN = '[class*="segmented-control-module_item"][data-pressed]';
+const chosenRule = (root: string, { accent, background, raised }: Palette) =>
+	`${root} ${CHOSEN}{box-shadow:inset 0 0 0 1.5px ${legible(accent, [background, raised], 3)}}`;
 
 /** Every token the plugin sets, by its name after `--semantic-color-`. */
 export function tokensOf(p: Palette, given: GivenColors = {}): Readonly<Record<string, string>> {
