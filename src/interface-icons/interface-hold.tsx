@@ -8,6 +8,7 @@ import { useSaved } from "../library/use-saved.ts";
 import { CODICON_SET, PickedInterface } from "./contract.ts";
 import { interfaceCss, wayHere } from "./css.ts";
 import { keepInterface, keptInterface } from "./kept.ts";
+import { shownInterface } from "./shown.ts";
 
 const SETS = ["sets"] as const;
 
@@ -43,6 +44,10 @@ export function InterfaceHold() {
 		};
 	}, [rev, shown, calls, overlap]);
 
+	useLayoutEffect(() => {
+		shownInterface.use(shown?.drawings);
+		return () => shownInterface.use(undefined);
+	}, [shown]);
 	useLayoutEffect(() => {
 		if (shown === undefined) return;
 		const sheet = new IconSheet();

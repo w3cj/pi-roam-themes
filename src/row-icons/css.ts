@@ -8,6 +8,7 @@
 
 import { quoted } from "../icons/css.ts";
 import { MASKED } from "../interface-icons/css.ts";
+import { shownInterface } from "../interface-icons/shown.ts";
 import type { IconColor } from "./contract.ts";
 import { LINE_DRAWINGS } from "./drawings.ts";
 
@@ -71,9 +72,12 @@ export const ROW_DRAWING: readonly string[] = [
  */
 export const SESSIONS_IN = `@media (width>=48rem) and (pointer:fine){:where([data-coding-item-of="place"] [data-coding-item-of="session"]:not(:has(>div>${FOLD}))){--rail-row-start:calc(var(--rail-row-end) + var(--semantic-dimension-space-padding-small) + ${STEP})}}`;
 
+/** A built-in icon as the picked interface icons have it, so the sidebar is of one kind, else its own drawing. */
+export const lineDrawing = (id: string) => shownInterface.drawingOf(id) ?? LINE_DRAWINGS[id];
+
 /** The rule that gives `row` its icon; `undefined`: `look` is of an icon there is no drawing for. */
 export function rowRule({ workspace, session }: Row, look: Look): string | undefined {
-	const path = look.kind === "line" ? LINE_DRAWINGS[look.id] : undefined;
+	const path = look.kind === "line" ? lineDrawing(look.id) : undefined;
 	if (look.kind === "line" && path === undefined) return undefined;
 	const drawn =
 		look.kind === "line"

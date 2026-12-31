@@ -25,8 +25,7 @@ import {
 	RowIcons,
 	type SessionIconsChoice,
 } from "./contract.ts";
-import { COLOR_CSS } from "./css.ts";
-import { LINE_DRAWINGS } from "./drawings.ts";
+import { COLOR_CSS, lineDrawing } from "./css.ts";
 import { givenLook } from "./given.ts";
 import { linesNamed } from "./search.ts";
 import styles from "./picker.module.css";
@@ -121,7 +120,7 @@ export function IconPicker({ row, current, sessions, onClose }: IconPickerProps)
 						>
 							<svg aria-hidden="true" fill="currentColor" viewBox="0 -960 960 960">
 								{/* The space keeps it apart from Pi Roam's own icons, which another set of icons redraws by their start. */}
-								<path d={` ${LINE_DRAWINGS[id]}`} />
+								<path d={` ${lineDrawing(id)}`} />
 							</svg>
 						</button>
 					))}

@@ -3,6 +3,7 @@
 
 import { IconSheet } from "../icons/icon-sheet.ts";
 import { setIcons } from "../icons/set-icons.ts";
+import { shownInterface } from "../interface-icons/shown.ts";
 import { MOST_PICTURES, type RowIcon, type SessionIconsChoice } from "./contract.ts";
 import { type Look, ROW_DRAWING, rowRule, SESSIONS_IN } from "./css.ts";
 import { givenLook } from "./given.ts";
@@ -24,7 +25,7 @@ export class RowDrawer {
 	#ask: AskPictures | undefined;
 	#asking = false;
 	readonly #observer: MutationObserver;
-	readonly #unfollow: () => void;
+	readonly #unfollow: readonly (() => void)[];
 
 	constructor() {
 		const kept = keptRows();
@@ -38,7 +39,7 @@ export class RowDrawer {
 			if (records.some(changesRows)) this.#draw();
 		});
 		this.#observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
-		this.#unfollow = setIcons.subscribe(() => this.#draw());
+		this.#unfollow = [setIcons, shownInterface].map((icons) => icons.subscribe(() => this.#draw()));
 		this.#draw();
 	}
 
@@ -60,7 +61,7 @@ export class RowDrawer {
 
 	stop(): void {
 		this.#observer.disconnect();
-		this.#unfollow();
+		for (const unfollow of this.#unfollow) unfollow();
 		this.#sheet.remove();
 	}
 

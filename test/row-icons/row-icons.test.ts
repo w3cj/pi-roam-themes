@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { iconsNamed } from "../../src/icons/listing.ts";
+import { shownInterface } from "../../src/interface-icons/shown.ts";
 import { ICON_COLORS } from "../../src/row-icons/contract.ts";
 import { COLOR_CSS, rowRule } from "../../src/row-icons/css.ts";
 import { ICON_WORDS } from "../../src/row-icons/icon-words.ts";
@@ -40,4 +41,18 @@ it("lists a set's icons by name, the best first, without the open and light ones
 	assert.deepEqual(titles("rust"), ["rust", "rustfmt", "trust"]);
 	assert.deepEqual(titles("src fold"), ["src folder"]);
 	assert.deepEqual(iconsNamed(icons, "src"), [{ id: 1, title: "src folder" }]);
+});
+
+it("draws an icon as the picked interface icons have it, else its own way", () => {
+	const look = { kind: "line", id: "chat-bubble", color: "default" } as const;
+	const row = { workspace: "a", session: true };
+	const own = rowRule(row, look);
+	shownInterface.use({ comment: "M0 0L9 9Z" });
+	assert.ok(rowRule(row, look)?.includes(encodeURIComponent("M0 0L9 9Z")));
+	// VS Code's where the set has none, and its own where nothing matches.
+	assert.notEqual(rowRule(row, { ...look, id: "lock" }), undefined);
+	const bug = rowRule(row, { ...look, id: "bug-report" });
+	shownInterface.use(undefined);
+	assert.equal(rowRule(row, look), own);
+	assert.equal(rowRule(row, { ...look, id: "bug-report" }), bug);
 });
