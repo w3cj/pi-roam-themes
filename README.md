@@ -41,6 +41,8 @@ it. [More about agents](docs/agents.md)
 Press **Create theme**, give it a name and pick a theme to start from, or Pi Roam's own colors. It's in use right away, with
 all its colors there to change. [More about your own themes](docs/colors.md#your-own-themes)
 
+![Creating a theme from an installed one, or asking an agent for one](docs/images/create.png)
+
 ### Color themes
 
 ![The dark theme page: installed themes on top, and more to find below](docs/images/browse.png)
