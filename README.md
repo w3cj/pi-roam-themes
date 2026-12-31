@@ -1,8 +1,8 @@
 # Themes
 
-Use VS Code's color themes and icons in [Pi Roam](https://pi.dev).
+VS Code's color themes and icons for [Pi Roam](https://pi.dev).
 
-![Installing a VS Code theme in Pi Roam, then changing between 30 of them](docs/images/themes.gif)
+![Installing a VS Code theme, then changing between 30 of them](docs/images/themes.gif)
 
 ## Install
 
@@ -14,7 +14,7 @@ git:github.com/w3cj/pi-roam-themes
 
 Or from a terminal: `pi-roam plugin install git:github.com/w3cj/pi-roam-themes`
 
-Nothing changes until you pick something.
+Nothing changes until you pick something. To go back to how Pi Roam comes, pick **Pi Roam Default**.
 
 ## Use
 
@@ -22,21 +22,26 @@ Nothing changes until you pick something.
 2. Press what you want to change: a color theme, or icons.
 3. Press **Install** on one you like. It's on right away.
 
-The same settings are under **Settings → Themes**. **Default** always brings Pi's own look back.
+The same settings are under **Settings → Themes**.
+
+### Ask your agent
+
+Tell it in any session what you'd like:
+
+- "Make me a warm light theme, like paper."
+- "Make it look like this", with a screenshot.
+
+It asks you with a card in the chat, and nothing changes until you press its button. **Put back** on the same card undoes
+it. [More about agents](docs/agents.md)
 
 ### Color themes
 
 ![The dark theme page: installed themes on top, and more to find below](docs/images/browse.png)
 
 Pick one for dark mode and one for light. Search thousands from [vscodethemes.com](https://vscodethemes.com) by name or
-color, or [install one from a link, file or JSON](docs/adding-themes.md). You can also [change single colors](docs/overrides.md)
-and [share your theme](docs/overrides.md#share-your-theme).
+color, or [install one from a link, file or JSON](docs/installing-themes.md).
 
-### Ask your agent
-
-Tell it in any session: "Find me a calm dark theme", "Make the sidebar a bit darker", or "Make it look like this" with a
-screenshot. It asks you with a card in the chat, and nothing changes until you press its button.
-[How it works](docs/agents.md)
+**Edit current theme** changes single colors. [More about colors](docs/colors.md)
 
 ### Icons
 
@@ -51,18 +56,28 @@ screenshot. It asks you with a card in the chat, and nothing changes until you p
 
 [More about icons](docs/icons.md)
 
+## Share
+
+Change a theme, and **Share theme** gives you all of it as JSON. Put it in a [GitHub gist](https://gist.github.com) and send
+the link.
+
+**Install theme from link, file or JSON** takes that link, a file or pasted JSON. You see it before you install it.
+[More about sharing](docs/colors.md#share-theme)
+
 ## Goes well with
 
-[Pi Roam Styles](https://github.com/w3cj/pi-roam-styles) changes fonts, sizes, spacing and shapes.
+[Styles](https://github.com/w3cj/pi-roam-styles): fonts, sizes, spacing, corners, tabs and panels.
 
 ## More
 
-- [Adding themes](docs/adding-themes.md): the links that work, and the limits
+- [Installing themes](docs/installing-themes.md): the links that work, and the limits
+- [Edit current theme](docs/colors.md): changing single colors, and sharing
 - [Icons](docs/icons.md): the three kinds, and where they show
-- [Your own colors](docs/overrides.md): changing single colors of a theme
 - [Agents](docs/agents.md): what they can change, and what they can't
 - [Privacy](docs/privacy.md): which sites it asks, and when
 - [Development](docs/development.md): how it works, and how to run the tests
+
+An unofficial plugin, not made by Earendil. VS Code is a name of Microsoft, which has no part in it.
 
 [MIT](LICENSE). Codicons are by Microsoft, under [CC BY 4.0](licenses/codicons.txt), and the built-in session icons by
 Google, under [Apache 2.0](licenses/material-symbols.txt).

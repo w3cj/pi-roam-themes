@@ -25,7 +25,7 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | `src/library/`                                                      | The themes a person has and the ones picked, saved as preferences.                                                                                                                                                                         |
 | `src/apply/`                                                        | Turns a palette into Pi Roam's color tokens and puts them on every page, before the first paint.                                                                                                                                           |
 | `src/terminal/`                                                     | Puts the theme's terminal colors in Pi Roam's terminals (below).                                                                                                                                                                           |
-| `src/overrides/`                                                    | The person's own colors over a theme's ([Your own colors](overrides.md)), laid over it each time the page's colors are made.                                                                                                               |
+| `src/overrides/`                                                    | The person's own colors over a theme's ([Edit current theme](colors.md)), laid over it each time the page's colors are made.                                                                                                               |
 | `src/icons/`                                                        | File icons: reads and stores sets on the server, and draws them on the page (below).                                                                                                                                                       |
 | `src/interface-icons/`                                              | Interface icons: another drawing for Pi Roam's own icons (below).                                                                                                                                                                          |
 | `src/row-icons/`                                                    | Icons of sessions and projects in the coding app's sidebar: the picker, the suggestions, and the drawing (below).                                                                                                                          |
@@ -35,7 +35,7 @@ To use your copy, add its folder on Pi's Plugins page. After an edit, press **Ap
 | `src/plugin.ts`, `src/server.ts`, `src/web.tsx`                     | The plugin's entry files, which Pi Roam finds by name.                                                                                                                                                                                     |
 
 Themes are saved as JSON in the preferences of each person's account. A theme is saved as its colors, not as CSS, so a
-better `src/apply/css.ts` improves themes already added.
+better `src/apply/css.ts` improves themes already installed.
 
 Pi Roam's color tokens (`--semantic-color-*`) aren't a promised API. An update may rename some:
 `test/apply/css.test.ts` says which.
@@ -43,7 +43,7 @@ Pi Roam's color tokens (`--semantic-color-*`) aren't a promised API. An update m
 ## The settings' pages
 
 The section's address is `themes`, which other plugins may open. After it comes the page: `dark`, `light`, `colors`,
-`file-icons`, `interface-icons` or `add` (`src/settings/view-route.ts`). The tab beside a chat has the same pages. The first
+`share`, `file-icons`, `interface-icons`, `add` or `add-icons` (`src/settings/view-route.ts`). The tab beside a chat has the same pages. The first
 page only reads what is saved: nothing on it may ask another site.
 
 ## Colors for other plugins
@@ -84,7 +84,7 @@ is for its own text, and the one named.
 
 ## Color overrides, for other plugins
 
-A person's [own colors](overrides.md) can be read and changed by other plugins too. This is a promise as well.
+A person's [own colors](colors.md) can be read and changed by other plugins too. This is a promise as well.
 
 - They are the preference `cj.themes.color-overrides`, version 1: a text of at most 100,000 characters, empty at first.
   Read and write it through `MyPreferences` of `@earendil-works/pi-roam/v1/preferences`. Its `current.version` is 0 while
@@ -107,6 +107,33 @@ A person's [own colors](overrides.md) can be read and changed by other plugins t
 of `src/overrides/keys.ts` that can be set without changing another color, and under `piRoamThemes.otherColors` each color
 those don't say. `test/share/share.test.ts` checks that nothing gets lost.
 
+## Words
+
+One word for each idea, the same in Styles and Themes:
+
+| Word            | Means                                             |
+| --------------- | ------------------------------------------------- |
+| Theme           | Colors                                            |
+| Preset          | A named set of styles, built in or one's own      |
+| Changes         | What a person changed on top of a preset or theme |
+| Install         | Get a theme or icons                              |
+| Import          | Get a preset                                      |
+| Download        | Get a font, or save a file                        |
+| Use, In use     | Turn on, is on                                    |
+| Preview         | See it before using it                            |
+| Save            | Keep edits                                        |
+| Discard         | Drop edits that aren't saved                      |
+| Reset           | Drop saved changes                                |
+| Remove          | Take out of a list. Never delete or uninstall     |
+| Share           | Give to other people                              |
+| Show            | Let an agent see                                  |
+| Pi Roam Default | As Pi Roam comes                                  |
+| Pi Roam, Pi     | The app, and a person's own server                |
+
+- Capitals only at the start and in names. American spelling.
+- Labels and short hints have no full stop. Errors, notes and questions' texts do.
+- "…" is for menu items and buttons that open something more, not for rows.
+
 ## The agents' tools
 
 - `src/worker.ts` gives them, with a switch each (`src/agent/contract.ts`), in one namespace behind code mode. In every
@@ -122,10 +149,10 @@ those don't say. `test/share/share.test.ts` checks that nothing gets lost.
 
 ## The JSON editor
 
-`src/json-editor/` is CodeMirror with what JSON with comments needs, for **Edit current theme** and Pi Roam Styles. It knows
+`src/json-editor/` is CodeMirror with what JSON with comments needs, for **Edit current theme** and Styles. It knows
 nothing of either: it gets a text, its mistakes and a shape (`shape.ts`).
 
-- Pi Roam Styles has the same folder. `test/json-editor/same.test.ts` compares the two where both projects lie side by side:
+- Styles has the same folder. `test/json-editor/same.test.ts` compares the two where both projects lie side by side:
   change both.
 - It is drawn in a shadow root, as the page's security rules refuse the style elements CodeMirror adds. Its lists are in a
   popover there, so nothing cuts them off, and they still belong to the dialog around them.
@@ -138,7 +165,7 @@ nothing of either: it gets a text, its mistakes and a shape (`shape.ts`).
   is longer than the line.
 - `use-filled.ts` shows more than is saved: the theme's colors are filled in, and only what the person changes is kept
   (`src/overrides/fill.ts`). Their lines are marked (`own-lines.ts`).
-- What each color is for is in `src/messages.ts` and `docs/overrides.md`, which a test compares.
+- What each color is for is in `src/messages.ts` and `docs/colors.md`, which a test compares.
 
 ## File icons
 

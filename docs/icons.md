@@ -7,7 +7,7 @@ There are three kinds. Each has its own row under **Settings → Themes**, and w
 They show in the files pane, on the tabs of open files, in the list of changed files, in file pickers, and on files you
 mention in a message.
 
-Install one of the popular sets, or [any other by its Marketplace link](adding-themes.md#add-from-a-link-or-file). Links to
+Install one of the popular sets, or any other with **Install icons from link**, by its [Marketplace link](installing-themes.md#install-from-a-link-file-or-json). Links to
 other files, and files a set has no icon for, keep Pi Roam's.
 
 ## Interface icons

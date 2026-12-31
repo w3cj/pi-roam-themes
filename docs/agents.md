@@ -6,11 +6,11 @@ sessions and projects when you ask them to in a chat.
 ## What happens
 
 1. You say what you want. The agent looks up the colors there are, searches vscodethemes.com, or makes a theme of its own, and puts a card in the chat that says what will change.
-2. You press **Apply** or **Not now**. It shows at once, on every page you have open.
-3. **Put back** on the card undoes it. You can also ask, also some changes later: "Put it back how it was before the
+2. You press **Apply** or **Use**, or **Not now**. It shows at once, on every page you have open.
+3. **Put back** on the card undoes it. You can also ask for that, even some changes later: "Put it back how it was before the
    notebook."
 
-Before anything is replaced it is kept: a new theme never replaces one of yours, and themes added stay in your list. The last 20 states before an agent's change are kept to go back to.
+Before anything is replaced it is kept: a new theme never replaces one of yours, and themes installed stay in your list. The last 20 states before an agent's change are kept to go back to.
 
 ## Whose theme changes
 
@@ -25,8 +25,8 @@ Before anything is replaced it is kept: a new theme never replaces one of yours,
 - Give a session or project a picture: they pick from the 248 built-in icons, in the eight colors. A picture of your own
   that one replaces comes back with **Put back**.
 - See your screen. Paste a screenshot, and they can look at that.
-- Use a theme from anywhere but the places you can [install one from](adding-themes.md), or color what no
-  [color](overrides.md) is for. Fonts, sizes and shapes need the [Styles](https://github.com/w3cj/pi-roam-styles) plugin,
+- Use a theme from anywhere but the places you can [install one from](installing-themes.md), or color what no
+  [color](colors.md) is for. Fonts, sizes and shapes need the [Styles](https://github.com/w3cj/pi-roam-styles) plugin,
   whose tools work with these.
 
 ## Turn it off

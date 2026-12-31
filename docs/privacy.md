@@ -1,7 +1,7 @@
 # Privacy
 
-The sites the plugin asks, and when. Your Pi's server asks them, never your browser, and only on the
-pages that find or add something, or for your agent when you ask it for a theme. The first page of the Themes settings asks none.
+The sites Themes asks, and when. Your Pi's server asks them, never your browser, and only on the
+pages that find or install something, or for your agent when you ask it for a theme. The first page of the Themes settings asks none.
 
 | Site                | Asked for                                                                                 | When                                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
