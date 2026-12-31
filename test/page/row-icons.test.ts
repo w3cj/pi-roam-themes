@@ -68,6 +68,12 @@ it("shows suggested and picked icons, keeps them, and takes them away", async ()
 		await run(`${name}.data = "Look around"`);
 		await browser.wait(`${drawn(plain)} === ${JSON.stringify(faint)}`);
 
+		// The project's sessions stand one step in from its name, so their icons are below that and not below its folder.
+		const startOf = (workspace: string) =>
+			`document.querySelector('[data-coding-row="${workspace}"] [data-coding-row-name]').getBoundingClientRect().x`;
+		const stepIn = `Math.round(${startOf(bug)} - ${startOf(project)})`;
+		assert.equal(await run(stepIn), 28);
+
 		// With the keyboard alone: the search has the focus, and Enter takes the first icon found.
 		await openPicker(plain);
 		await browser.wait(`document.activeElement?.ariaLabel === "Search icons"`);
@@ -113,6 +119,7 @@ it("shows suggested and picked icons, keeps them, and takes them away", async ()
 		await choose("None");
 		// Only what was picked shows.
 		await browser.wait(`${drawn(bug)} === "none" && ${drawn(plain)} !== "none"`);
+		assert.equal(await run(stepIn), 0);
 		await removeIcon(plain);
 		await browser.wait(`${drawn(plain)} === "none"`);
 		await choose("Chat bubble");

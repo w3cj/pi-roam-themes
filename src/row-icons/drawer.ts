@@ -4,7 +4,7 @@
 import { IconSheet } from "../icons/icon-sheet.ts";
 import { setIcons } from "../icons/set-icons.ts";
 import { MOST_PICTURES, type RowIcon, type SessionIconsChoice } from "./contract.ts";
-import { type Look, ROW_DRAWING, rowRule } from "./css.ts";
+import { type Look, ROW_DRAWING, rowRule, SESSIONS_IN } from "./css.ts";
 import { givenLook } from "./given.ts";
 import { keepRows, type KeptRows, keptRows } from "./kept.ts";
 
@@ -33,6 +33,7 @@ export class RowDrawer {
 		// Until it is known, no icon shows that the person may have turned off.
 		this.#sessions = kept?.sessions ?? "none";
 		this.#sheet.reset(ROW_DRAWING);
+		this.#indent();
 		this.#observer = new MutationObserver((records) => {
 			if (records.some(changesRows)) this.#draw();
 		});
@@ -44,7 +45,10 @@ export class RowDrawer {
 	/** What the server says now. */
 	show(icons: KeptRows["icons"], sessions: SessionIconsChoice): void {
 		this.#icons = byWorkspace(icons);
-		this.#sessions = sessions;
+		if (sessions !== this.#sessions) {
+			this.#sessions = sessions;
+			this.#indent();
+		}
 		this.#draw();
 		this.#keep();
 	}
@@ -58,6 +62,10 @@ export class RowDrawer {
 		this.#observer.disconnect();
 		this.#unfollow();
 		this.#sheet.remove();
+	}
+
+	#indent(): void {
+		this.#sheet.put("sessions", this.#sessions === "none" ? undefined : SESSIONS_IN);
 	}
 
 	#draw(): void {

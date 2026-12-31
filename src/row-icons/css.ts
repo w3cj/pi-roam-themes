@@ -64,6 +64,13 @@ export const ROW_DRAWING: readonly string[] = [
 	`@media (hover:none){${FOLD}~${ROW}${ROW}::before{content:var(${OWN}-session,var(${OWN}-project,none));inset-inline-start:calc(${START} + var(${OWN}-column,max(${DEPTH} - 1, 0))*${STEP});opacity:var(${OWN}-shown,min(${DEPTH}, 1))}${FOLD}~${ROW}${ROW}{padding-inline-start:calc(var(${OWN}-shown,0)*${STEP})}}`,
 ];
 
+/**
+ * With an icon on every session, a project's stand one step in, as its sessions' icons would else stand below its own and
+ * the list look flat. As weak as can be: another plugin that says where they stand has the last word. A session with an
+ * arrow stands in already, and a phone has no room for it.
+ */
+export const SESSIONS_IN = `@media (width>=48rem) and (pointer:fine){:where([data-coding-item-of="place"] [data-coding-item-of="session"]:not(:has(>div>${FOLD}))){--rail-row-start:calc(var(--rail-row-end) + var(--semantic-dimension-space-padding-small) + ${STEP})}}`;
+
 /** The rule that gives `row` its icon; `undefined`: `look` is of an icon there is no drawing for. */
 export function rowRule({ workspace, session }: Row, look: Look): string | undefined {
 	const path = look.kind === "line" ? LINE_DRAWINGS[look.id] : undefined;
